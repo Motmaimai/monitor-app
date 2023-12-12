@@ -1,0 +1,11 @@
+backend/node_modules/
+frontend/node_modules/
+client-monitor/node_modules/
+*.zip
+.DS_Store
+.idea
+notes.md
+
+.env.local
+
+*.pdf

@@ -1,0 +1,40 @@
+
+.bg-layout{
+	background-image: url('images/bg.png');
+    background-repeat: no-repeat;
+    margin: 10px auto;
+    background-size: 100%;
+    height: 900px;
+    width: 1366px;
+    position: relative;
+}
+.room-left{
+    width: 893px;
+    height: 768px;
+    position: absolute;
+    left: 163px;
+    padding: 0px;
+    display: flex;
+    flex-wrap: wrap;
+}
+.item{
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+}
+.col-rank{
+    height: 400px;
+    width: 16.6%;
+    position: relative;
+}
+.menu-right{
+    position: absolute;
+    right: -100%;
+    z-index: 9999;
+}
+.col-rank>p{
+    position: absolute;
+    bottom: 0px;
+    width: 100%;
+    margin: 0px;
+}
