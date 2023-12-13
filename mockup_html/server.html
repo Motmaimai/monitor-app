@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" class="h-100">
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="">
+      <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
+      <meta name="generator" content="Hugo 0.84.0">
+      <title>Sticky Footer Navbar Template · Bootstrap v5.0</title>
+      <!-- Bootstrap core CSS -->
+      <link href="./assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+      <style>
+         .bd-placeholder-img {
+         font-size: 1.125rem;
+         text-anchor: middle;
+         -webkit-user-select: none;
+         -moz-user-select: none;
+         user-select: none;
+         }
+         @media (min-width: 768px) {
+         .bd-placeholder-img-lg {
+         font-size: 3.5rem;
+         }
+         }
+      </style>
+      <!-- Custom styles for this template -->
+      <link href="./assets/style.css" rel="stylesheet">
+   </head>
+   <body class="d-flex flex-column h-100">
+      <header>
+         <!-- Fixed navbar -->
+         <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+            <div class="container-fluid">
+               <a class="navbar-brand" href="#">Server Monitor</a>
+               <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+               <span class="navbar-toggler-icon"></span>
+               </button>
+               <div class="collapse navbar-collapse" id="navbarCollapse">
+                  <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                     <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="it-room" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        IT Room
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="it-room">
+                           <li><a class="dropdown-item" href="it-room.html">IT Room V1</a></li>
+                           <li><a class="dropdown-item" href="it-room-v2.html">IT Room V2</a></li>
+                        </ul>
+                     </li>
+                     <li class="nav-item">
+                        <a class="nav-link" href="ups.html">UPS</a>
+                     </li>
+                     <li class="nav-item">
+                        <a class="nav-link" href="server.html">Server Detail</a>
+                     </li>
+                  </ul>
+                  <form class="d-flex">
+                     <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+                     <button class="btn btn-outline-success" type="submit">Search</button>
+                  </form>
+               </div>
+            </div>
+         </nav>
+      </header>
+      <!-- Begin page content -->
+      <main class="flex-shrink-0">
+         <div class="container">
+            <div class="row">
+               <h3>Server </h3>
+            </div>
+            <div class="row">
+               <div class="col-md-4">
+                  <h5>Server Name : MES DB (100.100.154.3)</h5>
+                  <p>Disk C : 256 GB</p>
+                  <p>Disk D : 7000 GB</p>
+               </div>
+               <div class="col-md-2">
+                  <div class="gauge">
+                     <img src="./assets/images/gauge.png" alt="" class="w-100">
+                     <div class="sub-content">
+                        <h4 class="text-center">CPU</h4>
+                     </div>
+                  </div>
+               </div>
+               <div class="col-md-2">
+                  <div class="gauge">
+                     <img src="./assets/images/gauge.png" alt="" class="w-100">
+                     <div class="sub-content">
+                        <h4 class="text-center">Memory</h4>
+                     </div>
+                  </div>
+               </div>
+               <div class="col-md-2">
+                  <div class="gauge">
+                     <img src="./assets/images/gauge.png" alt="" class="w-100">
+                     <div class="sub-content">
+                        <h4 class="text-center">Disk</h4>
+                     </div>
+                  </div>
+               </div>
+               <div class="col-md-2">
+                  <div class="gauge">
+                     <img src="./assets/images/gauge.png" alt="" class="w-100">
+                     <div class="sub-content">
+                        <h4 class="text-center">Network</h4>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <hr>
+            <div class="row">
+               <div class="col-md-4">
+                  <table class="table">
+                     <thead class="table-dark">
+                        <tr>
+                           <th scope="col">#</th>
+                           <th scope="col">Service</th>
+                           <th scope="col">Date</th>
+                           <th scope="col">Status</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <tr>
+                           <th scope="row">1</th>
+                           <td>MES_SERVER_20301</td>
+                           <td>2023/12/12 22:00</td>
+                           <td>Active</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">2</th>
+                           <td>MES_SERVER_20301</td>
+                           <td>2023/12/12 22:00</td>
+                           <td>UnActive</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">3</th>
+                           <td>MES_SERVER_20301</td>
+                           <td>2023/12/12 22:00</td>
+                           <td>UnActive</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">4</th>
+                           <td>MES_SERVER_20301</td>
+                           <td>2023/12/12 22:00</td>
+                           <td>UnActive</td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+               <div class="col-md-4">
+                  <img src="./assets/images/dodge.png" alt="" class="w-100">
+                  <div class="sub-content">
+                     <h5 class="text-center">CPU - RAM Monitor</h5>
+                  </div>
+               </div>
+               <div class="col-md-4">
+                  <img src="./assets/images/bar.png" alt="" class="w-100">
+                  <div class="sub-content">
+                     <h5 class="text-center">Disk Monitor</h5>
+                  </div>
+               </div>
+            </div>
+            <hr>
+            <div class="row">
+               <div class="col-12">
+                  <table class="table table-hover">
+                     <thead class="table-dark">
+                        <tr>
+                           <th scope="col">#</th>
+                           <th scope="col">Server</th>
+                           <th scope="col" class="text-center">NG</th>
+                           <th scope="col" class="text-center">OK</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <tr>
+                           <th scope="row">1</th>
+                           <td>MES APP (100.100.154.2)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">2</th>
+                           <td>MES DB (100.100.154.3)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">3</th>
+                           <td>EMI - FMB (100.100.154.4)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">4</th>
+                           <td>MES DEV (100.100.154.6)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">5</th>
+                           <td>MongoDB 1 (100.100.154.7)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">6</th>
+                           <td>MongoDB 2 (100.100.154.8)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">7</th>
+                           <td>MongoDB 3 (100.100.154.9)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">8</th>
+                           <td>MC HUB (100.100.154.10)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">9</th>
+                           <td>Jenkin (100.100.154.11)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">10</th>
+                           <td>MC DEV (100.100.154.12)</td>
+                           <td class="table-success text-center">O</td>
+                           <td class="table-danger"></td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+            </div>
+         </div>
+      </main>
+      <footer class="footer mt-auto py-3 bg-light">
+         <div class="container">
+            <span class="text-muted">Place sticky footer content here.</span>
+         </div>
+      </footer>
+      <script src="./assets/jquery/jquery-3.7.1.min.js"></script>
+      <script src="./assets/bootstrap/js/popper.min.js"></script>
+      <script src="./assets/bootstrap/js/bootstrap.min.js"></script>
+      <script src="./assets/bootstrap/js/bootstrap.bundle.js"></script>
+   </body>
+</html>

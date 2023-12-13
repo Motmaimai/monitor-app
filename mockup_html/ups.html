@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" class="h-100">
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="">
+      <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
+      <meta name="generator" content="Hugo 0.84.0">
+      <title>Sticky Footer Navbar Template · Bootstrap v5.0</title>
+      <!-- Bootstrap core CSS -->
+      <link href="./assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+      <style>
+         .bd-placeholder-img {
+         font-size: 1.125rem;
+         text-anchor: middle;
+         -webkit-user-select: none;
+         -moz-user-select: none;
+         user-select: none;
+         }
+         @media (min-width: 768px) {
+         .bd-placeholder-img-lg {
+         font-size: 3.5rem;
+         }
+         }
+      </style>
+      <!-- Custom styles for this template -->
+      <link href="./assets/style.css" rel="stylesheet">
+   </head>
+   <body class="d-flex flex-column h-100">
+      <header>
+         <!-- Fixed navbar -->
+         <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+            <div class="container-fluid">
+               <a class="navbar-brand" href="#">Server Monitor</a>
+               <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+               <span class="navbar-toggler-icon"></span>
+               </button>
+               <div class="collapse navbar-collapse" id="navbarCollapse">
+                  <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                    <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" href="#" id="it-room" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        IT Room
+                      </a>
+                      <ul class="dropdown-menu" aria-labelledby="it-room">
+                        <li><a class="dropdown-item" href="it-room.html">IT Room V1</a></li>
+                        <li><a class="dropdown-item" href="it-room-v2.html">IT Room V2</a></li>
+                      </ul>
+                    </li>
+                     <li class="nav-item">
+                        <a class="nav-link" href="ups.html">UPS</a>
+                     </li>
+                     <li class="nav-item">
+                      <a class="nav-link" href="server.html">Server Detail</a>
+                   </li>
+                  </ul>
+                  <form class="d-flex">
+                     <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+                     <button class="btn btn-outline-success" type="submit">Search</button>
+                  </form>
+               </div>
+            </div>
+         </nav>
+      </header>
+      <!-- Begin page content -->
+      <main class="flex-shrink-0">
+         <div class="container">
+            
+            <div class="row">
+                <h3>UPS </h3>
+            </div>
+
+            <ul class="nav nav-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" aria-current="page" href="#event-log">Event Logs</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link"  data-bs-toggle="tab" href="#ups-status">UPS Status</a>
+                </li>
+            </ul>
+            <!-- Tab panes -->
+            <div class="tab-content">
+                <div class="tab-pane container active" id="event-log">
+                    <div class="accordion mt-3" id="accordionExample">
+                        <div class="accordion-item">
+                          <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                Event Log Filtering
+                            </button>
+                          </h2>
+                          <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                            <div class="accordion-body">
+                                <div class="row">
+                                    <div class="col">
+                                      <input type="text" class="form-control" placeholder="mm/dd/yyyy" aria-label="From">
+                                    </div>
+                                    <div class="col">
+                                        <input type="text" class="form-control" placeholder="mm/dd/yyyy" aria-label="To">
+                                    </div>
+                                    <div class="col">
+                                        <button class="btn btn-primary">Filter</button>  
+                                        <button class="btn btn-secondary">Clear</button>
+                                    </div>
+                                  </div>
+                            </div>
+                          </div>
+                        </div>                    
+                      </div>
+                    <table class="table table-hover">
+                        <tr>                   
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Event</th>
+                    </tr>
+                     
+                      <tr>
+                        <td> 11/20/2023</td>
+                        <td>	02:59:52</td>
+                        <td>System</td>
+                        <td>NTP update successful.</td>
+                      </tr>
+                      <tr>
+                        <td> 12/13/2023</td>
+                        <td>14:04:43</td>
+                        <td>System</td>
+                        <td>NTP update successful.</td>
+                      </tr>
+                      <tr>
+                        <td> 12/13/2023</td>
+                        <td>14:04:43</td>
+                        <td>System</td>
+                        <td>NTP update successful.</td>
+                      </tr>
+                      <tr>
+                        <td> 12/13/2023</td>
+                        <td>14:04:43</td>
+                        <td>System</td>
+                        <td>NTP update successful.</td>
+                      </tr>
+                      
+                      <tr>
+                        <td>  11/20/2023</td>
+                        <td>14:04:43</td>
+                        <td>Device</td>
+                        <td>UPS: Self-Test passed.</td>
+                      </tr>
+                      <tr>
+                        <td>  11/20/2023</td>
+                        <td>	02:59:54</td>
+                        <td>System</td>
+                        <td>	Email: Could not mail '192.168.240.250'.</td>
+                      </tr>
+                      </table>
+                      <nav aria-label="Page navigation example">
+                        <ul class="pagination justify-content-end">
+                          <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+                          </li>
+                          <li class="page-item"><a class="page-link" href="#">1</a></li>
+                          <li class="page-item"><a class="page-link" href="#">2</a></li>
+                          <li class="page-item"><a class="page-link" href="#">3</a></li>
+                          <li class="page-item">
+                            <a class="page-link" href="#">Next</a>
+                          </li>
+                        </ul>
+                      </nav>
+                </div>
+                <div class="tab-pane container fade" id="ups-status">
+                    
+                    <div class="card mb-3 mt-3">
+                        <div class="card-header">
+                            Smart-UPS SRT 3000
+                        </div>
+                        <div class="card-body">
+            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5 class="card-title">Last Battery Transfer</h5>
+                                    <p class="card-text">Unknown</p>
+                                    <h5 class="card-title">Runtime Remaining</h5>
+                                    <p class="card-text">3hr 35min 39sec</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="card-title">Battery Temperature</h5>
+                                    <p class="card-text">32.0°C</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            UPS Input
+                        </div>
+                        <div class="card-body">
+            
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h5 class="card-title">Input Voltage</h5>
+                                    <p class="card-text">225.2 VAC @ 50.2 Hz</p>
+                                </div>
+            
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            UPS Output
+                        </div>
+                        <div class="card-body">
+            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5 class="card-title">Output Voltage</h5>
+                                    <p class="card-text">239.8 VAC @ 50.1 Hz</p>
+                                    <h5 class="card-title">Output VA</h5>
+                                    <p class="card-text">12.9 %</p>
+                                    <h5 class="card-title">Output Efficiency</h5>
+                                    <p class="card-text">battery charging</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="card-title">Load Current</h5>
+                                    <p class="card-text">1.6 Amps</p>
+                                    <h5 class="card-title">Output Watts</h5>
+                                    <p class="card-text">10.0 %</p>
+                                    <h5 class="card-title">Output Energy Usage</h5>
+                                    <p class="card-text">16778.73 kWh</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            Battery Status
+                        </div>
+                        <div class="card-body">
+            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5 class="card-title">State of Charge</h5>
+                                    <p class="card-text">100.0 %</p>
+                                    <h5 class="card-title">Next Battery Replacement Date</h5>
+                                    <p class="card-text">12/15/2027</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="card-title">Battery Voltage</h5>
+                                    <p class="card-text">108.3 VDC</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+         </div>
+      </main>
+      <footer class="footer mt-auto py-3 bg-light">
+         <div class="container">
+            <span class="text-muted">Place sticky footer content here.</span>
+         </div>
+      </footer>
+
+      <script src="./assets/jquery/jquery-3.7.1.min.js"></script>
+      <script src="./assets/bootstrap/js/bootstrap.bundle.js"></script>
+   </body>
+</html>

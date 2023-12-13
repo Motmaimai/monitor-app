@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en" class="h-100">
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="">
+      <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors">
+      <meta name="generator" content="Hugo 0.84.0">
+      <title>Sticky Footer Navbar Template · Bootstrap v5.0</title>
+      <!-- Bootstrap core CSS -->
+      <link href="./assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+      <style>
+         .bd-placeholder-img {
+         font-size: 1.125rem;
+         text-anchor: middle;
+         -webkit-user-select: none;
+         -moz-user-select: none;
+         user-select: none;
+         }
+         @media (min-width: 768px) {
+         .bd-placeholder-img-lg {
+         font-size: 3.5rem;
+         }
+         }
+      </style>
+      <!-- Custom styles for this template -->
+      <link href="./assets/style_v2.css" rel="stylesheet">
+   </head>
+   <body class="d-flex flex-column h-100">
+      <header>
+         <!-- Fixed navbar -->
+         <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
+            <div class="container-fluid">
+               <a class="navbar-brand" href="#">Server Monitor</a>
+               <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+               <span class="navbar-toggler-icon"></span>
+               </button>
+               <div class="collapse navbar-collapse" id="navbarCollapse">
+                  <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                    <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" href="#" id="it-room" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        IT Room
+                      </a>
+                      <ul class="dropdown-menu" aria-labelledby="it-room">
+                        <li><a class="dropdown-item" href="it-room.html">IT Room V1</a></li>
+                        <li><a class="dropdown-item" href="it-room-v2.html">IT Room V2</a></li>
+                      </ul>
+                    </li>
+                     <li class="nav-item">
+                        <a class="nav-link" href="ups.html">UPS</a>
+                     </li>
+                     <li class="nav-item">
+                      <a class="nav-link" href="server.html">Server Detail</a>
+                   </li>
+                  </ul>
+                  <form class="d-flex">
+                     <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+                     <button class="btn btn-outline-success" type="submit">Search</button>
+                  </form>
+               </div>
+            </div>
+         </nav>
+      </header>
+      <!-- Begin page content -->
+      <main class="flex-shrink-0">
+         <div class="container">
+            
+            <div class="row">
+                <h3>IT Room</h3>
+            </div>
+            
+            <div class="row bg-layout">
+                <div class="room-left">
+                    <div class="item">
+                        <div class="col-rank">
+                            <p>
+                                <button class="btn btn-primary w-90" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_01" aria-expanded="false"
+                                    aria-controls="rack_01">
+                                    <i class="fa fa-pre"></i>1. UPS rack
+                                </button>
+                            </p>
+                            <div style="min-height: 100px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_01">
+                                    <div class="card card-body" style="width: 140px;">
+                                        <ul class="list-group" style="padding-top: 30px!important;">
+                                            <li class="list-group-item list-group-item-success" style="height: 50px; ">F3. UPS-F3 3K <br/> Ex-Battery 3K                                   </li>
+                
+                                            <li class="list-group-item list-group-item-success" style="height: 50px;">F2. UPS-F3 3K <br/> Ex-Battery 3K                                   </li>
+                                           
+                                            <li class="list-group-item "></li>
+                                            <li class="list-group-item list-group-item-success">1. UPS3 3K</li>
+                                            <li class="list-group-item "></li>
+                                            <li class="list-group-item list-group-item-success" style="height: 40px;">3. UPS3 3K</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 40px;">4. UPS3 3K</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 40px;">5. UPS3 3K</li>
+        
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-rank" style="margin-left: -15px;">
+                            <p>
+                                <button class="btn btn-primary w-90" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_02" aria-expanded="false"
+                                    aria-controls="rack_02">
+                                    <i class="fa fa-pre"></i>2. Specker rack
+                                </button>
+                            </p>
+                            <div style="min-height: 120px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_02">
+                                    <div class="card card-body" style="width: 120px;">
+                                        <ul class="list-group">        
+                                            <li class="list-group-item list-group-item-success">AMP-F3</li>
+                                            <li class="list-group-item list-group-item-success">AMP-F2</li>
+                                            <li class="list-group-item " style="height: 10px;"></li>
+                                            <li class="list-group-item list-group-item-success">Time</li>
+                                            <li class="list-group-item list-group-item-success">Zone</li>
+                                            <li class="list-group-item " style="height: 10px;"></li>
+                                            <li class="list-group-item list-group-item-success">AMP-1</li>
+                                            <li class="list-group-item list-group-item-success">AMP-2</li>
+                                            <li class="list-group-item list-group-item-success">AMP-3</li>
+                                            <li class="list-group-item list-group-item-success">AMP-4</li>
+                                            <li class="list-group-item list-group-item-success">AMP-3</li>
+                                            <li class="list-group-item list-group-item-success">AMP-4</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-rank">
+                            <p style="padding-left: 50px!important;">
+                                <button class="btn btn-primary w-90" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_03" aria-expanded="false"
+                                    aria-controls="rack_03">
+                                    <i class="fa fa-pre"></i> Empty
+                                </button>
+                            </p>
+                            <div style="min-height: 120px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_03">
+                                    <div class="card card-body" style="width: 160px;">
+                                        
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            
+                        <div class="col-rank">
+                            <p style="padding-left: 10px!important;">
+                                <button class="btn btn-primary w-90" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_04" aria-expanded="false"
+                                    aria-controls="rack_04">
+                                    <i class="fa fa-pre"></i> 3. PBX rack
+                                </button>
+                            </p>
+                            <div style="min-height: 120px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_04">
+                                    <div class="card card-body" style="width: 120px;">
+                                        <!-- <ul class="list-group">
+                                            <li class="list-group-item">MES APP</li>
+                
+                                            <li class="list-group-item list-group-item-primary">MES DB</li>
+                                            <li class="list-group-item list-group-item-secondary">EMI - FMB</li>
+                                            <li class="list-group-item list-group-item-success">MES DEV</li>
+                                            <li class="list-group-item list-group-item-danger">Mongo DB1</li>
+                                            <li class="list-group-item list-group-item-warning">Mongo DB2</li>
+                                            <li class="list-group-item list-group-item-info">Mongo DB3</li>
+                                            <li class="list-group-item list-group-item-light">McHub</li>
+                                            <li class="list-group-item list-group-item-dark">Jenkin</li>
+                                        </ul> -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            
+                        <div class="col-rank">
+                            <p style="padding-left: 30px!important;bottom: -10px!important;">
+                                <button class="btn btn-primary w-100" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_05" aria-expanded="false"
+                                    aria-controls="rack_05">
+                                    <i class="fa fa-pre"></i> <span style="font-size: 6;">4. Network - Server old rack</span>
+                                </button>
+                            </p>
+                            <div style="min-height: 120px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_05">
+                                    <div class="card card-body" style="width: 160px;">
+                                        <ul class="list-group">        
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">VNPT</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">FW-1</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">FW-2</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">FW-Domitory</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">Viettel-MES</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">DNS</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">EPS</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">EPP</li>
+                                            <li class="list-group-item" style="height: 6px!important;"></li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">MES DB</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">MES AP</li>
+                                            <li class="list-group-item" style="height: 6px!important;"></li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">ERP DB</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">ERP AP</li>
+                                            <li class="list-group-item" style="height: 6px!important;"></li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">L3-LINE</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">L3-LAN</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 20px;">L2-DMZ</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            
+                        <div class="col-rank">
+                            <p style="padding-left: 30px!important;">
+                                <button class="btn btn-primary w-90" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_06" aria-expanded="false"
+                                    aria-controls="rack_06">
+                                    <i class="fa fa-pre"></i>5. NVR
+                                </button>
+                            </p>
+                            <div style="min-height: 120px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_06">
+                                    <div class="card card-body" style="width: 160px;">
+                                       <!--  <ul class="list-group">
+                                            <li class="list-group-item">MES APP</li>
+                
+                                            <li class="list-group-item list-group-item-primary">MES DB</li>
+                                            <li class="list-group-item list-group-item-secondary">EMI - FMB</li>
+                                            <li class="list-group-item list-group-item-success">MES DEV</li>
+                                            <li class="list-group-item list-group-item-danger">Mongo DB1</li>
+                                            <li class="list-group-item list-group-item-warning">Mongo DB2</li>
+                                            <li class="list-group-item list-group-item-info">Mongo DB3</li>
+                                            <li class="list-group-item list-group-item-light">McHub</li>
+                                            <li class="list-group-item list-group-item-dark">Jenkin</li>
+                                            <li class="list-group-item list-group-item-dark">Jenkin</li>
+                                        </ul> -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="item">
+                        <div class="col-rank">
+        
+                        </div>
+                        <div class="col-rank">
+        
+                        </div>
+        
+                        <div class="col-rank">
+                            <p>
+                                <button class="btn btn-primary w-100" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_07" aria-expanded="false"
+                                    aria-controls="rack_07">
+                                    <i class="fa fa-pre"></i>6. UPS Server rack
+                                </button>
+                            </p>
+                            <div style="min-height: 120px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_07">
+                                    <div class="card card-body" style="width: 160px;">
+                                        <ul class="list-group">        
+                                            <li class="list-group-item list-group-item-success" style="height:30px;">UPS MES SVR</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 30px;"></li>
+                                            <li class="list-group-item list-group-item-success" style="height: 30px;">Ex-Battery-1</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 30px;">Ex-Battery-2</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 30px;">Ex-Battery-3</li>
+                                            <li class="list-group-item list-group-item-success" style="height: 30px;">Ex-Battery-4</li>
+                                            
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+        
+                        <div class="col-rank">
+                            <p>
+                                <button class="btn btn-primary w-100" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_08" aria-expanded="false"
+                                    aria-controls="rack_08">
+                                    <i class="fa fa-pre"></i>7. MES-SERVER
+                                </button>
+                            </p>
+                            <div style="min-height: 100px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_08">
+                                    <div class="card card-body" style="width: 160px;">
+                                        <ul class="list-group">
+                                            <li class="list-group-item list-group-item-success">MES APP</li>        
+                                            <li class="list-group-item list-group-item-success">MES DB</li>
+                                            <li class="list-group-item list-group-item-success">EMI - FMB</li>
+                                            <li class="list-group-item list-group-item-success">MES DEV</li>
+                                            <li class="list-group-item list-group-item-success">Mongo DB1</li>
+                                            <li class="list-group-item list-group-item-success">Mongo DB2</li>
+                                            <li class="list-group-item list-group-item-success">Mongo DB3</li>
+                                            <li class="list-group-item list-group-item-success">McHub</li>
+                                            <li class="list-group-item list-group-item-warning">Jenkin</li>
+                                            <li class="list-group-item list-group-item-success">MC DEV</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+        
+                        <div class="col-rank">
+                            <p style="padding-left: 26px!important;">
+                                <button class="btn btn-primary w-100" type="button" data-bs-toggle="collapse" 
+                                    data-bs-target="#rack_09" aria-expanded="false"
+                                    aria-controls="rack_09">
+                                    <i class="fa fa-pre"></i>8. MES-NETWORK
+                                </button>
+                            </p>
+                            <div style="min-height: 120px;">
+                                <div class="menu-right collapse collapse-horizontal" id="rack_09">
+                                    <div class="card card-body" style="width: 160px;">
+                                        <ul class="list-group">
+                                            <li class="list-group-item"></li>
+                
+                                            <li class="list-group-item list-group-item-success">L3-MES-NET-1</li>
+                                            <li class="list-group-item"></li>
+                                            <li class="list-group-item "></li>
+                                            <li class="list-group-item list-group-item-success">L3-MES-NET-2</li>
+                                            <li class="list-group-item "></li>
+                                            <li class="list-group-item "></li>
+                                            <li class="list-group-item list-group-item-success">UPS MES NET</li>
+                                            <li class="list-group-item list-group-item-success"></li>
+                                            <li class="list-group-item list-group-item-success">Ex-Battery-1</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>  
+            
+         </div>
+      </main>
+      <footer class="footer mt-auto py-3 bg-light">
+         <div class="container">
+            <span class="text-muted">Place sticky footer content here.</span>
+         </div>
+      </footer>
+
+      <script src="./assets/jquery/jquery-3.7.1.min.js"></script>
+      <script src="./assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+   </body>
+</html>
