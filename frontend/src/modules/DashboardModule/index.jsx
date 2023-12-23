@@ -9,7 +9,7 @@ export default function DashboardModule() {
     <>
       <Row>
         <Col span={24}>
-          <AnalyticServerMonitorCard />
+          <AnalyticServerMonitorCard name="Mes App : 100.100.154.2" />
         </Col>
       </Row>
       <Row>

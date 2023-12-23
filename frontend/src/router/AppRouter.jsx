@@ -16,10 +16,14 @@ const EmailRead = lazy(() => import('@/pages/Email/EmailRead'));
 const EmailUpdate = lazy(() => import('@/pages/Email/EmailUpdate'));
 const AdvancedSettings = lazy(() => import('@/pages/AdvancedSettings'));
 const Profile = lazy(() => import('@/pages/Profile'));
+
 const Offer = lazy(() => import('@/pages/Offer/index'));
 const OfferCreate = lazy(() => import('@/pages/Offer/OfferCreate'));
 const OfferRead = lazy(() => import('@/pages/Offer/OfferRead'));
 const OfferUpdate = lazy(() => import('@/pages/Offer/OfferUpdate'));
+
+const Device = lazy(() => import('@/pages/Device/index'));
+const DeviceCreate = lazy(() => import('@/pages/Device/DeviceCreate'));
 
 export default function AppRouter() {
   let element = useRoutes([
@@ -82,6 +86,14 @@ export default function AppRouter() {
     {
       path: '/offer/update/:id',
       element: <OfferUpdate />,
+    },
+    {
+      path: '/device',
+      element: <Device />,
+    },
+    {
+      path: '/device/create',
+      element: <DeviceCreate />,
     },
     {
       path: '*',

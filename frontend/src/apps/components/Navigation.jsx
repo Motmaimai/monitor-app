@@ -11,15 +11,10 @@ import { useNavigate } from 'react-router-dom';
 
 import {
   SettingOutlined,
-  CustomerServiceOutlined,
-  FileTextOutlined,
-  FileSyncOutlined,
   DashboardOutlined,
   TeamOutlined,
   UserOutlined,
-  CreditCardOutlined,
   MenuOutlined,
-  UserAddOutlined,
   FileOutlined,
 } from '@ant-design/icons';
 
@@ -54,11 +49,15 @@ function Sidebar({ collapsible }) {
       icon: <DashboardOutlined />,
       label: <Link to={'/'}>{translate('dashboard')}</Link>,
     },
-
     {
       key: 'offer',
       icon: <FileOutlined />,
       label: <Link to={'/offer'}>{translate('offer')}</Link>,
+    },
+    {
+      key: 'device',
+      icon: <FileOutlined />,
+      label: <Link to={'/device'}>{translate('device')}</Link>,
     },
     {
       key: 'employee',

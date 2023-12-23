@@ -39,17 +39,7 @@ function broadcastMessage(json) {
 
 function handleMessage(message, userId) {
   const dataFromClient = JSON.parse(message.toString());
-  console.log(dataFromClient);
-  const json = { type: dataFromClient.type };
-  if (dataFromClient.type === typesDef.USER_EVENT) {
-    users[userId] = dataFromClient;
-    userActivity.push(`${dataFromClient.username} joined to edit the document`);
-    json.data = { users, userActivity };
-  } else if (dataFromClient.type === typesDef.CONTENT_CHANGE) {
-    editorContent = dataFromClient.content;
-    json.data = { editorContent, userActivity };
-  }
-  broadcastMessage(json);
+  broadcastMessage(dataFromClient);
 }
 
 function handleDisconnect(userId) {
@@ -63,21 +53,24 @@ function handleDisconnect(userId) {
     broadcastMessage(json);
 }
 
-// A new client connection request received
-// wsServer.on('connection', function(connection) {
-//   // Generate a unique code for every user
-//   const userId = uuidv4();
-//   console.log('Recieved a new connection');
+function createConnection(){
+  // A new client connection request received
+  wsServer.on('connection', function(connection) {
+    // Generate a unique code for every user
+    const userId = uuidv4();
+    console.log('Recieved a new connection');
 
-//   // Store the new connection and handle messages
-//   clients[userId] = connection;
-//   console.log(`${userId} connected.`);
-//   connection.on('message', (message) => handleMessage(message, userId));
-//   // User disconnected
-//   connection.on('close', () => handleDisconnect(userId));
-// });
-
+    // Store the new connection and handle messages
+    clients[userId] = connection;
+    console.log(`${userId} connected.`);
+    connection.on('message', (message) => handleMessage(message, userId));
+    // User disconnected
+    connection.on('close', () => handleDisconnect(userId));
+    return userId;
+  });
+}
 
 module.exports = {
-    wsServer
+  createConnection,
+  handleMessage
 };

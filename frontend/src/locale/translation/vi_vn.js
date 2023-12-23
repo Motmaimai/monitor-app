@@ -153,7 +153,7 @@ const lang = {
   add_new_product: 'Thêm sản phẩm mới',
   order_list: 'Danh sách đơn đặt hàng',
   add_new_order: 'Thêm đơn đặt hàng mới',
-advanced_settings: 'Cài đặt Nâng cao',
+  advanced_settings: 'Cài đặt Nâng cao',
   after: 'Sau',
   allowed_role: 'Vai trò được phép',
   app_name: 'Tên Ứng dụng',
@@ -276,7 +276,11 @@ advanced_settings: 'Cài đặt Nâng cao',
   staff_cru: 'Nhân viên (Tạo, Đọc, Cập nhật)',
   create_and_read_only: 'Tạo và Chỉ Đọc',
   read_only: 'Chỉ Đọc',
+  ip4: 'IP V4',
 
+  device: 'Thiết bị',
+  device_list: 'Danh sách thiết bị',
+  add_new_device: 'Thêm mới thiết bị'
 }
 
 export default lang;

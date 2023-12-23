@@ -8,6 +8,7 @@ const { hasPermission } = require('@/middlewares/permission');
 
 const employeeController = require('@/controllers/appControllers/employeeController');
 const offerController = require('@/controllers/appControllers/offerController');
+const deviceController = require('@/controllers/appControllers/deviceController');
 
 // //_________________________________ API for employees_____________________
 router
@@ -39,5 +40,18 @@ router.route('/offer/list').get(hasPermission('read'), catchErrors(offerControll
 router.route('/offer/filter').get(hasPermission('read'), catchErrors(offerController.filter));
 router.route('/offer/pdf/:id').get(hasPermission('read'), catchErrors(offerController.generatePDF));
 router.route('/offer/summary').get(hasPermission('read'), catchErrors(offerController.summary));
+
+// //_________________________________ API for device_____________________
+router.route('/device/create').post(hasPermission('create'), catchErrors(deviceController.create));
+router.route('/device/read/:id').get(hasPermission('read'), catchErrors(deviceController.read));
+router
+  .route('/device/update/:id')
+  .patch(hasPermission('update'), catchErrors(deviceController.update));
+router
+  .route('/device/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(deviceController.delete));
+router.route('/device/search').get(hasPermission('read'), catchErrors(deviceController.search));
+router.route('/device/list').get(hasPermission('read'), catchErrors(deviceController.list));
+router.route('/device/filter').get(hasPermission('read'), catchErrors(deviceController.filter));
 
 module.exports = router;

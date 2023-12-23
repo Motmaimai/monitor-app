@@ -6,17 +6,21 @@ const offerSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
-  device: {
-    uuid: {
-      type: String,
-      trim: true,
-    },
-    ip4: {
-      type: String,
-      trim: true,
-    },
+  uuid: {
+    type: String,
+    trim: true,
   },
-  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin', required: true },
+  ip4: {
+    type: String,
+    trim: true,
+  },
+  info: {
+    os: {},
+    cpu: {},
+    memory: {},
+    disk: {},
+  },
+  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 
   updated: {
     type: Date,

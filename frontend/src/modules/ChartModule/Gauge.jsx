@@ -5,15 +5,17 @@ import { Card } from 'antd';
 export default function ChartGauge(
     {
         name = 'Gauge',
-        data = [],
+        fontSize = 60,
+        percent = 80, // % 
     }
 ) {
     const id  = useId();
 
     useEffect( () => {
+        console.log(percent);
+        let data = parseFloat(percent / 100).toFixed(2);
         const gauge = new Gauge(`chat-gauge-${id}`, {
-            percent: 0.75,
-            radius: 0.75,
+            percent: data,
             range: {
               color: '#30BF78',
               width: 12,
@@ -32,10 +34,10 @@ export default function ChartGauge(
             },
             statistic: {
               content: {
-                formatter: ({ percent }) => `CPU ${(percent * 100).toFixed(0)}%`,
+                formatter: ({ percent }) => `${name} ${(data*100)}%`,
               },
               style: {
-                fontSize: 60,
+                fontSize: fontSize,
               },
             },
             gaugeStyle: {
@@ -43,7 +45,7 @@ export default function ChartGauge(
             },
           });
           gauge.render();
-    },[])
+    },[percent])
    
     
     return (

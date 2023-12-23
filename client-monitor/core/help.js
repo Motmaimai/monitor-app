@@ -3,13 +3,14 @@ const network = require('../module/network');
 const os = require('../module/os');
 const cpu = require('../module/cpu');
 const memory = require('../module/memory');
+const disk = require('../module/filesystem');
 
 const Device = {
     uuid    : null,
     ip4     : null,
     os      : null,
     cpu     : null,
-    ram     : null,
+    memory  : null,
     disk    : null,    
 }
 
@@ -38,6 +39,10 @@ exports.device = () => {
 
         await memory.mem().then((data) => {
             Device.memory = data;
+        });
+
+        await disk.diskLayout().then((data) => {
+            Device.disk = data;
         });
 
     });

@@ -3,8 +3,8 @@ const network = require('./module/network');
 const help = require('./core/help');
 const action = require('./module/action/manager');
 const battery = require('./module/battery');
-const { wsServer } = require('./websocket/manager')
-
+const wsServer = require('./websocket/manager')
+const api = require('./api/api')
 
 // battery.battery().then(data => console.log(data));
 
@@ -17,9 +17,17 @@ const { wsServer } = require('./websocket/manager')
 //       () => connection.send(JSON.stringify(help.device())),
 //       3000
 //     )
-//     connection.on('close', () => handleDisconnect(userId));
+//     connection.on('close', () => wsServer.handleDisconnect(userId));
 // });
 
+let userId = wsServer.createConnection();
+
+setInterval(
+    () => {
+        wsServer.handleMessage(JSON.stringify(help.device()), userId);
+    },
+    3000
+)
 
 // system.system()
 
