@@ -1,10 +1,10 @@
-import { ErpLayout } from '@/layout';
-import ErpPanel from '@/modules/ErpPanelModule';
+import { MonitorLayout } from '@/layout';
+import MonitorPanel from '@/modules/MonitorPanelModule';
 
 export default function DeviceDataTableModule({ config }) {
   return (
-    <ErpLayout>
-      <ErpPanel config={config}></ErpPanel>
-    </ErpLayout>
+    <MonitorLayout>
+      <MonitorPanel config={config}></MonitorPanel>
+    </MonitorLayout>
   );
 }

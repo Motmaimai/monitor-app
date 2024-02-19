@@ -1,11 +1,11 @@
-import { ErpLayout } from '@/layout';
-import CreateItem from '@/modules/ErpPanelModule/CreateItem';
+import { MonitorLayout } from '@/layout';
+import CreateItem from '@/modules/MonitorPanelModule/CreateItem';
 import DeviceForm from '@/modules/DeviceModule/Forms/DeviceForm';
 
 export default function CreateDeviceModule({ config }) {
   return (
-    <ErpLayout>
+    <MonitorLayout>
       <CreateItem config={config} CreateForm={DeviceForm} />
-    </ErpLayout>
+    </MonitorLayout>
   );
 }

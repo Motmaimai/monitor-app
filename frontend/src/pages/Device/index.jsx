@@ -18,6 +18,30 @@ export default function Device() {
       dataIndex: 'ip4',
     },
     {
+      title: translate('mac'),
+      dataIndex: 'mac',
+    },
+    {
+      title: translate('part'),
+      dataIndex: 'part',
+    },
+    {
+      title: translate('manufacturer'),
+      dataIndex: 'manufacturer',
+    },
+    {
+      title: translate('model'),
+      dataIndex: 'model',
+    },
+    {
+      title: translate('serial'),
+      dataIndex: 'serial',
+    },
+    {
+      title: translate('sku'),
+      dataIndex: 'sku',
+    },
+    {
       title: translate('created'),
       dataIndex: 'created',
       render: (date) => dayjs(date).format('DD/MM/YYYY'),

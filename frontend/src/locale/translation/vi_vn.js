@@ -43,7 +43,7 @@ const lang = {
   account: 'Tài khoản',
   supplier: 'Nhà cung cấp',
   product: 'Sản phẩm',
-  order: 'Đơn đặt hàng',
+  order: 'STT',
   payment: 'Thanh toán',
   report: 'Báo cáo',
   analytics: 'Phân tích',
@@ -156,7 +156,6 @@ const lang = {
   advanced_settings: 'Cài đặt Nâng cao',
   after: 'Sau',
   allowed_role: 'Vai trò được phép',
-  app_name: 'Tên Ứng dụng',
   app_settings: 'Cài đặt Ứng dụng',
   available_variables: 'Biến có sẵn',
   back: 'Quay lại',
@@ -280,7 +279,15 @@ const lang = {
 
   device: 'Thiết bị',
   device_list: 'Danh sách thiết bị',
-  add_new_device: 'Thêm mới thiết bị'
-}
+  add_new_device: 'Thêm mới thiết bị',
+  monitor: 'Theo dõi',
+
+  app_name: 'Tên Ứng dụng',
+  app_path: 'Đường dẫn thư mục',
+  app_version: 'Phiên bản',
+  app_install_date: 'Ngày cài đặt',
+
+  confirm_modal: 'Xác nhận thực hiện thao tác',
+};
 
 export default lang;

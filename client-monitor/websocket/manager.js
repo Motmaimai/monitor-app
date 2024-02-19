@@ -1,4 +1,6 @@
 const { WebSocket, WebSocketServer } = require('ws');
+const manager = require('../module/action/manager');
+
 const http = require('http');
 const uuidv4 = require('uuid').v4;
 
@@ -19,10 +21,18 @@ let editorContent = null;
 // User activity history.
 let userActivity = [];
 
+const clientMessage = {
+  type : String,
+  data : Object
+}
 // Event types
 const typesDef = {
-  USER_EVENT: 'userevent',
-  CONTENT_CHANGE: 'contentchange'
+  USER_EVENT: 'USER_EVENT',
+  CONTENT_CHANGE: 'CONTENT_CHANGE',
+  DEVICE_INFO: 'DEVICE_INFO',
+  DEVICE_PING: 'DEVICE_PING',
+  DEVICE_SHUT_DOWN: 'DEVICE_SHUT_DOWN',
+  DEVICE_RESTART: 'DEVICE_RESTART',
 }
 
 function broadcastMessage(json) {
@@ -38,8 +48,7 @@ function broadcastMessage(json) {
 }
 
 function handleMessage(message, userId) {
-  const dataFromClient = JSON.parse(message.toString());
-  broadcastMessage(dataFromClient);
+  broadcastMessage(message, userId);
 }
 
 function handleDisconnect(userId) {
@@ -50,7 +59,7 @@ function handleDisconnect(userId) {
     json.data = { users, userActivity };
     delete clients[userId];
     delete users[userId];
-    broadcastMessage(json);
+    broadcastMessage(json, userId);
 }
 
 function createConnection(){
@@ -63,7 +72,24 @@ function createConnection(){
     // Store the new connection and handle messages
     clients[userId] = connection;
     console.log(`${userId} connected.`);
-    connection.on('message', (message) => handleMessage(message, userId));
+    connection.on('message', (message) => {
+      let serverMessage = JSON.parse(message);
+      switch (serverMessage.type){
+        case typesDef.DEVICE_PING:
+          manager.ping(serverMessage.data, (result) => {
+            clientMessage.type = typesDef.DEVICE_PING;
+            clientMessage.data = result;
+            handleMessage(clientMessage, userId)
+          })
+          break;
+        case typesDef.DEVICE_SHUT_DOWN:
+          manager.shutdown() 
+          break; 
+        case typesDef.DEVICE_RESTART: 
+          manager.restart();
+          break; 
+      }
+    });
     // User disconnected
     connection.on('close', () => handleDisconnect(userId));
     return userId;
@@ -72,5 +98,7 @@ function createConnection(){
 
 module.exports = {
   createConnection,
-  handleMessage
+  handleMessage,
+  clientMessage,
+  typesDef
 };

@@ -7,19 +7,19 @@ export default function ChartColumn(
         name = 'Column',
         data = [
             {
-            name: 'RAM',
-            月份: 'Jan.',
-            月均降雨量: 18.9,
+                name: 'RAM',
+                月份: 'Jan.',
+                月均降雨量: 18.9,
             },
             {
-            name: 'RAM',
-            月份: 'Feb.',
-            月均降雨量: 28.8,
+                name: 'RAM',
+                月份: 'Feb.',
+                月均降雨量: 28.8,
             },
             {
-            name: 'RAM',
-            月份: 'Mar.',
-            月均降雨量: 39.3,
+                name: 'RAM',
+                月份: 'Mar.',
+                月均降雨量: 39.3,
             },
             {
                 name: 'RAM',
@@ -86,23 +86,27 @@ export default function ChartColumn(
                 月份: 'Aug.',
                 月均降雨量: 42.4,
             },
-        ]
+        ],
+        xField = '月份',
+        yField = '月均降雨量'
         
     }
 ) {
     
     const id = useId();
     useEffect(() => {
-        const plot = new Column(`chart-column-${id}`, {
-            data,
-            isGroup: true,
-            xField: '月份',
-            yField: '月均降雨量',
-            seriesField: 'name',
-            interactions: [{ type: 'element-selected' }]
-        });
-        plot.render();
-    },[])
+        if(data.length > 0) {
+            const plot = new Column(`chart-column-${id}`, {
+                data,
+                isGroup: true,
+                xField: xField,
+                yField: yField,
+                seriesField: 'name',
+                interactions: [{ type: 'element-selected' }]
+            });
+            plot.render();
+        }
+    },[data])
 
 
     return (

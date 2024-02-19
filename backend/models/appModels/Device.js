@@ -14,11 +14,38 @@ const offerSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
-  info: {
-    os: {},
-    cpu: {},
-    memory: {},
-    disk: {},
+  manufacturer: {
+    type: String,
+    trim: true,
+  },
+  model: {
+    type: String,
+    trim: true,
+  },
+  mac: {
+    type: String,
+    trim: true,
+  },
+  serial: {
+    type: String,
+    trim: true,
+  },
+  memory: {
+    type: Object,
+  },
+  filesystem: {
+    type: Object,
+  },
+  os: {
+    type: Object,
+  },
+  sku: {
+    type: String,
+    trim: true,
+  },
+  part: {
+    type: String,
+    trim: true,
   },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 

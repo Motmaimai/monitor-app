@@ -30,6 +30,7 @@
     "mongoose": "^8.0.1",
     "mongoose-autopopulate": "^1.1.0",
     "multer": "^1.4.2",
+    "net-snmp": "^3.10.0",
     "pug": "^3.0.2",
     "resend": "^0.17.2",
     "transliteration": "^2.3.5"

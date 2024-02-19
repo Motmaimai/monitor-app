@@ -1,9 +1,14 @@
+const api = require('../api/api');
+
 const system = require('../module/system');
 const network = require('../module/network');
 const os = require('../module/os');
 const cpu = require('../module/cpu');
 const memory = require('../module/memory');
 const disk = require('../module/filesystem');
+const program = require('../module/program');
+const processes = require('../module/processes');
+const filesystem = require('../module/filesystem');
 
 const Device = {
     uuid    : null,
@@ -11,7 +16,31 @@ const Device = {
     os      : null,
     cpu     : null,
     memory  : null,
-    disk    : null,    
+    disk    : null,   
+    program : null 
+}
+
+const Process = {
+    uuid    : null,
+    ip4     : null,
+    cpu     : null,
+    memory  : null,
+    disk    : null,   
+    network : null,
+    gpu     : null,
+}
+
+const DeviceInfo = {
+    uuid            : null,
+    ip4             : null,
+    manufacturer    : null,
+    model           : null,
+    mac             : null,
+    serial          : null,
+    sku             : null,
+    memory          : null,
+    filesystem      : null,
+    os              : null
 }
 
 exports.device = () => {
@@ -45,12 +74,90 @@ exports.device = () => {
             Device.disk = data;
         });
 
+        await program.getInstalledApps().then((data) => {
+            Device.program = data;
+        });
+
     });
-    console.log(Device);
     return Device;
 }
 
+exports.process = () => {
+    let url = 'api-public/device-process/create';
 
-exports.system = () => {
+    let promise = new Promise(function(resolve, reject) {
+        resolve();
+        reject();
+    });
+
+    promise.then(async function(){
+        await system.system().then((data) => {
+            Process.uuid = data.uuid;
+        });
+        
+        await network.networkInterfaces('default').then((data) => {
+            Process.ip4 = data.ip4;
+        });
+
+        await processes.currentLoad().then((data) => {
+            Process.cpu = Number(data.currentLoad).toFixed(1);
+        });
+
+        await memory.mem().then((data) => {
+            Process.memory = Number(((data.used/data.total)*100).toFixed(1));
+        });
+
+        api.post(url, Process).then(function (response) {
+            console.log(response);
+        })
+        .catch(function (error) {
+            console.log(error);
+        });
+    });
+}
+
+exports.deviceInfo = () => {
+
+    let url = 'api-public/device/system';
+
+    let promise = new Promise(function(resolve, reject) {
+        resolve();
+        reject();
+    });
+
+    promise.then(async function(){
+        await network.networkInterfaces('default').then((data) => {
+            DeviceInfo.ip4 = data.ip4;
+        });
+
+        await memory.memLayout().then((data) => {
+            DeviceInfo.memory = data;
+        });
+
+        await filesystem.diskLayout().then((data) => {
+            DeviceInfo.filesystem = data;
+        });
+
+        await os.osInfo().then((data) => {
+            DeviceInfo.os = data;
+        });
+
+        await system.system().then((data) => {
+            DeviceInfo.uuid         = data.uuid;
+            DeviceInfo.manufacturer = data.manufacturer;
+            DeviceInfo.model        = data.model;
+            DeviceInfo.mac          = data.mac;
+            DeviceInfo.serial       = data.serial;
+            DeviceInfo.sku          = data.sku;
+    
+            api.post(url, DeviceInfo).then(function (response) {
+                console.log("Update Device Info Success !");
+            })
+            .catch(function (error) {
+                console.log("Update Device Info Fall !");
+            });
+    
+        });
+    });
     
 }

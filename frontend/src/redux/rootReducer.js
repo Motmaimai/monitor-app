@@ -3,6 +3,7 @@ import { combineReducers } from 'redux';
 import { reducer as authReducer } from './auth';
 import { reducer as crudReducer } from './crud';
 import { reducer as erpReducer } from './erp';
+import { reducer as monitorReducer } from './monitor';
 import { reducer as settingsReducer } from './settings';
 import { reducer as translateReducer } from './translate';
 
@@ -14,6 +15,7 @@ const appReducer = combineReducers({
   auth: authReducer,
   crud: crudReducer,
   erp: erpReducer,
+  monitor: monitorReducer,
   settings: settingsReducer,
   translate: translateReducer,
 });

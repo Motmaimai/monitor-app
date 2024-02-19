@@ -1,3 +1,5 @@
+import { Buffer } from 'buffer';
+
 export function get(obj, key) {
   return key.split('.').reduce(function (o, x) {
     return o === undefined || o === null ? o : o[x];
@@ -138,13 +140,67 @@ export function bindValue(obj, parentElement) {
   });
 }
 
-
-export function formatSizeUnits(bytes){
-  if      (bytes >= 1073741824) { bytes = (bytes / 1073741824).toFixed(2) + " GB"; }
-  else if (bytes >= 1048576)    { bytes = (bytes / 1048576).toFixed(2) + " MB"; }
-  else if (bytes >= 1024)       { bytes = (bytes / 1024).toFixed(2) + " KB"; }
-  else if (bytes > 1)           { bytes = bytes + " bytes"; }
-  else if (bytes == 1)          { bytes = bytes + " byte"; }
-  else                          { bytes = "0 bytes"; }
+export function formatSizeUnits(bytes) {
+  if (bytes >= 1073741824) {
+    bytes = (bytes / 1073741824).toFixed(2) + ' GB';
+  } else if (bytes >= 1048576) {
+    bytes = (bytes / 1048576).toFixed(2) + ' MB';
+  } else if (bytes >= 1024) {
+    bytes = (bytes / 1024).toFixed(2) + ' KB';
+  } else if (bytes > 1) {
+    bytes = bytes + ' bytes';
+  } else if (bytes == 1) {
+    bytes = bytes + ' byte';
+  } else {
+    bytes = '0 bytes';
+  }
   return bytes;
+}
+
+export function secondToHouse(second) {
+  const hours = Math.floor(second / 3600);
+  const minutes = Math.floor((second % 3600) / 60);
+  return `${hours} hours : ${minutes} minutes`;
+}
+
+export function timeTicksToHours(timeTicks) {
+  // Convert TimeTicks to seconds
+  const seconds = timeTicks / 100.0;
+
+  const minutes = Math.floor((seconds % 3600) / 60);
+  // Convert seconds to hours
+  const hours = Math.round(seconds / 3600.0);
+
+  return `${hours} hours : ${minutes} minutes`;
+}
+
+export function hexString(data) {
+  // Convert array to hexadecimal string
+  const hexString = data
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('-')
+    .toUpperCase();
+  return hexString;
+}
+
+export function arrayToString(data) {
+  // Convert array to string
+  const str = String.fromCharCode(...data);
+  return str;
+}
+
+export function stringToGauge(data, string = '°C') {
+  let array = String(data)
+    .split('')
+    .map((num) => {
+      return Number(num);
+    });
+
+  let last = '';
+  for (let i = 0; i < array.length; i++) {
+    if (i < array.length - 1) {
+      last += array[i];
+    }
+  }
+  return `${last}.${array[array.length - 1]} ${string}`;
 }

@@ -8,10 +8,10 @@ exports.processes = () => {
     return si.processes();
 }
 
-exports.processLoad = () => {
-    return si.processLoad('nginx, postgres');
+exports.processLoad = (processes  = '*') => {
+    return si.processLoad(processes);
 }
 
-exports.services = () => {
-    return si.services('mysql, postgres');
+exports.services = (services  = '*') => {
+    return si.services(services);
 }

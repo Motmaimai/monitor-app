@@ -26,7 +26,6 @@ export default function AutoCompleteAsync({
 
   const [, cancel] = useDebounce(
     () => {
-      //  setState("Typing stopped");
       setDebouncedValue(valToSearch);
     },
     500,

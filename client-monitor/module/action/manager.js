@@ -1,5 +1,4 @@
 const { exec } = require("child_process");
-
 // Function to shut down the PC
 exports.shutdown = () => {
   exec("shutdown /s /t 0", (error, stdout, stderr) => {
@@ -69,6 +68,17 @@ exports.checkProcessRequests = (processName) => {
       console.log(`Number of requests for ${processName}: ${requests}`);
     } else {
       console.log(`Process ${processName} not found.`);
+    }
+  });
+}
+
+exports.ping = (ip, callback) => {
+  const pingCommand = `ping ${ip}`;
+  exec(`powershell.exe -Command "${pingCommand}"`, (error, stdout, stderr) => {
+    if (error) {
+      callback(`Error ping : ${stderr}`)
+    } else {
+      callback(stdout);
     }
   });
 }

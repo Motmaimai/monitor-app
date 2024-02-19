@@ -2,10 +2,11 @@
   "name": "client-monitor",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "apps.js",
   "scripts": {
     "start": "node app.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start:electron": "electron ."
   },
   "author": "",
   "license": "ISC",
@@ -13,8 +14,12 @@
     "axios": "^1.6.2",
     "child_process": "^1.0.2",
     "dotenv": "^16.3.1",
+    "get-installed-apps": "^1.1.0",
     "node-cron": "^3.0.3",
     "systeminformation": "^5.21.18",
     "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "electron": "^28.1.0"
   }
 }

@@ -9,16 +9,29 @@ Is a project to monitor server status - ups
 Run the project on the development environment
 
 ```bash
-  cd backend
-  npm run dev
+	cd backend
+	npm run dev
 ```
 
 ```bash
-  cd frontend
-  npm run dev
+	cd frontend
+	npm run dev
 ```
 
 ```bash
-  cd client-monitor
-  npm run start
+	cd client-monitor
+	npm run start
+```
+
+Struct project
+
+```bash
+	monitor-app
+		backend
+			
+		client-monitor
+		
+		frontend
+		
+		mockup_html
 ```

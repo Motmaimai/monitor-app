@@ -6,19 +6,18 @@ import { selectFinanceSettings } from '@/redux/settings/selectors';
 import { useSelector } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
 
-export default function DeviceForm({ subTotal = 0, current = null }) {
+export default function DeviceForm({ current = null }) {
   const { last_offer_number } = useSelector(selectFinanceSettings);
 
   if (!last_offer_number) {
     return <></>;
   }
 
-  return <LoadDeviceForm subTotal={subTotal} current={current} />;
+  return <LoadDeviceForm current={current} />;
 }
 
-function LoadDeviceForm({ subTotal = 0, current = null }) {
+function LoadDeviceForm({ current = null }) {
   const translate = useLanguage();
-
 
   useEffect(() => {
     if (current) {
@@ -33,6 +32,19 @@ function LoadDeviceForm({ subTotal = 0, current = null }) {
           <Form.Item
             label={translate('ip4')}
             name="ip4"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col className="gutter-row" span={12}>
+          <Form.Item
+            label={translate('part')}
+            name="part"
             rules={[
               {
                 required: true,

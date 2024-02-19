@@ -24,6 +24,17 @@ const OfferUpdate = lazy(() => import('@/pages/Offer/OfferUpdate'));
 
 const Device = lazy(() => import('@/pages/Device/index'));
 const DeviceCreate = lazy(() => import('@/pages/Device/DeviceCreate'));
+const DeviceMonitor = lazy(() => import('@/pages/Device/DeviceMonitor'));
+
+const Switch = lazy(() => import('@/pages/Switch/index'));
+const SwitchCreate = lazy(() => import('@/pages/Switch/SwitchCreate'));
+const SwitchUpdate = lazy(() => import('@/pages/Switch/SwitchUpdate'));
+const SwitchMonitor = lazy(() => import('@/pages/Switch/SwitchMonitor'));
+
+const Ups = lazy(() => import('@/pages/Ups/index'));
+const UpsCreate = lazy(() => import('@/pages/Ups/UpsCreate'));
+const UpsUpdate = lazy(() => import('@/pages/Ups/UpsUpdate'));
+const UpsMonitor = lazy(() => import('@/pages/Ups/UpsMonitor'));
 
 export default function AppRouter() {
   let element = useRoutes([
@@ -71,6 +82,7 @@ export default function AppRouter() {
       path: '/profile',
       element: <Profile />,
     },
+    // Offer
     {
       path: '/offer',
       element: <Offer />,
@@ -87,6 +99,7 @@ export default function AppRouter() {
       path: '/offer/update/:id',
       element: <OfferUpdate />,
     },
+    // Device
     {
       path: '/device',
       element: <Device />,
@@ -94,6 +107,44 @@ export default function AppRouter() {
     {
       path: '/device/create',
       element: <DeviceCreate />,
+    },
+    {
+      path: '/device/monitor/:id',
+      element: <DeviceMonitor />,
+    },
+    // Switch
+    {
+      path: '/switch',
+      element: <Switch />,
+    },
+    {
+      path: '/switch/create',
+      element: <SwitchCreate />,
+    },
+    {
+      path: '/switch/update/:id',
+      element: <SwitchUpdate />,
+    },
+    {
+      path: '/switch/monitor/:id',
+      element: <SwitchMonitor />,
+    },
+    // Ups
+    {
+      path: '/ups',
+      element: <Ups />,
+    },
+    {
+      path: '/ups/create',
+      element: <UpsCreate />,
+    },
+    {
+      path: '/ups/update/:id',
+      element: <UpsUpdate />,
+    },
+    {
+      path: '/ups/monitor/:id',
+      element: <UpsMonitor />,
     },
     {
       path: '*',

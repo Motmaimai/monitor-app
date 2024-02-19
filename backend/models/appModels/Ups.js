@@ -1,0 +1,67 @@
+const mongoose = require('mongoose');
+mongoose.Promise = global.Promise;
+
+const offerSchema = new mongoose.Schema({
+  removed: {
+    type: Boolean,
+    default: false,
+  },
+  ip: {
+    type: String,
+    trim: true,
+  },
+  model: {
+    type: String,
+    trim: true,
+  },
+  part: {
+    type: String,
+    trim: true,
+  },
+  mib_tree: [
+    {
+      oid: {
+        type: String,
+        required: true,
+      },
+      type: {
+        type: String,
+        required: true,
+      },
+      description: {
+        type: String,
+      },
+      config: {
+        type: [],
+      },
+      width: {
+        type: Number,
+      },
+      order: {
+        type: Number,
+      },
+    },
+  ],
+  read_community: {
+    type: String,
+  },
+  write_community: {
+    type: String,
+  },
+  version: {
+    type: String,
+  },
+  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
+
+  updated: {
+    type: Date,
+    default: Date.now,
+  },
+  created: {
+    type: Date,
+    default: Date.now,
+  },
+});
+
+offerSchema.plugin(require('mongoose-autopopulate'));
+module.exports = mongoose.model('Ups', offerSchema);

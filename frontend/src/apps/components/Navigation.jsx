@@ -50,14 +50,19 @@ function Sidebar({ collapsible }) {
       label: <Link to={'/'}>{translate('dashboard')}</Link>,
     },
     {
-      key: 'offer',
-      icon: <FileOutlined />,
-      label: <Link to={'/offer'}>{translate('offer')}</Link>,
-    },
-    {
       key: 'device',
       icon: <FileOutlined />,
       label: <Link to={'/device'}>{translate('device')}</Link>,
+    },
+    {
+      key: 'switch',
+      icon: <FileOutlined />,
+      label: <Link to={'/switch'}>{translate('switch')}</Link>,
+    },
+    {
+      key: 'ups',
+      icon: <FileOutlined />,
+      label: <Link to={'/ups'}>{translate('ups')}</Link>,
     },
     {
       key: 'employee',
@@ -81,14 +86,6 @@ function Sidebar({ collapsible }) {
         {
           key: 'emailTemplates',
           label: <Link to={'/email'}>{translate('email_templates')}</Link>,
-        },
-        {
-          key: 'paymentMode',
-          label: <Link to={'/payment/mode'}>{translate('payment_mode')}</Link>,
-        },
-        {
-          key: 'taxes',
-          label: <Link to={'/taxes'}>{translate('taxes')}</Link>,
         },
         {
           key: 'advancedSettings',

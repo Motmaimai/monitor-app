@@ -9,7 +9,9 @@ const { hasPermission } = require('@/middlewares/permission');
 const employeeController = require('@/controllers/appControllers/employeeController');
 const offerController = require('@/controllers/appControllers/offerController');
 const deviceController = require('@/controllers/appControllers/deviceController');
-
+const deviceProcessController = require('@/controllers/appControllers/deviceProcessController');
+const switchController = require('@/controllers/appControllers/switchController');
+const upsController = require('@/controllers/appControllers/upsController');
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -41,7 +43,7 @@ router.route('/offer/filter').get(hasPermission('read'), catchErrors(offerContro
 router.route('/offer/pdf/:id').get(hasPermission('read'), catchErrors(offerController.generatePDF));
 router.route('/offer/summary').get(hasPermission('read'), catchErrors(offerController.summary));
 
-// //_________________________________ API for device_____________________
+// //_________________________________ API for device _____________________
 router.route('/device/create').post(hasPermission('create'), catchErrors(deviceController.create));
 router.route('/device/read/:id').get(hasPermission('read'), catchErrors(deviceController.read));
 router
@@ -53,5 +55,65 @@ router
 router.route('/device/search').get(hasPermission('read'), catchErrors(deviceController.search));
 router.route('/device/list').get(hasPermission('read'), catchErrors(deviceController.list));
 router.route('/device/filter').get(hasPermission('read'), catchErrors(deviceController.filter));
+
+// //_________________________________ API for device process _____________________
+router
+  .route('/device-process/create')
+  .post(hasPermission('create'), catchErrors(deviceProcessController.create));
+router
+  .route('/device-process/read/:id')
+  .get(hasPermission('read'), catchErrors(deviceProcessController.read));
+router
+  .route('/device-process/update/:id')
+  .patch(hasPermission('update'), catchErrors(deviceProcessController.update));
+router
+  .route('/device-process/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(deviceProcessController.delete));
+router
+  .route('/device-process/search')
+  .get(hasPermission('read'), catchErrors(deviceProcessController.search));
+router
+  .route('/device-process/list')
+  .get(hasPermission('read'), catchErrors(deviceProcessController.list));
+router
+  .route('/device-process/filter')
+  .get(hasPermission('read'), catchErrors(deviceProcessController.filter));
+router
+  .route('/device-process/listAll')
+  .get(hasPermission('read'), catchErrors(deviceProcessController.listAll));
+
+// //_________________________________ API for switch _____________________
+router.route('/switch/create').post(hasPermission('create'), catchErrors(switchController.create));
+router.route('/switch/read/:id').get(hasPermission('read'), catchErrors(switchController.read));
+router
+  .route('/switch/update/:id')
+  .patch(hasPermission('update'), catchErrors(switchController.update));
+router
+  .route('/switch/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(switchController.delete));
+router.route('/switch/search').get(hasPermission('read'), catchErrors(switchController.search));
+router.route('/switch/list').get(hasPermission('read'), catchErrors(switchController.list));
+router.route('/switch/filter').get(hasPermission('read'), catchErrors(switchController.filter));
+router.route('/switch/listAll').get(hasPermission('read'), catchErrors(switchController.listAll));
+router
+  .route('/switch/snmp/:id/:oid')
+  .get(hasPermission('read'), catchErrors(switchController.getData));
+router
+  .route('/switch/snmp/table-view/:id/:oid')
+  .get(hasPermission('read'), catchErrors(switchController.tableView));
+
+// //_________________________________ API for ups _____________________
+router.route('/ups/create').post(hasPermission('create'), catchErrors(upsController.create));
+router.route('/ups/read/:id').get(hasPermission('read'), catchErrors(upsController.read));
+router.route('/ups/update/:id').patch(hasPermission('update'), catchErrors(upsController.update));
+router.route('/ups/delete/:id').delete(hasPermission('delete'), catchErrors(upsController.delete));
+router.route('/ups/search').get(hasPermission('read'), catchErrors(upsController.search));
+router.route('/ups/list').get(hasPermission('read'), catchErrors(upsController.list));
+router.route('/ups/filter').get(hasPermission('read'), catchErrors(upsController.filter));
+router.route('/ups/listAll').get(hasPermission('read'), catchErrors(upsController.listAll));
+router.route('/ups/snmp/:id/:oid').get(hasPermission('read'), catchErrors(upsController.getData));
+router
+  .route('/ups/snmp/table-view/:id/:oid')
+  .get(hasPermission('read'), catchErrors(upsController.tableView));
 
 module.exports = router;

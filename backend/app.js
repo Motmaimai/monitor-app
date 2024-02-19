@@ -16,6 +16,7 @@ const { isValidAdminToken } = require('./controllers/coreControllers/authJwtCont
 
 const errorHandlers = require('./handlers/errorHandlers');
 const erpApiRouter = require('./routes/appRoutes/appApi');
+const publicApiRouter = require('./routes/appRoutes/publicApi');
 
 // create our Express app
 const app = express();
@@ -60,6 +61,7 @@ app.use((req, res, next) => {
 app.use('/api', coreAuthRouter);
 app.use('/api', isValidAdminToken, coreApiRouter);
 app.use('/api', isValidAdminToken, erpApiRouter);
+app.use('/api-public', publicApiRouter);
 app.use('/download', coreDownloadRouter);
 app.use('/public', corePublicRouter);
 

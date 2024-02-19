@@ -94,10 +94,6 @@ function FixHeaderPanel({ config }) {
     collapsedBox.close();
   };
 
-  // const collapsePanel = () => {
-  //   panel.collapse();
-  // };
-
   return (
     <Row gutter={8}>
       <Col className="gutter-row" span={21}>
