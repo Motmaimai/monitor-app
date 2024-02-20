@@ -9,9 +9,11 @@ const { hasPermission } = require('@/middlewares/permission');
 const employeeController = require('@/controllers/appControllers/employeeController');
 const offerController = require('@/controllers/appControllers/offerController');
 const deviceController = require('@/controllers/appControllers/deviceController');
-const deviceProcessController = require('@/controllers/appControllers/deviceProcessController');
+const deviceProcessController = require('@/controllers/appControllers/upsEventLogController');
 const switchController = require('@/controllers/appControllers/switchController');
 const upsController = require('@/controllers/appControllers/upsController');
+const upsEventLogController = require('@/controllers/appControllers/upsEventLogController');
+const serverController = require('@/controllers/appControllers/serverController');
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -115,5 +117,48 @@ router.route('/ups/snmp/:id/:oid').get(hasPermission('read'), catchErrors(upsCon
 router
   .route('/ups/snmp/table-view/:id/:oid')
   .get(hasPermission('read'), catchErrors(upsController.tableView));
+
+router.route('/ups/html/login/:id').post(hasPermission('read'), catchErrors(upsController.login));
+router.route('/ups/html/table/:id').post(hasPermission('read'), catchErrors(upsController.table));
+
+// //_________________________________ API for ups event log _____________________
+router
+  .route('/ups-event-log/create')
+  .post(hasPermission('create'), catchErrors(upsEventLogController.create));
+router
+  .route('/ups-event-log/read/:id')
+  .get(hasPermission('read'), catchErrors(upsEventLogController.read));
+router
+  .route('/ups-event-log/update/:id')
+  .patch(hasPermission('update'), catchErrors(upsEventLogController.update));
+router
+  .route('/ups-event-log/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(upsEventLogController.delete));
+router
+  .route('/ups-event-log/search')
+  .get(hasPermission('read'), catchErrors(upsEventLogController.search));
+router
+  .route('/ups-event-log/list')
+  .get(hasPermission('read'), catchErrors(upsEventLogController.list));
+router
+  .route('/ups-event-log/filter')
+  .get(hasPermission('read'), catchErrors(upsEventLogController.filter));
+router
+  .route('/ups-event-log/listAll')
+  .get(hasPermission('read'), catchErrors(upsEventLogController.listAll));
+
+// //_________________________________ API for server _____________________
+router.route('/server/create').post(hasPermission('create'), catchErrors(serverController.create));
+router.route('/server/read/:id').get(hasPermission('read'), catchErrors(serverController.read));
+router
+  .route('/server/update/:id')
+  .patch(hasPermission('update'), catchErrors(serverController.update));
+router
+  .route('/server/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(serverController.delete));
+router.route('/server/search').get(hasPermission('read'), catchErrors(serverController.search));
+router.route('/server/list').get(hasPermission('read'), catchErrors(serverController.list));
+router.route('/server/filter').get(hasPermission('read'), catchErrors(serverController.filter));
+router.route('/server/listAll').get(hasPermission('read'), catchErrors(serverController.listAll));
 
 module.exports = router;

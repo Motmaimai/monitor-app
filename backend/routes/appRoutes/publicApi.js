@@ -4,7 +4,7 @@ const { catchErrors } = require('@/handlers/errorHandlers');
 
 const router = express.Router();
 
-const deviceProcessController = require('@/controllers/appControllers/deviceProcessController');
+const deviceProcessController = require('@/controllers/appControllers/upsEventLogController');
 const deviceController = require('@/controllers/appControllers/deviceController');
 // //_________________________________ API for device process _____________________
 router.route('/device-process/create').post(catchErrors(deviceProcessController.create));

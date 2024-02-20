@@ -35,6 +35,11 @@ const Ups = lazy(() => import('@/pages/Ups/index'));
 const UpsCreate = lazy(() => import('@/pages/Ups/UpsCreate'));
 const UpsUpdate = lazy(() => import('@/pages/Ups/UpsUpdate'));
 const UpsMonitor = lazy(() => import('@/pages/Ups/UpsMonitor'));
+const UpsEventLog = lazy(() => import('@/pages/Ups/UpsEventLog'));
+
+const Server = lazy(() => import('@/pages/Server/index'));
+const ServerCreate = lazy(() => import('@/pages/Server/ServerCreate'));
+const ServerMonitor = lazy(() => import('@/pages/Server/ServerMonitor'));
 
 export default function AppRouter() {
   let element = useRoutes([
@@ -145,6 +150,23 @@ export default function AppRouter() {
     {
       path: '/ups/monitor/:id',
       element: <UpsMonitor />,
+    },
+    {
+      path: '/ups/event-log/:id',
+      element: <UpsEventLog />,
+    },
+    // Server
+    {
+      path: '/server',
+      element: <Server />,
+    },
+    {
+      path: '/server/create',
+      element: <ServerCreate />,
+    },
+    {
+      path: '/server/monitor/:id',
+      element: <ServerMonitor />,
     },
     {
       path: '*',

@@ -61,6 +61,75 @@ function LoadUpsForm({ current = null }) {
           </Form.Item>
         </Col>
       </Row>
+      <Card title="Login Option" bordered={false}>
+        <Row gutter={[12, 0]}>
+          <Col className="gutter-row" span={12}>
+            <Form.Item
+              label={translate('login_url')}
+              name="login_url"
+              rules={[
+                {
+                  required: true,
+                },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col className="gutter-row" span={12}>
+            <Form.Item
+              label={translate('pref_language')}
+              name="pref_language"
+              rules={[
+                {
+                  required: true,
+                },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col className="gutter-row" span={12}>
+            <Form.Item
+              label={translate('login_username')}
+              name="login_username"
+              rules={[
+                {
+                  required: true,
+                },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col className="gutter-row" span={12}>
+            <Form.Item
+              label={translate('login_password')}
+              name="login_password"
+              rules={[
+                {
+                  required: true,
+                },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+          <Col className="gutter-row" span={12}>
+            <Form.Item
+              label={translate('login_submit')}
+              name="login_submit"
+              rules={[
+                {
+                  required: true,
+                },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+          </Col>
+        </Row>
+      </Card>
       <Card title="Config SNMP OID" bordered={false}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={24}>

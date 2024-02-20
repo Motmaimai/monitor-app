@@ -16,6 +16,9 @@ import {
   UserOutlined,
   MenuOutlined,
   FileOutlined,
+  WindowsOutlined,
+  SwapOutlined,
+  GroupOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -50,18 +53,23 @@ function Sidebar({ collapsible }) {
       label: <Link to={'/'}>{translate('dashboard')}</Link>,
     },
     {
+      key: 'server',
+      icon: <WindowsOutlined />,
+      label: <Link to={'/server'}>{translate('server')}</Link>,
+    },
+    {
       key: 'device',
-      icon: <FileOutlined />,
+      icon: <WindowsOutlined />,
       label: <Link to={'/device'}>{translate('device')}</Link>,
     },
     {
       key: 'switch',
-      icon: <FileOutlined />,
+      icon: <SwapOutlined />,
       label: <Link to={'/switch'}>{translate('switch')}</Link>,
     },
     {
       key: 'ups',
-      icon: <FileOutlined />,
+      icon: <GroupOutlined />,
       label: <Link to={'/ups'}>{translate('ups')}</Link>,
     },
     {

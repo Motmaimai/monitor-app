@@ -166,11 +166,9 @@ export function secondToHouse(second) {
 export function timeTicksToHours(timeTicks) {
   // Convert TimeTicks to seconds
   const seconds = timeTicks / 100.0;
-
   const minutes = Math.floor((seconds % 3600) / 60);
   // Convert seconds to hours
   const hours = Math.round(seconds / 3600.0);
-
   return `${hours} hours : ${minutes} minutes`;
 }
 
@@ -203,4 +201,38 @@ export function stringToGauge(data, string = '°C') {
     }
   }
   return `${last}.${array[array.length - 1]} ${string}`;
+}
+
+export function stringConnect(data, connect = '°C') {
+  return `${data} ${connect}`;
+}
+
+export function timeToMinutes(data) {
+  const minutes = data / (100 * 60);
+  return `${minutes} minutes`;
+}
+
+export function switchReason(data) {
+  switch (data) {
+    case '1':
+      return 'No events';
+    case '2':
+      return 'High line voltage';
+    case '3':
+      return 'Brownout';
+    case '4':
+      return 'Loss of mains power';
+    case '5':
+      return 'Small temporary power drop';
+    case '6':
+      return 'Large temporary power drop';
+    case '7':
+      return 'Small spike';
+    case '8':
+      return 'Large spike';
+    case '9':
+      return 'UPS self test';
+    case '10':
+      return 'Excessive input voltage fluctuation';
+  }
 }

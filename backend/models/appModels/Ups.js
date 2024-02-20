@@ -51,6 +51,23 @@ const offerSchema = new mongoose.Schema({
   version: {
     type: String,
   },
+  login_url: {
+    type: String,
+    required: true,
+  },
+  pref_language: {
+    type: String,
+    required: true,
+  },
+  login_username: {
+    type: String,
+  },
+  login_password: {
+    type: String,
+  },
+  login_submit: {
+    type: String,
+  },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 
   updated: {

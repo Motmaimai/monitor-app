@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 
 import UpsDataTableModule from '@/modules/UpsModule/UpsDataTableModule';
 import useLanguage from '@/locale/useLanguage';
+import { EditOutlined } from '@ant-design/icons';
 
 export default function Ups() {
   const translate = useLanguage();
@@ -47,5 +48,12 @@ export default function Ups() {
     searchConfig,
     entityDisplayLabels,
   };
-  return <UpsDataTableModule config={config} />;
+  const extra = [
+    {
+      label: translate('event-log'),
+      key: 'event-log',
+      icon: <EditOutlined />,
+    },
+  ];
+  return <UpsDataTableModule config={config} extra={extra} />;
 }

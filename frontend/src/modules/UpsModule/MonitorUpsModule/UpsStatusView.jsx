@@ -1,9 +1,9 @@
-import { Card, Col, Row } from 'antd';
+import { Card, Col, Row, Tag } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import './style.css';
 import { request } from '@/request';
-import { stringToGauge } from '@/utils/helpers';
+import { stringConnect, stringToGauge, switchReason, timeToMinutes } from '@/utils/helpers';
 
 // String View Data
 function StringView({ entity, selectedItem, type, oid }) {
@@ -22,6 +22,9 @@ function StringView({ entity, selectedItem, type, oid }) {
     switch (type) {
       case 'string':
         result = data;
+        break;
+      case 'gauge':
+        result = stringToGauge(data, '%');
         break;
       case 'gauge-c':
         result = stringToGauge(data, '°C');
@@ -44,6 +47,33 @@ function StringView({ entity, selectedItem, type, oid }) {
       case 'gauge-va':
         result = stringToGauge(data, '%VA');
         break;
+      case 'connect-a':
+        result = stringConnect(data, '%');
+        break;
+      case 'connect-b':
+        result = stringConnect(data, 'VAC');
+        break;
+      case 'connect-c':
+        result = stringConnect(data, 'Hz');
+        break;
+      case 'connect-d':
+        result = stringConnect(data, 'Amps');
+        break;
+      case 'time':
+        result = timeToMinutes(data);
+        break;
+      case 'tag-reason-true-false':
+        result = data == 1 ? 'OK' : 'Need replacement';
+        break;
+      case 'tag-comms-true-false':
+        result = data == 1 ? 'Yes' : 'No';
+        break;
+      case 'tag-test-true-false':
+        result = data == 1 ? 'Pass' : 'Fail';
+        break;
+      case 'switch-reason':
+        result = switchReason(data);
+        break;
       default:
         break;
     }
@@ -59,21 +89,36 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
 
   return (
     <>
-      <Card title="Information">
+      <Card title="General UPS Monitoring Info">
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
-            <b>Last Battery Transfer</b>
+            <b>UPS Type</b>
             <p>
               <StringView
                 entity={entity}
                 selectedItem={selectedItem}
                 type="string"
-                oid="1.3.6.1.4.1.318.1.1.1.2.3.2.0"
+                oid="1.3.6.1.4.1.318.1.1.1.1.1.1.0"
+              />
+            </p>
+          </Col>
+        </Row>
+      </Card>
+      <Card title="Battery Information">
+        <Row gutter={[12, 0]}>
+          <Col className="gutter-row" span={8}>
+            <b>Battery capacity</b>
+            <p>
+              <StringView
+                entity={entity}
+                selectedItem={selectedItem}
+                type="gauge"
+                oid="1.3.6.1.4.1.318.1.1.1.2.3.1.0"
               />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Internal Temperature</b>
+            <b>Battery temperature</b>
             <p>
               <StringView
                 entity={entity}
@@ -85,11 +130,32 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           </Col>
           <Col className="gutter-row" span={8}>
             <b>Runtime Remaining</b>
-            <p></p>
+            <p>
+              <StringView
+                entity={entity}
+                selectedItem={selectedItem}
+                type="time"
+                oid="1.3.6.1.4.1.318.1.1.1.2.2.3.0"
+              />
+            </p>
+          </Col>
+          <Col className="gutter-row" span={8}>
+            <b>Battery replace</b>
+            <p>
+              <Tag color="orange">
+                <StringView
+                  entity={entity}
+                  selectedItem={selectedItem}
+                  type="tag-reason-true-false"
+                  oid="1.3.6.1.4.1.318.1.1.1.2.2.4.0"
+                />
+              </Tag>
+            </p>
           </Col>
         </Row>
       </Card>
-      <Card title="Power">
+
+      <Card title="UPS Input">
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
             <b>Input Voltage </b>
@@ -97,81 +163,118 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
               <StringView
                 entity={entity}
                 selectedItem={selectedItem}
-                type="gauge-v"
-                oid="1.3.6.1.4.1.318.1.1.1.3.3.1.0"
+                type="connect-b"
+                oid="1.3.6.1.4.1.318.1.1.1.3.2.1.0"
               />
             </p>
           </Col>
+
+          <Col className="gutter-row" span={8}>
+            <b>Input frequency</b>
+            <p>
+              <StringView
+                entity={entity}
+                selectedItem={selectedItem}
+                type="connect-c"
+                oid="1.3.6.1.4.1.318.1.1.1.3.2.4.0"
+              />
+            </p>
+          </Col>
+          <Col className="gutter-row" span={8}>
+            <b>Reason for last transfer</b>
+            <p>
+              <StringView
+                entity={entity}
+                selectedItem={selectedItem}
+                type="switch-reason"
+                oid="1.3.6.1.4.1.318.1.1.1.3.2.5.0"
+              />
+            </p>
+          </Col>
+        </Row>
+      </Card>
+      <Card title="UPS Output">
+        <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
             <b>Output Voltage </b>
             <p>
               <StringView
                 entity={entity}
                 selectedItem={selectedItem}
-                type="gauge-v"
-                oid="1.3.6.1.4.1.318.1.1.1.3.3.3.0"
+                type="connect-b"
+                oid="1.3.6.1.4.1.318.1.1.1.4.2.1.0"
               />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Frequency</b>
+            <b>Output frequency</b>
             <p>
               <StringView
                 entity={entity}
                 selectedItem={selectedItem}
-                type="gauge-h"
-                oid="1.3.6.1.4.1.318.1.1.1.3.3.4.0"
+                type="connect-c"
+                oid="1.3.6.1.4.1.318.1.1.1.4.2.2.0"
+              />
+            </p>
+          </Col>
+          <Col className="gutter-row" span={8}>
+            <b>Output load</b>
+            <p>
+              <StringView
+                entity={entity}
+                selectedItem={selectedItem}
+                type="connect-a"
+                oid="1.3.6.1.4.1.318.1.1.1.4.2.3.0"
+              />
+            </p>
+          </Col>
+          <Col className="gutter-row" span={8}>
+            <b>Output current</b>
+            <p>
+              <StringView
+                entity={entity}
+                selectedItem={selectedItem}
+                type="connect-d"
+                oid="1.3.6.1.4.1.318.1.1.1.4.2.4.0"
               />
             </p>
           </Col>
         </Row>
       </Card>
-      <Card title="Load">
+      <Card title="Diagnostics">
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
-            <b>Load Power</b>
+            <b>Comms</b>
             <p>
               <StringView
                 entity={entity}
                 selectedItem={selectedItem}
-                type="gauge-w"
-                oid="1.3.6.1.4.1.318.1.1.1.4.3.3.0"
+                type="tag-comms-true-false"
+                oid="1.3.6.1.4.1.318.1.1.1.8.1.0"
               />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Load Current</b>
+            <b>Last Self Test result</b>
             <p>
               <StringView
                 entity={entity}
                 selectedItem={selectedItem}
-                type="gauge-a"
-                oid="1.3.6.1.4.1.318.1.1.1.4.3.4.0"
+                type="tag-test-true-false"
+                oid="1.3.6.1.4.1.318.1.1.1.7.2.3.0"
               />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Apparent Load Power</b>
-            <p></p>
-          </Col>
-        </Row>
-      </Card>
-      <Card title="Battery">
-        <Row gutter={[12, 0]}>
-          <Col className="gutter-row" span={8}>
-            <b>Capacity</b>
+            <b>Last Self Test date</b>
             <p>
               <StringView
                 entity={entity}
                 selectedItem={selectedItem}
                 type="string"
-                oid="1.3.6.1.4.1.318.1.1.1.2.3.1.0"
+                oid="1.3.6.1.4.1.318.1.1.1.7.2.4.0"
               />
             </p>
-          </Col>
-          <Col className="gutter-row" span={8}>
-            <b>Battery Voltage</b>
-            <p></p>
           </Col>
         </Row>
       </Card>

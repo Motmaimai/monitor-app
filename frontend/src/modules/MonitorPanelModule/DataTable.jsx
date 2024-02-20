@@ -89,6 +89,11 @@ export default function DataTable({ config, extra = [] }) {
     navigate(`/${entity}/monitor/${record._id}`);
   };
 
+  const handleEventLog = (record) => {
+    dispatch(monitor.currentItem({ data: record }));
+    navigate(`/${entity}/event-log/${record._id}`);
+  };
+
   const handleDelete = (record) => {
     dispatch(monitor.currentAction({ actionType: 'delete', data: record }));
     modal.open();
@@ -111,13 +116,15 @@ export default function DataTable({ config, extra = [] }) {
                 case 'monitor':
                   handleMonitor(record);
                   break;
+                case 'event-log':
+                  handleEventLog(record);
+                  break;
                 case 'delete':
                   handleDelete(record);
                   break;
                 default:
                   break;
               }
-              // else if (key === '2')handleCloseTask
             },
           }}
           trigger={['click']}
