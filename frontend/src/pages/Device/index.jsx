@@ -3,6 +3,9 @@ import { Tag } from 'antd';
 
 import DeviceDataTableModule from '@/modules/DeviceModule/DeviceDataTableModule';
 import useLanguage from '@/locale/useLanguage';
+import { useEffect, useState } from 'react';
+import { request } from '@/request';
+import { generate as uniqueId } from 'shortid';
 
 export default function Device() {
   const translate = useLanguage();
@@ -18,12 +21,19 @@ export default function Device() {
       dataIndex: 'ip4',
     },
     {
+      title: translate('status'),
+      dataIndex: 'status',
+      render: (_, record) => {
+        return <PingDevice key={uniqueId()} config={config} id={record._id} />;
+      },
+    },
+    {
       title: translate('mac'),
       dataIndex: 'mac',
     },
     {
       title: translate('part'),
-      dataIndex: 'part',
+      dataIndex: ['part', 'name'],
     },
     {
       title: translate('manufacturer'),
@@ -69,4 +79,23 @@ export default function Device() {
     entityDisplayLabels,
   };
   return <DeviceDataTableModule config={config} />;
+}
+export function PingDevice({ config, id }) {
+  const [pingServer, setPingServer] = useState(null);
+
+  const dispatcher = () => {
+    let url = `${config.entity}/ping/${id}`;
+    request.get({ entity: url }).then((response) => {
+      if (response.result) {
+        setPingServer(<Tag color="green">Is alive</Tag>);
+      } else {
+        setPingServer(<Tag color="red">Is dead</Tag>);
+      }
+    });
+  };
+  useEffect(() => {
+    dispatcher();
+  }, [id]);
+
+  return <div>{pingServer}</div>;
 }

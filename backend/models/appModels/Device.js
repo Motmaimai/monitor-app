@@ -44,8 +44,10 @@ const offerSchema = new mongoose.Schema({
     trim: true,
   },
   part: {
-    type: String,
-    trim: true,
+    type: mongoose.Schema.ObjectId,
+    ref: 'Part',
+    required: true,
+    autopopulate: true,
   },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 

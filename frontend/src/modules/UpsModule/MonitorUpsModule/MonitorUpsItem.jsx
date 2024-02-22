@@ -8,6 +8,7 @@ import { request } from '@/request';
 import IPAddressTable from './IPAddressTable';
 import InterfaceTable from './InterfaceTable';
 import UpsStatusView from './UpsStatusView';
+import HistoryTable from './HistoryTable';
 
 function SNMPView({ entity, selectedItem, data }) {
   useEffect(() => {
@@ -121,7 +122,7 @@ export default function MonitorUpsItem({ config, selectedItem }) {
 
   return (
     <Card
-      title={`Ups Monitor Analytic : ${selectedItem.ip}`}
+      title={`Ups Monitor Analytic : ${selectedItem.ip4}`}
       bordered={false}
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >
@@ -143,6 +144,9 @@ export default function MonitorUpsItem({ config, selectedItem }) {
               </Col>
             );
           })}
+        <Col className="gutter-row" span={24}>
+          <HistoryTable selectedItem={selectedItem} />
+        </Col>
         <Col className="gutter-row" span={24}>
           <InterfaceTable entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.2.2" />
         </Col>

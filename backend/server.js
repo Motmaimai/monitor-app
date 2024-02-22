@@ -31,6 +31,10 @@ glob.sync('./models/**/*.js').forEach(function (file) {
   require(path.resolve(file));
 });
 
+// Cron Job
+const cronJob = require('./cron');
+cronJob.taskMonitorUps.start();
+
 // Start our app!
 const app = require('./app');
 app.set('port', process.env.PORT || 8888);

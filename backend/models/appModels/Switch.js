@@ -10,7 +10,7 @@ const offerSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
-  ip: {
+  ip4: {
     type: String,
     trim: true,
   },
@@ -20,8 +20,10 @@ const offerSchema = new mongoose.Schema({
     required: true,
   },
   part: {
-    type: String,
-    trim: true,
+    type: mongoose.Schema.ObjectId,
+    ref: 'Part',
+    required: true,
+    autopopulate: true,
   },
   mib_tree: [
     {

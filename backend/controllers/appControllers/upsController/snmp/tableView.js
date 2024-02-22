@@ -11,7 +11,7 @@ const tableView = async (req, res) => {
       'name'
     );
 
-    const target = model.ip; // Replace with the IP address of your ups
+    const target = model.ip4; // Replace with the IP address of your ups
     const oid = req.params.oid; // Replace with the IP address of your ups
     const community = model.read_community; // Replace with your SNMP community string
 

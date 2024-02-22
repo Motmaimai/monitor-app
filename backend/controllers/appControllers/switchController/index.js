@@ -2,6 +2,11 @@ const createCRUDController = require('@/controllers/middlewaresControllers/creat
 const methods = createCRUDController('Switch');
 const getData = require('./snmp/getData');
 const tableView = require('./snmp/tableView');
+const pingSwitch = require('./ping');
+const countPart = require('./countPart');
+
+methods.countPart = countPart;
+methods.ping = pingSwitch;
 
 methods.getData = getData;
 methods.tableView = tableView;

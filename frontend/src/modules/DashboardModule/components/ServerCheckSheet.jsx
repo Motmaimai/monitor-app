@@ -1,0 +1,196 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { selectListItems } from '@/redux/monitor/selectors';
+import { monitor } from '@/redux/monitor/actions';
+import { Table, Tag } from 'antd';
+import { request } from '@/request';
+const { Column, ColumnGroup } = Table;
+
+export default function ServerCheckSheet({ config, extra = [] }) {
+  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
+  const { pagination, items } = listResult;
+
+  const [dataSource, setDataSource] = useState(null);
+
+  const dispatch = useDispatch();
+  const columns = [
+    {
+      title: 'No',
+      dataIndex: 'no',
+      key: 'no',
+      width: 50,
+    },
+    {
+      title: 'Server',
+      dataIndex: 'ip4',
+      key: 'ip4',
+      width: 100,
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: 100,
+      render: (_, record) => {
+        return <PingServer id={record._id} />;
+      },
+    },
+    {
+      title: 'CPU %',
+      dataIndex: 'cpu_percent',
+      key: 'cpu_percent',
+      width: 100,
+      render: (_, record) => {
+        return <CpuServer ip4={record.ip4} />;
+      },
+    },
+    {
+      title: 'RAM %',
+      dataIndex: 'ram_percent',
+      key: 'ram_percent',
+      width: 100,
+      render: (_, record) => {
+        return <MemoryServer ip4={record.ip4} />;
+      },
+    },
+    {
+      title: 'C',
+      children: [
+        {
+          title: 'Capacity',
+          dataIndex: 'capacity_c',
+          key: 'capacity_c',
+          width: 100,
+        },
+        {
+          title: 'Usage',
+          dataIndex: 'usage_c',
+          key: 'usage_c',
+          width: 100,
+        },
+        {
+          title: 'Free',
+          dataIndex: 'free_c',
+          key: 'free_c',
+          width: 100,
+        },
+        {
+          title: 'Rate usage',
+          dataIndex: 'rate_usage_c',
+          key: 'rate_usage_c',
+          width: 100,
+        },
+      ],
+    },
+    {
+      title: 'D',
+      children: [
+        {
+          title: 'Capacity',
+          dataIndex: 'capacity_d',
+          key: 'capacity_d',
+          width: 100,
+        },
+        {
+          title: 'Usage',
+          dataIndex: 'usage_d',
+          key: 'usage_d',
+          width: 100,
+        },
+        {
+          title: 'Free',
+          dataIndex: 'free_d',
+          key: 'free_d',
+          width: 100,
+        },
+        {
+          title: 'Rate usage',
+          dataIndex: 'rate_usage_d',
+          key: 'rate_usage_d',
+          width: 100,
+        },
+      ],
+    },
+  ];
+
+  const handelDataTableLoad = useCallback((pagination) => {
+    let entity = 'server';
+    const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
+    dispatch(monitor.list({ entity, options }));
+  }, []);
+
+  const dispatcher = () => {
+    let entity = 'server';
+    dispatch(monitor.list({ entity }));
+  };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    dispatcher();
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    items.map((value, index) => {
+      value.no = index + 1;
+      return value;
+    });
+    setDataSource(items);
+  }, [items]);
+
+  return (
+    <Table
+      onChange={handelDataTableLoad}
+      dataSource={dataSource}
+      loading={listIsLoading}
+      bordered={true}
+      columns={columns}
+    ></Table>
+  );
+}
+export function PingServer({ id }) {
+  const [pingServer, setPingServer] = useState(null);
+
+  useEffect(() => {
+    let entity = 'server';
+    let url = `${entity}/ping/${id}`;
+    request.get({ entity: url }).then((response) => {
+      if (response.result) {
+        setPingServer(<Tag color="green">OK</Tag>);
+      } else {
+        setPingServer(<Tag color="red">NG</Tag>);
+      }
+    });
+  }, [id]);
+
+  return <div>{pingServer}</div>;
+}
+
+export function CpuServer({ ip4 }) {
+  const [pingServer, setPingServer] = useState(null);
+
+  useEffect(() => {
+    let entity = 'server-process';
+    let url = `${entity}/findIp/${ip4}`;
+    request.get({ entity: url }).then((response) => {
+      setPingServer(response.result?.cpu);
+    });
+  }, [ip4]);
+
+  return <div>{pingServer}</div>;
+}
+export function MemoryServer({ ip4 }) {
+  const [pingServer, setPingServer] = useState(null);
+
+  useEffect(() => {
+    let entity = 'server-process';
+    let url = `${entity}/findIp/${ip4}`;
+    request.get({ entity: url }).then((response) => {
+      setPingServer(response.result?.memory);
+    });
+  }, [ip4]);
+
+  return <div>{pingServer}</div>;
+}

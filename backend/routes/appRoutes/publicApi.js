@@ -4,7 +4,8 @@ const { catchErrors } = require('@/handlers/errorHandlers');
 
 const router = express.Router();
 
-const deviceProcessController = require('@/controllers/appControllers/upsEventLogController');
+const deviceProcessController = require('@/controllers/appControllers/deviceProcessController');
+const serverProcessController = require('@/controllers/appControllers/serverProcessController');
 const deviceController = require('@/controllers/appControllers/deviceController');
 // //_________________________________ API for device process _____________________
 router.route('/device-process/create').post(catchErrors(deviceProcessController.create));
@@ -17,5 +18,13 @@ router.route('/device-process/filter').get(catchErrors(deviceProcessController.f
 
 // //_________________________________ API for device _____________________
 router.route('/device/system').post(catchErrors(deviceController.system));
+// //_________________________________ API for server process _____________________
+router.route('/server-process/create').post(catchErrors(serverProcessController.create));
+router.route('/server-process/read/:id').get(catchErrors(serverProcessController.read));
+router.route('/server-process/update/:id').patch(catchErrors(serverProcessController.update));
+router.route('/server-process/delete/:id').delete(catchErrors(serverProcessController.delete));
+router.route('/server-process/search').get(catchErrors(serverProcessController.search));
+router.route('/server-process/list').get(catchErrors(serverProcessController.list));
+router.route('/server-process/filter').get(catchErrors(serverProcessController.filter));
 
 module.exports = router;

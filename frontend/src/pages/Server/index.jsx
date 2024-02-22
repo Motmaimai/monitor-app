@@ -1,7 +1,10 @@
 import dayjs from 'dayjs';
 import ServerDataTableModule from '@/modules/ServerModule/ServerDataTableModule';
 import useLanguage from '@/locale/useLanguage';
-
+import { generate as uniqueId } from 'shortid';
+import { useEffect, useState } from 'react';
+import { request } from '@/request';
+import { Tag } from 'antd';
 export default function Server() {
   const translate = useLanguage();
 
@@ -16,12 +19,28 @@ export default function Server() {
       dataIndex: 'ip4',
     },
     {
+      title: translate('_id'),
+      dataIndex: '_id',
+      render: (_id) => {
+        console.log(_id);
+        return _id;
+      },
+    },
+    {
+      title: translate('status'),
+      dataIndex: 'status',
+      render: (_, record) => {
+        console.log('record : ', record);
+        return <PingServer key={uniqueId()} config={config} id={record._id} />;
+      },
+    },
+    {
       title: translate('mac'),
       dataIndex: 'mac',
     },
     {
       title: translate('part'),
-      dataIndex: 'part',
+      dataIndex: ['part', 'name'],
     },
     {
       title: translate('manufacturer'),
@@ -67,4 +86,24 @@ export default function Server() {
     entityDisplayLabels,
   };
   return <ServerDataTableModule config={config} />;
+}
+
+export function PingServer({ config, id }) {
+  const [pingServer, setPingServer] = useState(null);
+
+  const dispatcher = () => {
+    let url = `${config.entity}/ping/${id}`;
+    request.get({ entity: url }).then((response) => {
+      if (response.result) {
+        setPingServer(<Tag color="green">Is alive</Tag>);
+      } else {
+        setPingServer(<Tag color="red">Is dead</Tag>);
+      }
+    });
+  };
+  useEffect(() => {
+    dispatcher();
+  }, [id]);
+
+  return <div>{pingServer}</div>;
 }

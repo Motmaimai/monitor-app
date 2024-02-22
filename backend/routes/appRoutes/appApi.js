@@ -13,7 +13,11 @@ const deviceProcessController = require('@/controllers/appControllers/upsEventLo
 const switchController = require('@/controllers/appControllers/switchController');
 const upsController = require('@/controllers/appControllers/upsController');
 const upsEventLogController = require('@/controllers/appControllers/upsEventLogController');
+const upsHistoryController = require('@/controllers/appControllers/upsHistoryController');
 const serverController = require('@/controllers/appControllers/serverController');
+const serverProcessController = require('@/controllers/appControllers/serverProcessController');
+const partController = require('@/controllers/appControllers/partController');
+
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -57,6 +61,11 @@ router
 router.route('/device/search').get(hasPermission('read'), catchErrors(deviceController.search));
 router.route('/device/list').get(hasPermission('read'), catchErrors(deviceController.list));
 router.route('/device/filter').get(hasPermission('read'), catchErrors(deviceController.filter));
+router.route('/device/listAll').get(hasPermission('read'), catchErrors(deviceController.listAll));
+router.route('/device/ping/:id').get(hasPermission('read'), catchErrors(deviceController.ping));
+router
+  .route('/device/countPart/:part')
+  .get(hasPermission('read'), catchErrors(deviceController.countPart));
 
 // //_________________________________ API for device process _____________________
 router
@@ -103,7 +112,10 @@ router
 router
   .route('/switch/snmp/table-view/:id/:oid')
   .get(hasPermission('read'), catchErrors(switchController.tableView));
-
+router.route('/switch/ping/:id').get(hasPermission('read'), catchErrors(switchController.ping));
+router
+  .route('/switch/countPart/:part')
+  .get(hasPermission('read'), catchErrors(switchController.countPart));
 // //_________________________________ API for ups _____________________
 router.route('/ups/create').post(hasPermission('create'), catchErrors(upsController.create));
 router.route('/ups/read/:id').get(hasPermission('read'), catchErrors(upsController.read));
@@ -120,7 +132,10 @@ router
 
 router.route('/ups/html/login/:id').post(hasPermission('read'), catchErrors(upsController.login));
 router.route('/ups/html/table/:id').post(hasPermission('read'), catchErrors(upsController.table));
-
+router.route('/ups/ping/:id').get(hasPermission('read'), catchErrors(upsController.ping));
+router
+  .route('/ups/countPart/:part')
+  .get(hasPermission('read'), catchErrors(upsController.countPart));
 // //_________________________________ API for ups event log _____________________
 router
   .route('/ups-event-log/create')
@@ -146,7 +161,34 @@ router
 router
   .route('/ups-event-log/listAll')
   .get(hasPermission('read'), catchErrors(upsEventLogController.listAll));
-
+// //_________________________________ API for ups history _____________________
+router
+  .route('/ups-history/create')
+  .post(hasPermission('create'), catchErrors(upsHistoryController.create));
+router
+  .route('/ups-history/read/:id')
+  .get(hasPermission('read'), catchErrors(upsHistoryController.read));
+router
+  .route('/ups-history/update/:id')
+  .patch(hasPermission('update'), catchErrors(upsHistoryController.update));
+router
+  .route('/ups-history/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(upsHistoryController.delete));
+router
+  .route('/ups-history/search')
+  .get(hasPermission('read'), catchErrors(upsHistoryController.search));
+router
+  .route('/ups-history/list')
+  .get(hasPermission('read'), catchErrors(upsHistoryController.list));
+router
+  .route('/ups-history/filter')
+  .get(hasPermission('read'), catchErrors(upsHistoryController.filter));
+router
+  .route('/ups-history/listAll')
+  .get(hasPermission('read'), catchErrors(upsHistoryController.listAll));
+router
+  .route('/ups-history/findUps/:ups')
+  .get(hasPermission('read'), catchErrors(upsHistoryController.findUps));
 // //_________________________________ API for server _____________________
 router.route('/server/create').post(hasPermission('create'), catchErrors(serverController.create));
 router.route('/server/read/:id').get(hasPermission('read'), catchErrors(serverController.read));
@@ -160,5 +202,48 @@ router.route('/server/search').get(hasPermission('read'), catchErrors(serverCont
 router.route('/server/list').get(hasPermission('read'), catchErrors(serverController.list));
 router.route('/server/filter').get(hasPermission('read'), catchErrors(serverController.filter));
 router.route('/server/listAll').get(hasPermission('read'), catchErrors(serverController.listAll));
+router.route('/server/ping/:id').get(hasPermission('read'), catchErrors(serverController.ping));
+router
+  .route('/server/countPart/:part')
+  .get(hasPermission('read'), catchErrors(serverController.countPart));
+// //_________________________________ API for server process _____________________
+router
+  .route('/server-process/create')
+  .post(hasPermission('create'), catchErrors(serverProcessController.create));
+router
+  .route('/server-process/read/:id')
+  .get(hasPermission('read'), catchErrors(serverProcessController.read));
+router
+  .route('/server-process/update/:id')
+  .patch(hasPermission('update'), catchErrors(serverProcessController.update));
+router
+  .route('/server-process/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(serverProcessController.delete));
+router
+  .route('/server-process/search')
+  .get(hasPermission('read'), catchErrors(serverProcessController.search));
+router
+  .route('/server-process/list')
+  .get(hasPermission('read'), catchErrors(serverProcessController.list));
+router
+  .route('/server-process/filter')
+  .get(hasPermission('read'), catchErrors(serverProcessController.filter));
+router
+  .route('/server-process/listAll')
+  .get(hasPermission('read'), catchErrors(serverProcessController.listAll));
+router
+  .route('/server-process/findIp/:ip4')
+  .get(hasPermission('read'), catchErrors(serverProcessController.findIp));
+// //_________________________________ API for part _____________________
+router.route('/part/create').post(hasPermission('create'), catchErrors(partController.create));
+router.route('/part/read/:id').get(hasPermission('read'), catchErrors(partController.read));
+router.route('/part/update/:id').patch(hasPermission('update'), catchErrors(partController.update));
+router
+  .route('/part/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(partController.delete));
+router.route('/part/search').get(hasPermission('read'), catchErrors(partController.search));
+router.route('/part/list').get(hasPermission('read'), catchErrors(partController.list));
+router.route('/part/filter').get(hasPermission('read'), catchErrors(partController.filter));
+router.route('/part/listAll').get(hasPermission('read'), catchErrors(partController.listAll));
 
 module.exports = router;

@@ -5,6 +5,7 @@ import { selectFinanceSettings } from '@/redux/settings/selectors';
 
 import { useSelector } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
+import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 
 export default function DeviceForm({ current = null }) {
   const { last_offer_number } = useSelector(selectFinanceSettings);
@@ -43,15 +44,20 @@ function LoadDeviceForm({ current = null }) {
         </Col>
         <Col className="gutter-row" span={12}>
           <Form.Item
-            label={translate('part')}
             name="part"
+            label={translate('part')}
             rules={[
               {
                 required: true,
               },
             ]}
           >
-            <Input />
+            <AutoCompleteAsync
+              entity={'part'}
+              displayLabels={['name']}
+              searchFields={'name'}
+              // onUpdateValue={autoCompleteUpdate}
+            />
           </Form.Item>
         </Col>
       </Row>

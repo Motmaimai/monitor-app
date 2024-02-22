@@ -121,7 +121,7 @@ export default function MonitorSwitchItem({ config, selectedItem }) {
 
   return (
     <Card
-      title={`Switch Monitor Analytic : ${selectedItem.ip}`}
+      title={`Switch Monitor Analytic : ${selectedItem.ip4}`}
       bordered={false}
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >

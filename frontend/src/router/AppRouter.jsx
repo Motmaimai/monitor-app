@@ -24,6 +24,7 @@ const OfferUpdate = lazy(() => import('@/pages/Offer/OfferUpdate'));
 
 const Device = lazy(() => import('@/pages/Device/index'));
 const DeviceCreate = lazy(() => import('@/pages/Device/DeviceCreate'));
+const DeviceUpdate = lazy(() => import('@/pages/Device/DeviceUpdate'));
 const DeviceMonitor = lazy(() => import('@/pages/Device/DeviceMonitor'));
 
 const Switch = lazy(() => import('@/pages/Switch/index'));
@@ -39,7 +40,10 @@ const UpsEventLog = lazy(() => import('@/pages/Ups/UpsEventLog'));
 
 const Server = lazy(() => import('@/pages/Server/index'));
 const ServerCreate = lazy(() => import('@/pages/Server/ServerCreate'));
+const ServerUpdate = lazy(() => import('@/pages/Server/ServerUpdate'));
 const ServerMonitor = lazy(() => import('@/pages/Server/ServerMonitor'));
+
+const Part = lazy(() => import('@/pages/Part'));
 
 export default function AppRouter() {
   let element = useRoutes([
@@ -114,6 +118,10 @@ export default function AppRouter() {
       element: <DeviceCreate />,
     },
     {
+      path: '/device/update/:id',
+      element: <DeviceUpdate />,
+    },
+    {
       path: '/device/monitor/:id',
       element: <DeviceMonitor />,
     },
@@ -165,8 +173,16 @@ export default function AppRouter() {
       element: <ServerCreate />,
     },
     {
+      path: '/server/update/:id',
+      element: <ServerUpdate />,
+    },
+    {
       path: '/server/monitor/:id',
       element: <ServerMonitor />,
+    },
+    {
+      path: '/part',
+      element: <Part />,
     },
     {
       path: '*',

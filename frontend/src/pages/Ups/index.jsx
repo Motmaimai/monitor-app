@@ -3,23 +3,34 @@ import dayjs from 'dayjs';
 import UpsDataTableModule from '@/modules/UpsModule/UpsDataTableModule';
 import useLanguage from '@/locale/useLanguage';
 import { EditOutlined } from '@ant-design/icons';
+import { useEffect, useState } from 'react';
+import { request } from '@/request';
+import { generate as uniqueId } from 'shortid';
+import { Tag } from 'antd';
 
 export default function Ups() {
   const translate = useLanguage();
 
   const searchConfig = {
-    displayLabels: ['ip'],
-    searchFields: 'ip',
+    displayLabels: ['ip4'],
+    searchFields: 'ip4',
   };
   const entityDisplayLabels = ['number', 'lead.company'];
   const dataTableColumns = [
     {
-      title: translate('ip'),
-      dataIndex: 'ip',
+      title: translate('ip4'),
+      dataIndex: 'ip4',
+    },
+    {
+      title: translate('status'),
+      dataIndex: 'status',
+      render: (_, record) => {
+        return <PingUps key={uniqueId()} config={config} id={record._id} />;
+      },
     },
     {
       title: translate('part'),
-      dataIndex: 'part',
+      dataIndex: ['part', 'name'],
     },
     {
       title: translate('created'),
@@ -56,4 +67,24 @@ export default function Ups() {
     },
   ];
   return <UpsDataTableModule config={config} extra={extra} />;
+}
+
+export function PingUps({ config, id }) {
+  const [pingServer, setPingServer] = useState(null);
+
+  const dispatcher = () => {
+    let url = `${config.entity}/ping/${id}`;
+    request.get({ entity: url }).then((response) => {
+      if (response.result) {
+        setPingServer(<Tag color="green">Is alive</Tag>);
+      } else {
+        setPingServer(<Tag color="red">Is dead</Tag>);
+      }
+    });
+  };
+  useEffect(() => {
+    dispatcher();
+  }, [id]);
+
+  return <div>{pingServer}</div>;
 }

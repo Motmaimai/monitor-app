@@ -13,7 +13,7 @@ const getData = async (req, res) => {
       'name'
     );
 
-    const target = model.ip; // Replace with the IP address of your switch
+    const target = model.ip4; // Replace with the IP address of your switch
     const oid = req.params.oid; // Replace with the IP address of your switch
     const community = model.read_community; // Replace with your SNMP community string
 

@@ -2,19 +2,31 @@ import dayjs from 'dayjs';
 
 import SwitchDataTableModule from '@/modules/SwitchModule/SwitchDataTableModule';
 import useLanguage from '@/locale/useLanguage';
+import { useEffect, useState } from 'react';
+import { generate as uniqueId } from 'shortid';
+import { request } from '@/request';
+import { Tag } from 'antd';
 
 export default function Switch() {
   const translate = useLanguage();
 
   const searchConfig = {
-    displayLabels: ['ip'],
-    searchFields: 'ip',
+    displayLabels: ['ip4'],
+    searchFields: 'ip4',
   };
   const entityDisplayLabels = ['number', 'lead.company'];
   const dataTableColumns = [
     {
-      title: translate('ip'),
-      dataIndex: 'ip',
+      title: translate('ip4'),
+      dataIndex: 'ip4',
+    },
+    {
+      title: translate('status'),
+      dataIndex: 'status',
+      render: (_, record) => {
+        console.log('record : ', record);
+        return <PingSwitch key={uniqueId()} config={config} id={record._id} />;
+      },
     },
     {
       title: translate('title'),
@@ -48,4 +60,24 @@ export default function Switch() {
     entityDisplayLabels,
   };
   return <SwitchDataTableModule config={config} />;
+}
+
+export function PingSwitch({ config, id }) {
+  const [pingServer, setPingServer] = useState(null);
+
+  const dispatcher = () => {
+    let url = `${config.entity}/ping/${id}`;
+    request.get({ entity: url }).then((response) => {
+      if (response.result) {
+        setPingServer(<Tag color="green">Is alive</Tag>);
+      } else {
+        setPingServer(<Tag color="red">Is dead</Tag>);
+      }
+    });
+  };
+  useEffect(() => {
+    dispatcher();
+  }, [id]);
+
+  return <div>{pingServer}</div>;
 }

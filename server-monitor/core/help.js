@@ -1,0 +1,114 @@
+const api = require('../api/api');
+
+const system = require('../module/system');
+const network = require('../module/network');
+const os = require('../module/os');
+const cpu = require('../module/cpu');
+const memory = require('../module/memory');
+const disk = require('../module/filesystem');
+const program = require('../module/program');
+const processes = require('../module/processes');
+const filesystem = require('../module/filesystem');
+
+const Process = {
+    uuid    : null,
+    ip4     : null,
+    cpu     : null,
+    memory  : null,
+    disk    : null,   
+    network : null,
+    gpu     : null,
+}
+
+const ServerInfo = {
+    uuid            : null,
+    ip4             : null,
+    manufacturer    : null,
+    model           : null,
+    mac             : null,
+    serial          : null,
+    sku             : null,
+    memory          : null,
+    filesystem      : null,
+    os              : null
+}
+
+exports.process = () => {
+    let url = 'api-public/server-process/create';
+
+    let promise = new Promise(function(resolve, reject) {
+        resolve();
+        reject();
+    });
+
+    promise.then(async function(){
+        await system.system().then((data) => {
+            Process.uuid = data.uuid;
+        });
+        
+        await network.networkInterfaces('default').then((data) => {
+            Process.ip4 = data.ip4;
+        });
+
+        await processes.currentLoad().then((data) => {
+            Process.cpu = Number(data.currentLoad).toFixed(1);
+        });
+
+        await memory.mem().then((data) => {
+            Process.memory = Number(((data.used/data.total)*100).toFixed(1));
+        });
+
+        api.post(url, Process).then(function (response) {
+            console.log(response);
+        })
+        .catch(function (error) {
+            console.log(error);
+        });
+    });
+}
+
+exports.serverInfo = () => {
+
+    let url = 'api-public/server/system';
+
+    let promise = new Promise(function(resolve, reject) {
+        resolve();
+        reject();
+    });
+
+    promise.then(async function(){
+        await network.networkInterfaces('default').then((data) => {
+            ServerInfo.ip4 = data.ip4;
+        });
+
+        await memory.memLayout().then((data) => {
+            ServerInfo.memory = data;
+        });
+
+        await filesystem.diskLayout().then((data) => {
+            ServerInfo.filesystem = data;
+        });
+
+        await os.osInfo().then((data) => {
+            ServerInfo.os = data;
+        });
+
+        await system.system().then((data) => {
+            ServerInfo.uuid         = data.uuid;
+            ServerInfo.manufacturer = data.manufacturer;
+            ServerInfo.model        = data.model;
+            ServerInfo.mac          = data.mac;
+            ServerInfo.serial       = data.serial;
+            ServerInfo.sku          = data.sku;
+    
+            api.post(url, ServerInfo).then(function (response) {
+                console.log("Update Device Info Success !");
+            })
+            .catch(function (error) {
+                console.log("Update Device Info Fall !");
+            });
+    
+        });
+    });
+    
+}

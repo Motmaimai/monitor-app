@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
 import MIBTree from './MIBTree';
 import { PlusOutlined } from '@ant-design/icons';
+import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 
 export default function UpsForm({ current = null }) {
   const { last_offer_number } = useSelector(selectFinanceSettings);
@@ -36,8 +37,8 @@ function LoadUpsForm({ current = null }) {
       <Row gutter={[12, 0]}>
         <Col className="gutter-row" span={12}>
           <Form.Item
-            label={translate('ip')}
-            name="ip"
+            label={translate('ip4')}
+            name="ip4"
             rules={[
               {
                 required: true,
@@ -49,8 +50,49 @@ function LoadUpsForm({ current = null }) {
         </Col>
         <Col className="gutter-row" span={12}>
           <Form.Item
-            label={translate('part')}
             name="part"
+            label={translate('part')}
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <AutoCompleteAsync entity={'part'} displayLabels={['name']} searchFields={'name'} />
+          </Form.Item>
+        </Col>
+      </Row>
+      <Row gutter={[12, 0]}>
+        <Col className="gutter-row" span={8}>
+          <Form.Item
+            label={translate('read_community')}
+            name="read_community"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col className="gutter-row" span={8}>
+          <Form.Item
+            label={translate('write_community')}
+            name="write_community"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col className="gutter-row" span={8}>
+          <Form.Item
+            label={translate('version')}
+            name="version"
             rules={[
               {
                 required: true,

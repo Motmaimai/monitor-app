@@ -21,8 +21,6 @@ import { useNavigate } from 'react-router-dom';
 
 import useResponsiveTable from '@/hooks/useResponsiveTable';
 
-import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
-
 function AddNewItem({ config, hasCreate = true }) {
   const navigate = useNavigate();
   const { ADD_NEW_ENTITY, entity } = config;
@@ -70,7 +68,6 @@ export default function DataTable({ config, extra = [] }) {
     {
       type: 'divider',
     },
-
     {
       label: translate('delete'),
       key: 'delete',
@@ -102,7 +99,7 @@ export default function DataTable({ config, extra = [] }) {
   dataTableColumns = [
     ...dataTableColumns,
     {
-      title: '',
+      title: translate('action'),
       key: 'action',
       render: (_, record) => (
         <Dropdown

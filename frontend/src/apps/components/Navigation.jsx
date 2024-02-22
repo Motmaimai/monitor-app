@@ -15,10 +15,11 @@ import {
   TeamOutlined,
   UserOutlined,
   MenuOutlined,
-  FileOutlined,
   WindowsOutlined,
   SwapOutlined,
   GroupOutlined,
+  CloudServerOutlined,
+  ApartmentOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -42,6 +43,7 @@ function Sidebar({ collapsible }) {
   const { navMenu } = appContextAction;
   const [showLogoApp, setLogoApp] = useState(isNavMenuClose);
   const [currentPath, setCurrentPath] = useState(location.pathname);
+  const [companyLogo, setCompanyLogo] = useState(logoIcon);
 
   const translate = useLanguage();
   const navigate = useNavigate();
@@ -54,7 +56,7 @@ function Sidebar({ collapsible }) {
     },
     {
       key: 'server',
-      icon: <WindowsOutlined />,
+      icon: <CloudServerOutlined />,
       label: <Link to={'/server'}>{translate('server')}</Link>,
     },
     {
@@ -71,6 +73,11 @@ function Sidebar({ collapsible }) {
       key: 'ups',
       icon: <GroupOutlined />,
       label: <Link to={'/ups'}>{translate('ups')}</Link>,
+    },
+    {
+      key: 'part',
+      icon: <ApartmentOutlined />,
+      label: <Link to={'/part'}>{translate('part')}</Link>,
     },
     {
       key: 'employee',
@@ -141,7 +148,7 @@ function Sidebar({ collapsible }) {
       theme={'light'}
     >
       <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-        <img src={logoIcon} alt="Logo" style={{ width: '100%' }} />
+        <img src={companyLogo} alt="Logo" style={{ width: '100%' }} />
 
         {/* {!showLogoApp && (
           <img

@@ -13,7 +13,7 @@ const getData = async (req, res) => {
       'name'
     );
 
-    const target = model.ip; // Replace with the IP address of your ups
+    const target = model.ip4; // Replace with the IP address of your ups
     const oid = req.params.oid; // Replace with the IP address of your ups
     const community = model.read_community; // Replace with your SNMP community string
 
@@ -36,7 +36,7 @@ const getData = async (req, res) => {
       return res.status(200).json({
         success: true,
         result,
-        message: 'we found this document by this ip: ' + req.params.ip,
+        message: 'We found this document by this ip: ' + req.params.ip,
       });
     });
   } catch (error) {

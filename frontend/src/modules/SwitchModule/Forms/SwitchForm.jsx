@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
 import MIBTree from './MIBTree';
 import { PlusOutlined } from '@ant-design/icons';
+import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 
 export default function SwitchForm({ current = null }) {
   const { last_offer_number } = useSelector(selectFinanceSettings);
@@ -38,8 +39,8 @@ function LoadSwitchForm({ current = null }) {
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
             <Form.Item
-              label={translate('ip')}
-              name="ip"
+              label={translate('ip4')}
+              name="ip4"
               rules={[
                 {
                   required: true,
@@ -64,15 +65,20 @@ function LoadSwitchForm({ current = null }) {
           </Col>
           <Col className="gutter-row" span={8}>
             <Form.Item
-              label={translate('part')}
               name="part"
+              label={translate('part')}
               rules={[
                 {
                   required: true,
                 },
               ]}
             >
-              <Input />
+              <AutoCompleteAsync
+                entity={'part'}
+                displayLabels={['name']}
+                searchFields={'name'}
+                // onUpdateValue={autoCompleteUpdate}
+              />
             </Form.Item>
           </Col>
         </Row>
