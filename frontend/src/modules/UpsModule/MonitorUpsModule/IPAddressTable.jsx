@@ -1,10 +1,12 @@
-import { Card, Col, Row, Table } from 'antd';
+import { Button, Card, Col, Row, Table } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
 import { request } from '@/request';
 import { hexString } from '@/utils/helpers';
+import { PageHeader } from '@ant-design/pro-layout';
+import { ReloadOutlined } from '@ant-design/icons';
 
 export default function IPAddressTable({
   entity = 'switch',
@@ -45,18 +47,22 @@ export default function IPAddressTable({
   }, []);
 
   return (
-    <Card
-      title={`IP Address Table`}
-      bordered={false}
-      style={{ width: '100%', margin: '10px 0px 10px 0px' }}
-    >
-      <Table
-        loading={loading}
-        key={`${uniqueId()}`}
-        scroll={{ x: 1300 }}
-        dataSource={datasource}
-        columns={columns}
-      />
-    </Card>
+    <>
+      <div>
+        <PageHeader
+          title={'IP Address Table'}
+          ghost={false}
+          extra={[
+            <Button key={`${uniqueId()}`} icon={<ReloadOutlined />}>
+              {translate('refresh')}
+            </Button>,
+          ]}
+          style={{
+            padding: '20px 0px',
+          }}
+        ></PageHeader>
+      </div>
+      <Table loading={loading} key={`${uniqueId()}`} dataSource={datasource} columns={columns} />
+    </>
   );
 }

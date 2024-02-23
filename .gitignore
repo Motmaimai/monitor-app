@@ -2,6 +2,8 @@ backend/node_modules/
 frontend/node_modules/
 client-monitor/node_modules/
 server-monitor/node_modules/
+client-monitor/dist/
+server-monitor/dist/
 *.zip
 .DS_Store
 .idea

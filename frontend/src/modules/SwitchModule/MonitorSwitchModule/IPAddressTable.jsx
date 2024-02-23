@@ -50,13 +50,7 @@ export default function IPAddressTable({
       bordered={false}
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >
-      <Table
-        loading={loading}
-        key={`${uniqueId()}`}
-        scroll={{ x: 1300 }}
-        dataSource={datasource}
-        columns={columns}
-      />
+      <Table loading={loading} key={`${uniqueId()}`} dataSource={datasource} columns={columns} />
     </Card>
   );
 }

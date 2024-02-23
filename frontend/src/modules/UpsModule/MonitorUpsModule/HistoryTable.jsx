@@ -1,14 +1,17 @@
-import { Card, Col, Row, Table } from 'antd';
+import { Button, Card, Col, Row, Table } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
 import { request } from '@/request';
 import { stringConnect, stringToGauge, switchReason, timeToMinutes } from '@/utils/helpers';
+import { PageHeader } from '@ant-design/pro-layout';
+import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Excel } from 'antd-table-saveas-excel';
 
 export default function HistoryTable({ selectedItem }) {
   const translate = useLanguage();
-  const [datasource, setDataSource] = useState([]);
+  const [dataSource, setDataSource] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const columns = [
@@ -160,6 +163,17 @@ export default function HistoryTable({ selectedItem }) {
     },
   ];
 
+  const handleExportExcel = () => {
+    const excel = new Excel();
+    excel
+      .addSheet('ups-history')
+      .addColumns(columns)
+      .addDataSource(dataSource, {
+        str2Percent: true,
+      })
+      .saveAs('UpsHistory.xlsx');
+  };
+
   useEffect(() => {
     let entity = 'ups-history';
     let url = `${entity}/findUps/${selectedItem?._id}`;
@@ -170,19 +184,39 @@ export default function HistoryTable({ selectedItem }) {
   }, []);
 
   return (
-    <Card
-      title={`Ups History`}
-      bordered={false}
-      style={{ width: '100%', margin: '10px 0px 10px 0px' }}
-    >
+    <>
+      <div>
+        <PageHeader
+          title={'Ups History'}
+          ghost={false}
+          extra={[
+            <Button
+              key={`${uniqueId()}`}
+              icon={<FileExcelOutlined />}
+              onClick={() => {
+                handleExportExcel();
+              }}
+              type="primary"
+            >
+              {translate('export-excel')}
+            </Button>,
+            <Button key={`${uniqueId()}`} icon={<ReloadOutlined />}>
+              {translate('refresh')}
+            </Button>,
+          ]}
+          style={{
+            padding: '20px 0px',
+          }}
+        ></PageHeader>
+      </div>
       <Table
         bordered={true}
         loading={loading}
         key={`${uniqueId()}`}
         scroll={{ x: 1300 }}
-        dataSource={datasource}
+        dataSource={dataSource}
         columns={columns}
       />
-    </Card>
+    </>
   );
 }

@@ -1,3 +1,5 @@
+const { app, BrowserWindow } = require('electron')
+
 const help = require('./core/help');
 const wsServer = require('./websocket/manager')
 const api = require('./api/api')
@@ -36,3 +38,25 @@ initFunction();
 // });
 
 // taskMonitorDevice.start(); 
+
+
+
+const createWindow = () => {
+    const win = new BrowserWindow({
+        title: "It Monitor App",
+        width: 400,
+        height: 400,
+        resizable: false,
+        fullscreen: false,
+    })
+    win.setMenu(null);
+    win.loadFile('index.html');
+}
+
+app.whenReady().then(() => {
+    createWindow()
+})
+
+app.on('window-all-closed', () => {
+    app.quit();
+})

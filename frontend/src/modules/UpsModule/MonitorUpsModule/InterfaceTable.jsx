@@ -1,10 +1,12 @@
-import { Card, Col, Row, Table } from 'antd';
+import { Button, Card, Col, Row, Table } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
 import { request } from '@/request';
 import { arrayToString, hexString } from '@/utils/helpers';
+import { PageHeader } from '@ant-design/pro-layout';
+import { ReloadOutlined } from '@ant-design/icons';
 
 export default function InterfaceTable({
   entity = 'switch',
@@ -149,11 +151,21 @@ export default function InterfaceTable({
   }, []);
 
   return (
-    <Card
-      title={`Interface Table`}
-      bordered={false}
-      style={{ width: '100%', margin: '10px 0px 10px 0px' }}
-    >
+    <>
+      <div>
+        <PageHeader
+          title={'Interface Table'}
+          ghost={false}
+          extra={[
+            <Button key={`${uniqueId()}`} icon={<ReloadOutlined />}>
+              {translate('refresh')}
+            </Button>,
+          ]}
+          style={{
+            padding: '20px 0px',
+          }}
+        ></PageHeader>
+      </div>
       <Table
         loading={loading}
         key={`${uniqueId()}`}
@@ -161,6 +173,6 @@ export default function InterfaceTable({
         dataSource={datasource}
         columns={columns}
       />
-    </Card>
+    </>
   );
 }

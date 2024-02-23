@@ -3,10 +3,10 @@
 
 Is a project to monitor server status - ups
 
-
 ## Development
 
 Run the project on the development environment
+- Nodejs Version 20
 
 ```bash
 	cd backend
@@ -23,6 +23,11 @@ Run the project on the development environment
 	npm run start
 ```
 
+```bash
+	cd server-monitor
+	npm run start
+```
+
 Struct project
 
 ```bash
@@ -34,4 +39,6 @@ Struct project
 		frontend
 		
 		mockup_html
+
+		server-monitor
 ```
