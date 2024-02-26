@@ -23,7 +23,7 @@ export default function Ups() {
     },
     {
       title: translate('status'),
-      dataIndex: 'status',
+      key: 'hide',
       render: (_, record) => {
         return <PingUps key={uniqueId()} config={config} id={record._id} />;
       },

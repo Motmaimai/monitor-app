@@ -20,10 +20,8 @@ exports.taskMonitorUps = cron.schedule(
 const upsHistorySchema = async () => {
   const sort = 'desc';
   const result = await Ups.find({ removed: false }).sort({ created: sort }).populate();
-  console.log('Ups Length : ', result.length);
   result.forEach((element) => {
     const target = element.ip4; // Replace with the IP address of your ups
-    console.log('Start SNMP ', target);
     const oids = [
       '1.3.6.1.4.1.318.1.1.1.2.3.1.0',
       '1.3.6.1.4.1.318.1.1.1.2.3.2.0',
@@ -78,6 +76,5 @@ const upsHistorySchema = async () => {
       // Close the SNMP session
       session.close();
     });
-    console.log('End SNMP ', target);
   });
 };

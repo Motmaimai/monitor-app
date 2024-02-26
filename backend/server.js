@@ -34,6 +34,9 @@ glob.sync('./models/**/*.js').forEach(function (file) {
 // Cron Job
 const cronJob = require('./cron');
 cronJob.taskMonitorUps.start();
+// Trap Receiver
+const trap = require('./trap');
+trap.upsReceiver();
 
 // Start our app!
 const app = require('./app');

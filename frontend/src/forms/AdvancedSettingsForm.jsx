@@ -1,10 +1,88 @@
-import { Switch, Form, Input, Button, Space, Select } from 'antd';
+import { Switch, Form, Input, Button, Space, Select, Row, Col } from 'antd';
 import { CloseOutlined, CheckOutlined, MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { selectCurrentItem } from '@/redux/crud/selectors';
 import { useState } from 'react';
 
 import useLanguage from '@/locale/useLanguage';
+
+export function CronType() {
+  const translate = useLanguage();
+
+  return (
+    <>
+      <Row gutter={[24, 24]}>
+        <Col span={4}>
+          <Form.Item
+            label={translate('minutes')}
+            name="minutes"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={5}>
+          {' '}
+          <Form.Item
+            label={translate('hours')}
+            name="hours"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={5}>
+          <Form.Item
+            label={translate('day')}
+            name="day"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={5}>
+          {' '}
+          <Form.Item
+            label={translate('month')}
+            name="month"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col span={5}>
+          <Form.Item
+            label={translate('year')}
+            name="year"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+      </Row>
+    </>
+  );
+}
 
 export function SelectType() {
   const translate = useLanguage();
@@ -144,11 +222,17 @@ export default function AdvancedSettingsForm({ isUpdateForm = false }) {
               value: 'select',
               label: 'Select',
             },
+            {
+              value: 'cron',
+              label: 'Cron',
+            },
           ]}
         />
       </Form.Item>
       {type ? (
-        type === 'select' ? (
+        type === 'cron' ? (
+          <CronType />
+        ) : type === 'select' ? (
           <SelectType />
         ) : (
           <Form.Item

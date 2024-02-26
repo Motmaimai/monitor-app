@@ -37,6 +37,7 @@ const UpsCreate = lazy(() => import('@/pages/Ups/UpsCreate'));
 const UpsUpdate = lazy(() => import('@/pages/Ups/UpsUpdate'));
 const UpsMonitor = lazy(() => import('@/pages/Ups/UpsMonitor'));
 const UpsEventLog = lazy(() => import('@/pages/Ups/UpsEventLog'));
+const UpsNotification = lazy(() => import('@/pages/Ups/UpsNotification'));
 
 const Server = lazy(() => import('@/pages/Server/index'));
 const ServerCreate = lazy(() => import('@/pages/Server/ServerCreate'));
@@ -162,6 +163,10 @@ export default function AppRouter() {
     {
       path: '/ups/event-log/:id',
       element: <UpsEventLog />,
+    },
+    {
+      path: '/ups/notification',
+      element: <UpsNotification />,
     },
     // Server
     {

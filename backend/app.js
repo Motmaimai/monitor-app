@@ -1,5 +1,8 @@
 const express = require('express');
 
+const swaggerUi = require('swagger-ui-express');
+const swaggerDocument = require('./swagger.json');
+
 const helmet = require('helmet');
 const path = require('path');
 const cors = require('cors');
@@ -56,7 +59,8 @@ app.use((req, res, next) => {
   res.locals.currentPath = req.path;
   next();
 });
-
+// Swagger Document
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 // Here our API Routes
 app.use('/api', coreAuthRouter);
 app.use('/api', isValidAdminToken, coreApiRouter);

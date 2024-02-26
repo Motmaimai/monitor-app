@@ -20,6 +20,8 @@ import {
   GroupOutlined,
   CloudServerOutlined,
   ApartmentOutlined,
+  OrderedListOutlined,
+  NotificationOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -72,8 +74,21 @@ function Sidebar({ collapsible }) {
     {
       key: 'ups',
       icon: <GroupOutlined />,
-      label: <Link to={'/ups'}>{translate('ups')}</Link>,
+      label: translate('ups'),
+      children: [
+        {
+          key: 'index',
+          label: <Link to={'/ups'}>{translate('list')}</Link>,
+          icon: <OrderedListOutlined />,
+        },
+        {
+          key: 'notification',
+          label: <Link to={'/ups/notification'}>{translate('notification')}</Link>,
+          icon: <NotificationOutlined />,
+        },
+      ],
     },
+
     {
       key: 'part',
       icon: <ApartmentOutlined />,

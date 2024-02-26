@@ -1,38 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IT Monitor App</title>
-    <style>
-        body {
-            background-color: rgb(32, 26, 26);
-            padding: 20px;
-        }
-        .logo{
-            text-align: center;
-            overflow: hidden;
-            display: block;
-        }
-        img {
-            width: 100%;
-        }
-        .title{
-            text-align: center;
-            color: white;
-            text-transform: uppercase;
-        }
-        .title h2{
-            margin: 0px;
-        }
-    </style>
+  <meta charset="utf-8">
+
+  <title>IT Activity Monitor</title>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./assets/bootstrap.min.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    delete window.module;
+  </script>
+  <!-- Scripts -->
+  <script src="./assets/jquery-3.2.1.js"></script>
+  <script src="./assets/bootstrap.min.js"></script>
+  <script src="./assets/chart.bundle.min.js"></script>
+  <script src="./window.js"></script>
+
 </head>
+
 <body>
-    <div class="title">
-        <h2>IT Monitor App</h2>
-    </div>
-    <div class="logo">
-        <img src="./images/logo.png" alt="Logo" >
-    </div>
+
+  <div class="container-fluid">
+    <canvas class="chart"></canvas>
+  </div>
+
 </body>
+
 </html>

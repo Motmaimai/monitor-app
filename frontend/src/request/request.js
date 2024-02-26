@@ -169,9 +169,14 @@ const request = {
       return errorHandler(error);
     }
   },
-  get: async ({ entity }) => {
+  get: async ({ entity, options = {} }) => {
     try {
-      const response = await axios.get(entity);
+      let query = '?';
+      for (var key in options) {
+        query += key + '=' + options[key] + '&';
+      }
+      query = query.slice(0, -1);
+      const response = await axios.get(entity + query);
       return response.data;
     } catch (error) {
       return errorHandler(error);

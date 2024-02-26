@@ -1,4 +1,8 @@
 const { app, BrowserWindow } = require('electron')
+const path = require('path')
+const url = require('url')
+
+let window = null
 
 const help = require('./core/help');
 const wsServer = require('./websocket/manager')
@@ -39,24 +43,36 @@ initFunction();
 
 // taskMonitorDevice.start(); 
 
-
-
-const createWindow = () => {
-    const win = new BrowserWindow({
-        title: "It Monitor App",
-        width: 400,
+app.once('ready', () => {
+    // Create a new window
+    window = new BrowserWindow({
+        // Set the initial width to 500px
+        width: 500,
+        // Set the initial height to 400px
         height: 400,
+        // set the title bar style
+        titleBarStyle: 'hiddenInset',
+        // set the background color to black
+        backgroundColor: "#111",
+        // Don't show the window until it's ready, this prevents any white flickering
+        show: false,
         resizable: false,
         fullscreen: false,
+        // The lines below solved the issue
+        webPreferences: {
+            nodeIntegration: true,
+            contextIsolation: false
+        }
     })
-    win.setMenu(null);
-    win.loadFile('index.html');
-}
-
-app.whenReady().then(() => {
-    createWindow()
+  
+    window.loadURL(url.format({
+      pathname: path.join(__dirname, 'index.html'),
+      protocol: 'file:',
+      slashes: true
+    }))
+  
+    window.once('ready-to-show', () => {
+      window.show()
+    })
 })
-
-app.on('window-all-closed', () => {
-    app.quit();
-})
+  

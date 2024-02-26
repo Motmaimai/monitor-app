@@ -22,7 +22,7 @@ export default function Switch() {
     },
     {
       title: translate('status'),
-      dataIndex: 'status',
+      key: 'hide',
       render: (_, record) => {
         console.log('record : ', record);
         return <PingSwitch key={uniqueId()} config={config} id={record._id} />;

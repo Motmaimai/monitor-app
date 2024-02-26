@@ -3,28 +3,46 @@ const Model = mongoose.model('UpsHistory');
 const ObjectID = require('mongodb').ObjectId;
 
 const findUps = async (req, res) => {
+  const page = req.query.page || 1;
+  const limit = parseInt(req.query.items) || 10;
+  const skip = page * limit - limit;
+
   try {
-    const sort = 'desc';
     // Find document by id
-    const result = await Model.find({
+    const resultsPromise = await Model.find({
       ups: new ObjectID(req.params.ups),
       removed: false,
     })
-      .sort({ created: sort })
+      .skip(skip)
+      .limit(limit)
+      .sort({ created: 'desc' })
       .populate();
-    // If no results found, return document not found
-    if (!result) {
-      return res.status(404).json({
-        success: false,
-        result: null,
-        message: 'No document found by this id: ' + req.params.ip4,
-      });
-    } else {
-      // Return success resposne
+    // Counting the total documents
+    const countPromise = Model.find({ removed: false }).count();
+    // Resolving both promises
+    const [result, count] = await Promise.all([resultsPromise, countPromise]);
+    // Calculating total pages
+    const pages = Math.ceil(count / limit);
+
+    // Getting Pagination Object
+    const pagination = { page, pages, count };
+    if (count > 0) {
+      for (let admin of result) {
+        admin.password = undefined;
+        admin.loggedSessions = undefined;
+      }
       return res.status(200).json({
         success: true,
         result,
-        message: 'we found this document by this id: ' + req.params.ip4,
+        pagination,
+        message: 'Successfully found all documents',
+      });
+    } else {
+      return res.status(203).json({
+        success: false,
+        result: [],
+        pagination,
+        message: 'Collection is Empty',
       });
     }
   } catch (error) {

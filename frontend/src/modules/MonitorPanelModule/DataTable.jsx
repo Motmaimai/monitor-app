@@ -7,6 +7,7 @@ import {
   RedoOutlined,
   PlusOutlined,
   EllipsisOutlined,
+  FileExcelOutlined,
 } from '@ant-design/icons';
 import { Descriptions, Dropdown, Table, Button } from 'antd';
 import { PageHeader } from '@ant-design/pro-layout';
@@ -20,6 +21,7 @@ import { generate as uniqueId } from 'shortid';
 import { useNavigate } from 'react-router-dom';
 
 import useResponsiveTable from '@/hooks/useResponsiveTable';
+import { Excel } from 'antd-table-saveas-excel';
 
 function AddNewItem({ config, hasCreate = true }) {
   const navigate = useNavigate();
@@ -94,6 +96,21 @@ export default function DataTable({ config, extra = [] }) {
   const handleDelete = (record) => {
     dispatch(monitor.currentAction({ actionType: 'delete', data: record }));
     modal.open();
+  };
+
+  const handelExportExcel = () => {
+    let columns = tableColumns.filter(function (element) {
+      return element.key != 'hide' && element.key != 'action';
+    });
+
+    const excel = new Excel();
+    excel
+      .addSheet(`${entity}`)
+      .addColumns(columns)
+      .addDataSource(dataSource, {
+        str2Percent: true,
+      })
+      .saveAs(`${entity}.xlsx`);
   };
 
   dataTableColumns = [
@@ -182,10 +199,18 @@ export default function DataTable({ config, extra = [] }) {
           ghost={true}
           extra={[
             <Button onClick={handelDataTableLoad} key={`${uniqueId()}`} icon={<RedoOutlined />}>
-              {translate('Refresh')}
+              {translate('refresh')}
             </Button>,
             <Button onClick={handelSelectedRow} key={`${uniqueId()}`}>
-              Select Row
+              {translate('select_row')}
+            </Button>,
+            <Button
+              onClick={handelExportExcel}
+              key={`${uniqueId()}`}
+              type="primary"
+              icon={<FileExcelOutlined />}
+            >
+              {translate('export_excel')}
             </Button>,
             <AddNewItem config={config} key={`${uniqueId()}`} hasCreate={create} />,
           ]}

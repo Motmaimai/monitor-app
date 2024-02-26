@@ -22,7 +22,7 @@ export default function Device() {
     },
     {
       title: translate('status'),
-      dataIndex: 'status',
+      key: 'hide',
       render: (_, record) => {
         return <PingDevice key={uniqueId()} config={config} id={record._id} />;
       },

@@ -14,10 +14,10 @@ const switchController = require('@/controllers/appControllers/switchController'
 const upsController = require('@/controllers/appControllers/upsController');
 const upsEventLogController = require('@/controllers/appControllers/upsEventLogController');
 const upsHistoryController = require('@/controllers/appControllers/upsHistoryController');
+const upsNotificationController = require('@/controllers/appControllers/upsNotificationController');
 const serverController = require('@/controllers/appControllers/serverController');
 const serverProcessController = require('@/controllers/appControllers/serverProcessController');
 const partController = require('@/controllers/appControllers/partController');
-
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -245,5 +245,30 @@ router.route('/part/search').get(hasPermission('read'), catchErrors(partControll
 router.route('/part/list').get(hasPermission('read'), catchErrors(partController.list));
 router.route('/part/filter').get(hasPermission('read'), catchErrors(partController.filter));
 router.route('/part/listAll').get(hasPermission('read'), catchErrors(partController.listAll));
+// //_________________________________ API for ups notification _____________________
+router
+  .route('/ups-notification/create')
+  .post(hasPermission('create'), catchErrors(upsNotificationController.create));
+router
+  .route('/ups-notification/read/:id')
+  .get(hasPermission('read'), catchErrors(upsNotificationController.read));
+router
+  .route('/ups-notification/update/:id')
+  .patch(hasPermission('update'), catchErrors(upsNotificationController.update));
+router
+  .route('/ups-notification/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(upsNotificationController.delete));
+router
+  .route('/ups-notification/search')
+  .get(hasPermission('read'), catchErrors(upsNotificationController.search));
+router
+  .route('/ups-notification/list')
+  .get(hasPermission('read'), catchErrors(upsNotificationController.list));
+router
+  .route('/ups-notification/filter')
+  .get(hasPermission('read'), catchErrors(upsNotificationController.filter));
+router
+  .route('/ups-notification/listAll')
+  .get(hasPermission('read'), catchErrors(upsNotificationController.listAll));
 
 module.exports = router;

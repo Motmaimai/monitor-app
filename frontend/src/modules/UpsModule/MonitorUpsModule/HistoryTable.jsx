@@ -1,5 +1,5 @@
 import { Button, Card, Col, Row, Table } from 'antd';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
@@ -12,6 +12,8 @@ import { Excel } from 'antd-table-saveas-excel';
 export default function HistoryTable({ selectedItem }) {
   const translate = useLanguage();
   const [dataSource, setDataSource] = useState([]);
+  const [pagination, setPagination] = useState([]);
+  const [optionList, setOptionList] = useState();
   const [loading, setLoading] = useState(true);
 
   const columns = [
@@ -163,7 +165,7 @@ export default function HistoryTable({ selectedItem }) {
     },
   ];
 
-  const handleExportExcel = () => {
+  const handelExportExcel = () => {
     const excel = new Excel();
     excel
       .addSheet('ups-history')
@@ -174,13 +176,38 @@ export default function HistoryTable({ selectedItem }) {
       .saveAs('UpsHistory.xlsx');
   };
 
-  useEffect(() => {
+  const handelDataTableLoad = useCallback((pagination) => {
+    const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
+    setOptionList(options);
+  }, []);
+
+  const handShowSizeChange = (page, pageSize) => {
+    const options = { ...optionList, page: page, items: pageSize };
+    setOptionList(options);
+  };
+
+  const dispatcher = (options = null) => {
     let entity = 'ups-history';
     let url = `${entity}/findUps/${selectedItem?._id}`;
-    request.get({ entity: url }).then((response) => {
+
+    request.get({ entity: url, options: options }).then((response) => {
+      setPagination({
+        pageSize: options?.items || 10,
+        total: response.pagination.count,
+        current: response.pagination.page,
+      });
       setDataSource(response.result);
       setLoading(false);
     });
+  };
+
+  useEffect(() => {
+    const options = optionList;
+    dispatcher(options);
+  }, [optionList]);
+
+  useEffect(() => {
+    dispatcher();
   }, []);
 
   return (
@@ -194,13 +221,13 @@ export default function HistoryTable({ selectedItem }) {
               key={`${uniqueId()}`}
               icon={<FileExcelOutlined />}
               onClick={() => {
-                handleExportExcel();
+                handelExportExcel();
               }}
               type="primary"
             >
               {translate('export-excel')}
             </Button>,
-            <Button key={`${uniqueId()}`} icon={<ReloadOutlined />}>
+            <Button key={`${uniqueId()}`} icon={<ReloadOutlined />} onClick={handelDataTableLoad}>
               {translate('refresh')}
             </Button>,
           ]}
@@ -210,12 +237,20 @@ export default function HistoryTable({ selectedItem }) {
         ></PageHeader>
       </div>
       <Table
+        key={uniqueId()}
         bordered={true}
         loading={loading}
-        key={`${uniqueId()}`}
         scroll={{ x: 1300 }}
         dataSource={dataSource}
         columns={columns}
+        pagination={{
+          pageSize: parseInt(pagination.pageSize),
+          total: parseInt(pagination.total),
+          current: parseInt(pagination.current),
+          onShowSizeChange: handShowSizeChange,
+          showSizeChanger: true,
+        }}
+        onChange={handelDataTableLoad}
       />
     </>
   );

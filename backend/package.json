@@ -37,6 +37,7 @@
     "pug": "^3.0.2",
     "qs": "^6.11.2",
     "resend": "^0.17.2",
+    "swagger-ui-express": "^5.0.0",
     "transliteration": "^2.3.5"
   },
   "devDependencies": {

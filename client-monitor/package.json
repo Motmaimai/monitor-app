@@ -1,12 +1,12 @@
 {
   "name": "client-monitor",
   "version": "1.0.0",
-  "description": "",
+  "description": "CPU activity monitor",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start:electron": "electron .",
+    "start:electron": "electron app.js",
     "build:electron": "electron-builder"
   },
   "author": "",
@@ -25,3 +25,4 @@
     "electron-builder": "^24.12.0"
   }
 }
+

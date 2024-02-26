@@ -28,7 +28,7 @@ export default function Server() {
     },
     {
       title: translate('status'),
-      dataIndex: 'status',
+      key: 'hide',
       render: (_, record) => {
         console.log('record : ', record);
         return <PingServer key={uniqueId()} config={config} id={record._id} />;
