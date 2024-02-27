@@ -19,12 +19,12 @@ export default function IPAddressTable({
 
   const columns = [
     {
-      title: 'Ip Net Index',
+      title: translate('ip_net_index'),
       dataIndex: '1',
       key: '1',
     },
     {
-      title: 'Io Net Media Phy Address (MAC)',
+      title: translate('mac'),
       dataIndex: '2',
       key: '2',
       render: (text) => {
@@ -32,7 +32,7 @@ export default function IPAddressTable({
       },
     },
     {
-      title: 'IP Address',
+      title: translate('ip4'),
       dataIndex: '3',
       key: '3',
     },
@@ -50,7 +50,7 @@ export default function IPAddressTable({
     <>
       <div>
         <PageHeader
-          title={'IP Address Table'}
+          title={translate('ip_address_table')}
           ghost={false}
           extra={[
             <Button key={`${uniqueId()}`} icon={<ReloadOutlined />}>

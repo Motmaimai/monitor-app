@@ -9,21 +9,21 @@ import { PageHeader } from '@ant-design/pro-layout';
 import { useDispatch, useSelector } from 'react-redux';
 import { Layout } from 'antd';
 import './style.css';
+import { RedoOutlined } from '@ant-design/icons';
+import { formatDatetime } from '@/utils/helpers';
 
 const { Content } = Layout;
 
-export default function NotificationUpsModule() {
+export default function NotificationUpsModule({ config }) {
   const translate = useLanguage();
-
-  const DATA_TABLE_TITLE = 'UPS Notification';
-  const entity = 'ups-notification';
+  let { entity, DATATABLE_TITLE } = config;
   const columns = [
     {
       title: translate('created'),
       dataIndex: 'created',
       key: 'created',
       render: (text) => {
-        return new Date(text).toString();
+        return formatDatetime(text);
       },
     },
     {
@@ -70,13 +70,13 @@ export default function NotificationUpsModule() {
         <div>
           <PageHeader
             onBack={() => window.history.back()}
-            title={DATA_TABLE_TITLE}
+            title={DATATABLE_TITLE}
             ghost={false}
             style={{
               padding: '20px 0px',
             }}
             extra={[
-              <Button onClick={handelDataTableLoad} key={`${uniqueId()}`}>
+              <Button onClick={handelDataTableLoad} key={`${uniqueId()}`} icon={<RedoOutlined />}>
                 {translate('Refresh')}
               </Button>,
             ]}

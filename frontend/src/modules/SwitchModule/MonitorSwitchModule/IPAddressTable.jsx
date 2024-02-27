@@ -42,7 +42,7 @@ export default function IPAddressTable({
       setDataSource(response.result);
       setLoading(false);
     });
-  }, []);
+  }, [selectedItem]);
 
   return (
     <Card

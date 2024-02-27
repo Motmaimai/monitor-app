@@ -4,10 +4,10 @@ import NotificationUpsModule from '@/modules/UpsModule/NotificationUpsModule';
 export default function UpsNotification() {
   const translate = useLanguage();
 
-  const entity = 'ups';
+  const entity = 'ups-notification';
   const Labels = {
-    PANEL_TITLE: translate('ups'),
-    DATATABLE_TITLE: translate('ups_list'),
+    PANEL_TITLE: translate('ups_notification'),
+    DATATABLE_TITLE: translate('ups_notification_list'),
     ADD_NEW_ENTITY: translate('add_new_ups'),
     ENTITY_NAME: translate('ups'),
     CREATE_ENTITY: translate('save'),

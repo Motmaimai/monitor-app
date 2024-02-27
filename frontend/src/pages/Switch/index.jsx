@@ -14,7 +14,7 @@ export default function Switch() {
     displayLabels: ['ip4'],
     searchFields: 'ip4',
   };
-  const entityDisplayLabels = ['number', 'lead.company'];
+  const entityDisplayLabels = ['ip4'];
   const dataTableColumns = [
     {
       title: translate('ip4'),
@@ -24,7 +24,6 @@ export default function Switch() {
       title: translate('status'),
       key: 'hide',
       render: (_, record) => {
-        console.log('record : ', record);
         return <PingSwitch key={uniqueId()} config={config} id={record._id} />;
       },
     },

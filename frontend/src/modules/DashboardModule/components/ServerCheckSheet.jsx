@@ -4,6 +4,7 @@ import { selectListItems } from '@/redux/monitor/selectors';
 import { monitor } from '@/redux/monitor/actions';
 import { Table, Tag } from 'antd';
 import { request } from '@/request';
+import { formatSizeUnits } from '@/utils/helpers';
 const { Column, ColumnGroup } = Table;
 
 export default function ServerCheckSheet({ config, extra = [] }) {
@@ -61,24 +62,36 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           dataIndex: 'capacity_c',
           key: 'capacity_c',
           width: 100,
+          render: (_, record) => {
+            return <DiskCServer ip4={record.ip4} type="capacity_c" />;
+          },
         },
         {
           title: 'Usage',
           dataIndex: 'usage_c',
           key: 'usage_c',
           width: 100,
+          render: (_, record) => {
+            return <DiskCServer ip4={record.ip4} type="usage_c" />;
+          },
         },
         {
           title: 'Free',
           dataIndex: 'free_c',
           key: 'free_c',
           width: 100,
+          render: (_, record) => {
+            return <DiskCServer ip4={record.ip4} type="free_c" />;
+          },
         },
         {
           title: 'Rate usage',
           dataIndex: 'rate_usage_c',
           key: 'rate_usage_c',
           width: 100,
+          render: (_, record) => {
+            return <DiskCServer ip4={record.ip4} type="rate_usage_c" />;
+          },
         },
       ],
     },
@@ -90,24 +103,36 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           dataIndex: 'capacity_d',
           key: 'capacity_d',
           width: 100,
+          render: (_, record) => {
+            return <DiskCServer ip4={record.ip4} type="capacity_d" />;
+          },
         },
         {
           title: 'Usage',
           dataIndex: 'usage_d',
           key: 'usage_d',
           width: 100,
+          render: (_, record) => {
+            return <DiskCServer ip4={record.ip4} type="usage_d" />;
+          },
         },
         {
           title: 'Free',
           dataIndex: 'free_d',
           key: 'free_d',
           width: 100,
+          render: (_, record) => {
+            return <DiskCServer ip4={record.ip4} type="free_d" />;
+          },
         },
         {
           title: 'Rate usage',
           dataIndex: 'rate_usage_d',
           key: 'rate_usage_d',
           width: 100,
+          render: (_, record) => {
+            return <DiskCServer ip4={record.ip4} type="rate_usage_d" />;
+          },
         },
       ],
     },
@@ -181,6 +206,7 @@ export function CpuServer({ ip4 }) {
 
   return <div>{pingServer}</div>;
 }
+
 export function MemoryServer({ ip4 }) {
   const [pingServer, setPingServer] = useState(null);
 
@@ -189,6 +215,45 @@ export function MemoryServer({ ip4 }) {
     let url = `${entity}/findIp/${ip4}`;
     request.get({ entity: url }).then((response) => {
       setPingServer(response.result?.memory);
+    });
+  }, [ip4]);
+
+  return <div>{pingServer}</div>;
+}
+
+export function DiskCServer({ ip4, type }) {
+  const [pingServer, setPingServer] = useState(null);
+
+  useEffect(() => {
+    let entity = 'server-process';
+    let url = `${entity}/findIp/${ip4}`;
+    request.get({ entity: url }).then((response) => {
+      switch (type) {
+        case 'capacity_c':
+          setPingServer(formatSizeUnits(response.result?.disk?.[0]._blocks));
+          break;
+        case 'usage_c':
+          setPingServer(formatSizeUnits(response.result?.disk?.[0]._used));
+          break;
+        case 'free_c':
+          setPingServer(formatSizeUnits(response.result?.disk?.[0]._available));
+          break;
+        case 'rate_usage_c':
+          setPingServer(response.result?.disk?.[1]._capacity);
+          break;
+        case 'capacity_d':
+          setPingServer(formatSizeUnits(response.result?.disk?.[1]._blocks));
+          break;
+        case 'usage_d':
+          setPingServer(formatSizeUnits(response.result?.disk?.[1]._used));
+          break;
+        case 'free_d':
+          setPingServer(formatSizeUnits(response.result?.disk?.[1]._available));
+          break;
+        case 'rate_usage_d':
+          setPingServer(response.result?.disk?.[1]._capacity);
+          break;
+      }
     });
   }, [ip4]);
 

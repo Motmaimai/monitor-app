@@ -89,10 +89,10 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
 
   return (
     <>
-      <Card title="General UPS Monitoring Info">
+      <Card title={translate('general_ups_monitoring_info')}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
-            <b>UPS Type</b>
+            <b>{translate('ups_type')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -104,10 +104,10 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           </Col>
         </Row>
       </Card>
-      <Card title="Battery Information">
+      <Card title={translate('battery_information')}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
-            <b>Battery capacity</b>
+            <b>{translate('battery_capacity')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -118,7 +118,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Battery temperature</b>
+            <b>{translate('battery_temperature')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -129,7 +129,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Runtime Remaining</b>
+            <b>{translate('runtime_remaining')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -140,7 +140,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Battery replace</b>
+            <b>{translate('battery_replace')}</b>
             <p>
               <Tag color="orange">
                 <StringView
@@ -155,10 +155,10 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
         </Row>
       </Card>
 
-      <Card title="UPS Input">
+      <Card title={translate('ups_input')}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
-            <b>Input Voltage </b>
+            <b>{translate('input_voltage')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -170,7 +170,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           </Col>
 
           <Col className="gutter-row" span={8}>
-            <b>Input frequency</b>
+            <b>{translate('input_frequency')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -181,7 +181,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Reason for last transfer</b>
+            <b>{translate('reason_for_last_transfer')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -193,10 +193,10 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           </Col>
         </Row>
       </Card>
-      <Card title="UPS Output">
+      <Card title={translate('ups_output')}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
-            <b>Output Voltage </b>
+            <b>{translate('output_voltage')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -207,7 +207,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Output frequency</b>
+            <b>{translate('output_frequency')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -218,7 +218,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Output load</b>
+            <b>{translate('output_load')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -229,7 +229,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Output current</b>
+            <b>{translate('output_current')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -241,10 +241,10 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           </Col>
         </Row>
       </Card>
-      <Card title="Diagnostics">
+      <Card title={translate('diagnostics')}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
-            <b>Comms</b>
+            <b>{translate('comms')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -255,7 +255,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Last Self Test result</b>
+            <b>{translate('last_self_test_result')}</b>
             <p>
               <StringView
                 entity={entity}
@@ -266,7 +266,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
-            <b>Last Self Test date</b>
+            <b>{translate('last_self_test_date')}</b>
             <p>
               <StringView
                 entity={entity}

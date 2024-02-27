@@ -154,7 +154,7 @@ export default function InterfaceTable({
     <>
       <div>
         <PageHeader
-          title={'Interface Table'}
+          title={translate('interface_table')}
           ghost={false}
           extra={[
             <Button key={`${uniqueId()}`} icon={<ReloadOutlined />}>

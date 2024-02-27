@@ -203,6 +203,22 @@ export function stringToGauge(data, string = '°C') {
   return `${last}.${array[array.length - 1]} ${string}`;
 }
 
+export function stringToNumber(data) {
+  let array = String(data)
+    .split('')
+    .map((num) => {
+      return Number(num);
+    });
+
+  let last = '';
+  for (let i = 0; i < array.length; i++) {
+    if (i < array.length - 1) {
+      last += array[i];
+    }
+  }
+  return parseFloat(`${last}.${array[array.length - 1]}`);
+}
+
 export function stringConnect(data, connect = '°C') {
   return `${data} ${connect}`;
 }

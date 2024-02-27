@@ -27,7 +27,7 @@ function SaveForm({ form }) {
 
   return (
     <Button onClick={handelClick} type="primary" icon={<PlusOutlined />}>
-      {translate('Save')}
+      {translate('save')}
     </Button>
   );
 }
@@ -105,7 +105,7 @@ export default function CreateItem({ config, CreateForm }) {
         }}
         title={translate('New')}
         ghost={false}
-        tags={<Tag color="gray">Draft</Tag>}
+        tags={<Tag color="gray">{translate('draft')}</Tag>}
         // subTitle="This is create page"
         extra={[
           <Button
@@ -113,7 +113,7 @@ export default function CreateItem({ config, CreateForm }) {
             onClick={() => navigate(`/${entity.toLowerCase()}`)}
             icon={<CloseCircleOutlined />}
           >
-            {translate('Cancel')}
+            {translate('cancel')}
           </Button>,
           <SaveForm form={form} key={`${uniqueId()}`} />,
         ]}

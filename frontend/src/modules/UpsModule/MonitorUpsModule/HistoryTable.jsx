@@ -4,16 +4,25 @@ import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
 import { request } from '@/request';
-import { stringConnect, stringToGauge, switchReason, timeToMinutes } from '@/utils/helpers';
+import {
+  formatDatetime,
+  stringConnect,
+  stringToGauge,
+  stringToNumber,
+  switchReason,
+  timeToMinutes,
+} from '@/utils/helpers';
 import { PageHeader } from '@ant-design/pro-layout';
 import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
+import ChartLine from '@/modules/ChartModule/Line';
 
 export default function HistoryTable({ selectedItem }) {
   const translate = useLanguage();
   const [dataSource, setDataSource] = useState([]);
   const [pagination, setPagination] = useState([]);
   const [optionList, setOptionList] = useState();
+  const [chartData, setChartData] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const columns = [
@@ -197,8 +206,20 @@ export default function HistoryTable({ selectedItem }) {
         current: response.pagination.page,
       });
       setDataSource(response.result);
+      mappingChar(response.result);
       setLoading(false);
     });
+  };
+
+  const mappingChar = (data) => {
+    let array = [];
+    data.forEach((element) => {
+      array.push({
+        date: formatDatetime(element.created),
+        value: stringToNumber(element.battery?.temperature),
+      });
+    });
+    setChartData(array);
   };
 
   useEffect(() => {
@@ -206,15 +227,19 @@ export default function HistoryTable({ selectedItem }) {
     dispatcher(options);
   }, [optionList]);
 
-  useEffect(() => {
-    dispatcher();
-  }, []);
-
   return (
     <>
       <div>
+        <ChartLine
+          name={translate('chart_ups_history_battery_temperature')}
+          data={chartData}
+          xField="date"
+          yField="value"
+        />
+      </div>
+      <div>
         <PageHeader
-          title={'Ups History'}
+          title={translate('ups_history')}
           ghost={false}
           extra={[
             <Button
@@ -225,7 +250,7 @@ export default function HistoryTable({ selectedItem }) {
               }}
               type="primary"
             >
-              {translate('export-excel')}
+              {translate('export_excel')}
             </Button>,
             <Button key={`${uniqueId()}`} icon={<ReloadOutlined />} onClick={handelDataTableLoad}>
               {translate('refresh')}

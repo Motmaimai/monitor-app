@@ -19,18 +19,9 @@ export default function Server() {
       dataIndex: 'ip4',
     },
     {
-      title: translate('_id'),
-      dataIndex: '_id',
-      render: (_id) => {
-        console.log(_id);
-        return _id;
-      },
-    },
-    {
       title: translate('status'),
       key: 'hide',
       render: (_, record) => {
-        console.log('record : ', record);
         return <PingServer key={uniqueId()} config={config} id={record._id} />;
       },
     },
@@ -89,15 +80,16 @@ export default function Server() {
 }
 
 export function PingServer({ config, id }) {
+  const translate = useLanguage();
   const [pingServer, setPingServer] = useState(null);
 
   const dispatcher = () => {
     let url = `${config.entity}/ping/${id}`;
     request.get({ entity: url }).then((response) => {
       if (response.result) {
-        setPingServer(<Tag color="green">Is alive</Tag>);
+        setPingServer(<Tag color="green">{translate('is_alive')}</Tag>);
       } else {
-        setPingServer(<Tag color="red">Is dead</Tag>);
+        setPingServer(<Tag color="red">{translate('is_dead')}</Tag>);
       }
     });
   };

@@ -146,7 +146,7 @@ export default function InterfaceTable({
       setDataSource(response.result);
       setLoading(false);
     });
-  }, []);
+  }, [selectedItem]);
 
   return (
     <Card

@@ -1,21 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import dayjs from 'dayjs';
 import { Form, Input, InputNumber, Button, Select, Divider, Row, Col, Card } from 'antd';
-import { selectFinanceSettings } from '@/redux/settings/selectors';
-
-import { useSelector } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
 import MIBTree from './MIBTree';
 import { PlusOutlined } from '@ant-design/icons';
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 
 export default function SwitchForm({ current = null }) {
-  const { last_offer_number } = useSelector(selectFinanceSettings);
-
-  if (!last_offer_number) {
-    return <></>;
-  }
-
   return <LoadSwitchForm current={current} />;
 }
 
@@ -35,7 +25,7 @@ function LoadSwitchForm({ current = null }) {
 
   return (
     <>
-      <Card title="Switch Information" bordered={false}>
+      <Card title={translate('switch_information')} bordered={false}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
             <Form.Item
@@ -126,7 +116,7 @@ function LoadSwitchForm({ current = null }) {
         </Row>
       </Card>
 
-      <Card title="Config SNMP OID" bordered={false}>
+      <Card title={translate('config_snmp_oid')} bordered={false}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={24}>
             <Form.List name="mib_tree" initialValue={defaultData}>

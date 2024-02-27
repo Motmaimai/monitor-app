@@ -1,19 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import dayjs from 'dayjs';
 import { Form, Input, InputNumber, Button, Select, Divider, Row, Col } from 'antd';
-import { selectFinanceSettings } from '@/redux/settings/selectors';
 
-import { useSelector } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 
 export default function DeviceForm({ current = null }) {
-  const { last_offer_number } = useSelector(selectFinanceSettings);
-
-  if (!last_offer_number) {
-    return <></>;
-  }
-
   return <LoadDeviceForm current={current} />;
 }
 

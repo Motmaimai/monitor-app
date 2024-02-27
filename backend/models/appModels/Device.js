@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 mongoose.Promise = global.Promise;
 
-const offerSchema = new mongoose.Schema({
+const deviceSchema = new mongoose.Schema({
   removed: {
     type: Boolean,
     default: false,
@@ -61,5 +61,5 @@ const offerSchema = new mongoose.Schema({
   },
 });
 
-offerSchema.plugin(require('mongoose-autopopulate'));
-module.exports = mongoose.model('Device', offerSchema);
+deviceSchema.plugin(require('mongoose-autopopulate'));
+module.exports = mongoose.model('Device', deviceSchema);

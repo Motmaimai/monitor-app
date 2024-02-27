@@ -112,7 +112,7 @@ export default function MIBTree({ field, remove, current = null }) {
                         icon={<PlusOutlined />}
                         ref={addField}
                       >
-                        {translate('Add field')}
+                        {translate('add_field')}
                       </Button>
                     </Form.Item>
                   </>

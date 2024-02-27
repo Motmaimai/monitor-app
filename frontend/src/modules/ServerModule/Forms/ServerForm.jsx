@@ -1,18 +1,10 @@
 import { useEffect } from 'react';
 import { Form, Input, Row, Col } from 'antd';
-import { selectFinanceSettings } from '@/redux/settings/selectors';
 
-import { useSelector } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
 
 export default function ServerForm({ current = null }) {
-  const { last_offer_number } = useSelector(selectFinanceSettings);
-
-  if (!last_offer_number) {
-    return <></>;
-  }
-
   return <LoadServerForm current={current} />;
 }
 

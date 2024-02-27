@@ -82,8 +82,9 @@ function StringView({ mib, url }) {
 function TableView({ mib, url }) {
   const [loading, setLoading] = useState(true);
 
-  const [dataSource, setDataSource] = useState(null);
+  const [dataSource, setDataSource] = useState([]);
   const [columns, setColumns] = useState([]);
+
   useEffect(() => {
     request.get({ entity: url }).then((response) => {
       setDataSource(response.result);
@@ -122,7 +123,7 @@ export default function MonitorUpsItem({ config, selectedItem }) {
 
   return (
     <Card
-      title={`Ups Monitor Analytic : ${selectedItem.ip4}`}
+      title={`${translate('ups_monitor_analytic')} : ${selectedItem.ip4}`}
       bordered={false}
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >

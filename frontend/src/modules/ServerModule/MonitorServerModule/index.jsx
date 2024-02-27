@@ -6,6 +6,8 @@ import { selectReadItem } from '@/redux/monitor/selectors';
 import { useLayoutEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useNavigate } from 'react-router-dom';
+import ProcessTable from './ProcessTable';
+import ServerInformation from './ServerInfomation';
 
 export default function MonitorServerModule({ config }) {
   const dispatch = useDispatch();
@@ -29,7 +31,8 @@ export default function MonitorServerModule({ config }) {
       <MonitorLayout>
         {isSuccess ? (
           <div>
-            <h1>Ok man</h1>
+            <ServerInformation selectedItem={currentResult} />
+            <ProcessTable selectedItem={currentResult} />
           </div>
         ) : (
           <NotFound entity={config.entity} />

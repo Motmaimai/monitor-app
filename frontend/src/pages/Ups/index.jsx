@@ -61,7 +61,7 @@ export default function Ups() {
   };
   const extra = [
     {
-      label: translate('event-log'),
+      label: translate('event_log'),
       key: 'event-log',
       icon: <EditOutlined />,
     },

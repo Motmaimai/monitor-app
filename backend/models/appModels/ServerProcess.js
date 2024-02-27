@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 mongoose.Promise = global.Promise;
 
-const offerSchema = new mongoose.Schema({
+const serverProcessSchema = new mongoose.Schema({
   removed: {
     type: Boolean,
     default: false,
@@ -16,9 +16,7 @@ const offerSchema = new mongoose.Schema({
   },
   cpu: { type: Number, nullable: true },
   memory: { type: Number, nullable: true },
-  disk: { type: Number, nullable: true },
-  network: { type: Number, nullable: true },
-  gpu: { type: Number, nullable: true },
+  disk: { type: Object, nullable: true },
 
   updated: {
     type: Date,
@@ -30,5 +28,5 @@ const offerSchema = new mongoose.Schema({
   },
 });
 
-offerSchema.plugin(require('mongoose-autopopulate'));
-module.exports = mongoose.model('ServerProcess', offerSchema);
+serverProcessSchema.plugin(require('mongoose-autopopulate'));
+module.exports = mongoose.model('ServerProcess', serverProcessSchema);

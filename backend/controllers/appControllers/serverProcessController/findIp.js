@@ -5,7 +5,9 @@ const Model = mongoose.model('ServerProcess');
 const findIp = async (req, res) => {
   try {
     // Find document by id
-    const result = await Model.findOne({ ip4: req.params.ip4, removed: false }).populate('created');
+    const result = await Model.findOne({ ip4: req.params.ip4, removed: false }).sort({
+      created: 'desc',
+    });
     // If no results found, return document not found
     if (!result) {
       return res.status(404).json({

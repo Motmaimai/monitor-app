@@ -9,6 +9,7 @@ const disk = require('../module/filesystem');
 const program = require('../module/program');
 const processes = require('../module/processes');
 const filesystem = require('../module/filesystem');
+const diskInfo = require('../module/disk-info');
 
 const Process = {
     uuid    : null,
@@ -57,6 +58,10 @@ exports.process = () => {
         await memory.mem().then((data) => {
             Process.memory = Number(((data.used/data.total)*100).toFixed(1));
         });
+
+        await diskInfo.getDiskInfo().then((data) => {
+            Process.disk = data;
+        })
 
         api.post(url, Process).then(function (response) {
             console.log(response);

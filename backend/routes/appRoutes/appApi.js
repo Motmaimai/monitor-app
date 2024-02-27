@@ -234,6 +234,9 @@ router
 router
   .route('/server-process/findIp/:ip4')
   .get(hasPermission('read'), catchErrors(serverProcessController.findIp));
+router
+  .route('/server-process/filterIp/:ip4')
+  .get(hasPermission('read'), catchErrors(serverProcessController.filterIp));
 // //_________________________________ API for part _____________________
 router.route('/part/create').post(hasPermission('create'), catchErrors(partController.create));
 router.route('/part/read/:id').get(hasPermission('read'), catchErrors(partController.read));
