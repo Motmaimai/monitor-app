@@ -11,21 +11,27 @@ const cron = require('node-cron');
 const manager  = require('./module/action/manager');
 const processes = require('./module/processes');
 
-let userId = wsServer.createConnection();
+// let userId = wsServer.createConnection();
 
-setInterval(
-    () => {
-        let clientMessage = {
-            type : wsServer.typesDef.DEVICE_INFO,
-            data : help.device()
-        }
-        wsServer.handleMessage(clientMessage, userId);
-    },
-    3000
-)
+// setInterval(
+//     () => {
+//         let clientMessage = {
+//             type : wsServer.typesDef.DEVICE_INFO,
+//             data : help.device()
+//         }
+//         wsServer.handleMessage(clientMessage, userId);
+//     },
+//     3000
+// )
+// let clientMessage = {
+//     type : wsServer.typesDef.DEVICE_INFO,
+//     data : help.device()
+// }
+// wsServer.handleMessage(clientMessage, userId);
 
 initFunction = () => {
     help.deviceInfo();
+    wsServer.createConnection();
 }
 
 initFunction();
@@ -46,6 +52,8 @@ initFunction();
 app.once('ready', () => {
     // Create a new window
     window = new BrowserWindow({
+        // Set icon
+        icon: path.join(__dirname, 'logo.png'),
         // Set the initial width to 500px
         width: 500,
         // Set the initial height to 400px

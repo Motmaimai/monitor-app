@@ -17,6 +17,7 @@ import { useMonitorContext } from '@/context/monitor';
 import { request } from '@/request';
 import typesDef from '@/utils/typesDef';
 import serviceMessage from '@/utils/serviceMessage';
+import { generate as uniqueId } from 'shortid';
 
 import './style.css';
 import { LogoutOutlined, RedoOutlined } from '@ant-design/icons';
@@ -70,11 +71,15 @@ export default function MonitorDeviceItem({ config, selectedItem }) {
   );
 }
 
-function Action({ shutDown, restart }) {
+function Action({ shutDown, restart, deviceInfo }) {
+  const translate = useLanguage();
   return (
     <div>
       <Button onClick={restart} icon={<RedoOutlined />}></Button>
       <Button onClick={shutDown} icon={<LogoutOutlined />}></Button>
+      <Button onClick={deviceInfo} key={`${uniqueId()}`}>
+        {translate('refresh')}
+      </Button>
     </div>
   );
 }
@@ -99,12 +104,10 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
   const [program, setProgram] = useState([]);
   const [process, setProcess] = useState([]);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [loadingPing, setLoadingPing] = useState(false);
 
   const [ping, setPing] = useState('');
-
-  const ref = useRef();
 
   const columns = [
     {
@@ -139,9 +142,11 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
     shouldReconnect: () => true,
     onMessage: (message) => {
       let data = JSON.parse(message.data);
+      console.log('WebSocket : ', data);
       switch (data.type) {
         case typesDef.DEVICE_INFO:
           setDeviceInfo(data.data);
+          setLoading(false);
           break;
         case typesDef.DEVICE_PING:
           setPing(data.data);
@@ -172,6 +177,13 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
     setSendSocket(true);
   };
 
+  const deviceInfo = () => {
+    serviceMessage.type = typesDef.DEVICE_INFO;
+    setMessage(serviceMessage);
+    setSendSocket(true);
+    setLoading(true);
+  };
+
   const shutDownDevice = () => {
     modalConfirm.open(typesDef.DEVICE_SHUT_DOWN);
   };
@@ -191,12 +203,12 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
       response.result.forEach((item) => {
         data.push(
           {
-            name: 'CPU',
+            name: translate('cpu'),
             label: formatDatetime(item.created),
             value: item.cpu,
           },
           {
-            name: 'MEMORY',
+            name: translate('memory'),
             label: formatDatetime(item.created),
             value: item.memory,
           }
@@ -228,14 +240,6 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
   }, [message, sendSocket]);
 
   useEffect(() => {
-    if (cpu != null && memory != null && os != null && ipAddress != null) {
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-  }, [loading, cpu, memory, os, ipAddress]);
-
-  useEffect(() => {
     getProcess();
   }, [device]);
 
@@ -243,14 +247,18 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
     <div>
       <div className="body">
         <Card
-          title={`${name} : IP Address : ${loading ? 'Loading ...' : ipAddress}`}
+          title={`${name} : ${translate('ip_address')} : ${
+            loading ? translate('loading') : ipAddress
+          }`}
           loading={loading}
-          extra={<Action shutDown={shutDownDevice} restart={restartDevice} />}
+          extra={
+            <Action shutDown={shutDownDevice} restart={restartDevice} deviceInfo={deviceInfo} />
+          }
         >
           <Row>
             <Col span={24}>
               <ChartColumn
-                name="CPU - RAM"
+                name={translate('char_cpu_ram')}
                 isGroup={true}
                 xField="label"
                 yField="value"

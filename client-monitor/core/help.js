@@ -43,7 +43,7 @@ const DeviceInfo = {
     os              : null
 }
 
-exports.device = () => {
+exports.device = (callback) => {
     let promise = new Promise(function(resolve, reject) {
         resolve();
         reject();
@@ -66,7 +66,7 @@ exports.device = () => {
             Device.cpu = data;
         });
 
-        await memory.mem().then((data) => {
+        await memory.memLayout().then((data) => {
             Device.memory = data;
         });
 
@@ -77,7 +77,7 @@ exports.device = () => {
         await program.getInstalledApps().then((data) => {
             Device.program = data;
         });
-
+        callback(Device);
     });
     return Device;
 }

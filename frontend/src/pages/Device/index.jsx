@@ -1,20 +1,21 @@
 import dayjs from 'dayjs';
-import { Tag } from 'antd';
+import { Button, Tag } from 'antd';
 
 import DeviceDataTableModule from '@/modules/DeviceModule/DeviceDataTableModule';
 import useLanguage from '@/locale/useLanguage';
 import { useEffect, useState } from 'react';
 import { request } from '@/request';
 import { generate as uniqueId } from 'shortid';
+import { CheckSquareOutlined } from '@ant-design/icons';
 
 export default function Device() {
   const translate = useLanguage();
 
   const searchConfig = {
-    displayLabels: ['ip'],
-    searchFields: 'ip',
+    displayLabels: ['ip4'],
+    searchFields: 'ip4',
   };
-  const entityDisplayLabels = ['number', 'lead.company'];
+  const entityDisplayLabels = ['ip4'];
   const dataTableColumns = [
     {
       title: translate('ip4'),
@@ -72,14 +73,25 @@ export default function Device() {
     entity,
     ...Labels,
   };
+
   const config = {
     ...configPage,
     dataTableColumns,
     searchConfig,
     entityDisplayLabels,
   };
-  return <DeviceDataTableModule config={config} />;
+
+  const headerAction = [
+    {
+      label: translate('check_license'),
+      key: 'check_license',
+      icon: <CheckSquareOutlined />,
+    },
+  ];
+
+  return <DeviceDataTableModule config={config} headerAction={headerAction} />;
 }
+
 export function PingDevice({ config, id }) {
   const [pingServer, setPingServer] = useState(null);
 

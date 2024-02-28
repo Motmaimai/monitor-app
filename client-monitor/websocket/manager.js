@@ -1,6 +1,8 @@
 const { WebSocket, WebSocketServer } = require('ws');
 const manager = require('../module/action/manager');
 
+const help = require('../core/help');
+
 const http = require('http');
 const uuidv4 = require('uuid').v4;
 
@@ -21,7 +23,7 @@ let editorContent = null;
 // User activity history.
 let userActivity = [];
 
-const clientMessage = {
+let clientMessage = {
   type : String,
   data : Object
 }
@@ -74,7 +76,17 @@ function createConnection(){
     console.log(`${userId} connected.`);
     connection.on('message', (message) => {
       let serverMessage = JSON.parse(message);
+      console.log('WebSocket message: ' + serverMessage);
       switch (serverMessage.type){
+        case typesDef.DEVICE_INFO:
+          help.device((result) => {
+            clientMessage = {
+              type : typesDef.DEVICE_INFO,
+              data : result
+            }
+            handleMessage(clientMessage, userId);
+          })
+          break;
         case typesDef.DEVICE_PING:
           manager.ping(serverMessage.data, (result) => {
             clientMessage.type = typesDef.DEVICE_PING;

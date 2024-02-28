@@ -9,7 +9,7 @@ import {
   EllipsisOutlined,
   FileExcelOutlined,
 } from '@ant-design/icons';
-import { Descriptions, Dropdown, Table, Button } from 'antd';
+import { Descriptions, Dropdown, Table, Button, message } from 'antd';
 import { PageHeader } from '@ant-design/pro-layout';
 
 import { useSelector, useDispatch } from 'react-redux';
@@ -22,6 +22,9 @@ import { useNavigate } from 'react-router-dom';
 
 import useResponsiveTable from '@/hooks/useResponsiveTable';
 import { Excel } from 'antd-table-saveas-excel';
+import useWebSocket, { ReadyState } from 'react-use-websocket';
+import serviceMessage from '@/utils/serviceMessage';
+import columnsCheckLicenses from '@/utils/columnCheckLicense';
 
 function AddNewItem({ config, hasCreate = true }) {
   const navigate = useNavigate();
@@ -40,7 +43,7 @@ function AddNewItem({ config, hasCreate = true }) {
   else return null;
 }
 
-export default function DataTable({ config, extra = [] }) {
+export default function DataTable({ config, extra = [], headerAction = [] }) {
   const translate = useLanguage();
   let { entity, dataTableColumns, create = true } = config;
   const { DATATABLE_TITLE } = config;
@@ -52,6 +55,8 @@ export default function DataTable({ config, extra = [] }) {
   const { monitorContextAction } = useMonitorContext();
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+
+  const [selectedRowItems, setSelectedRowItems] = useState([]);
 
   const { modal } = monitorContextAction;
 
@@ -77,12 +82,100 @@ export default function DataTable({ config, extra = [] }) {
     },
   ];
 
+  const buttons = [
+    {
+      label: translate('export_excel'),
+      key: 'export_excel',
+      icon: <FileExcelOutlined />,
+    },
+    ...headerAction,
+  ];
+
   const navigate = useNavigate();
+
+  const buttonActions = () => {
+    let actions = [];
+    buttons.forEach((element) => {
+      actions.push(
+        <Button
+          onClick={() => {
+            handleButtonAction(element.key);
+          }}
+          key={`${uniqueId()}`}
+          icon={element.icon}
+        >
+          {element.label}
+        </Button>
+      );
+    });
+    actions.push(
+      <Button onClick={handelDataTableLoad} key={`${uniqueId()}`} icon={<RedoOutlined />}>
+        {translate('refresh')}
+      </Button>,
+      <AddNewItem config={config} key={`${uniqueId()}`} hasCreate={create} />
+    );
+    return actions;
+  };
+
+  const handleButtonAction = (key) => {
+    switch (key) {
+      case 'export_excel':
+        handelExportExcel();
+        break;
+      case 'check_license':
+        handleCheckLicense();
+        break;
+    }
+  };
+
+  const handleCheckLicense = () => {
+    let count = 0;
+    const DEVICE_INFO = 'DEVICE_INFO';
+    const check_license_data = [];
+
+    selectedRowItems.forEach((element) => {
+      let url = `ws://${element.ip4}:8000`;
+      console.log(url);
+      let socket = new WebSocket(url);
+      socket.onopen = () => {
+        if (socket.readyState === ReadyState.OPEN) {
+          serviceMessage.type = DEVICE_INFO;
+          socket.send(JSON.stringify(serviceMessage));
+          socket.onmessage = (message) => {
+            let data = JSON.parse(message.data);
+            check_license_data.push(data.data);
+            socket.close();
+          };
+        }
+      };
+      socket.onclose = () => {
+        count++;
+        console.log(check_license_data);
+        if (count == selectedRowItems.length) {
+          exportExcelCheckLicense(check_license_data);
+        }
+      };
+    });
+  };
+
+  const exportExcelCheckLicense = (data = []) => {
+    let columns = columnsCheckLicenses;
+
+    const excel = new Excel();
+    excel
+      .addSheet(`Check License`)
+      .addColumns(columns)
+      .addDataSource(data, {
+        str2Percent: true,
+      })
+      .saveAs(`Check_License.xlsx`);
+  };
 
   const handleEdit = (record) => {
     dispatch(monitor.currentAction({ actionType: 'update', data: record }));
     navigate(`/${entity}/update/${record._id}`);
   };
+
   const handleMonitor = (record) => {
     dispatch(monitor.currentItem({ data: record }));
     navigate(`/${entity}/monitor/${record._id}`);
@@ -166,6 +259,7 @@ export default function DataTable({ config, extra = [] }) {
   const onSelectChange = (newSelectedRowKeys, selectedRows) => {
     console.log('selectedRowKeys changed: ', newSelectedRowKeys);
     console.log('selectedRows changed: ', selectedRows);
+    setSelectedRowItems(selectedRows);
     setSelectedRowKeys(newSelectedRowKeys);
   };
 
@@ -197,23 +291,7 @@ export default function DataTable({ config, extra = [] }) {
         <PageHeader
           title={DATATABLE_TITLE}
           ghost={true}
-          extra={[
-            <Button onClick={handelDataTableLoad} key={`${uniqueId()}`} icon={<RedoOutlined />}>
-              {translate('refresh')}
-            </Button>,
-            <Button onClick={handelSelectedRow} key={`${uniqueId()}`}>
-              {translate('select_row')}
-            </Button>,
-            <Button
-              onClick={handelExportExcel}
-              key={`${uniqueId()}`}
-              type="primary"
-              icon={<FileExcelOutlined />}
-            >
-              {translate('export_excel')}
-            </Button>,
-            <AddNewItem config={config} key={`${uniqueId()}`} hasCreate={create} />,
-          ]}
+          extra={buttonActions()}
           style={{
             padding: '20px 0px',
           }}

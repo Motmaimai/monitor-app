@@ -156,7 +156,14 @@ export function formatSizeUnits(bytes) {
   }
   return bytes;
 }
-
+export function formatGB(bytes) {
+  if (bytes >= 1073741824) {
+    bytes = (bytes / 1073741824).toFixed(2);
+  } else {
+    bytes = 0;
+  }
+  return bytes;
+}
 export function secondToHouse(second) {
   const hours = Math.floor(second / 3600);
   const minutes = Math.floor((second % 3600) / 60);

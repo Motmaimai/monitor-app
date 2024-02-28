@@ -162,7 +162,7 @@ export default function DataTable({ config, extra = [] }) {
           ghost={false}
           extra={[
             <Button onClick={handelDataTableLoad} key={`${uniqueId()}`}>
-              {translate('Refresh')}
+              {translate('refresh')}
             </Button>,
             <AddNewItem key={`${uniqueId()}`} config={config} />,
           ]}
