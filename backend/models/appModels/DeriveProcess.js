@@ -16,9 +16,6 @@ const deviceProcessSchema = new mongoose.Schema({
   },
   cpu: { type: Number, nullable: true },
   memory: { type: Number, nullable: true },
-  disk: { type: Number, nullable: true },
-  network: { type: Number, nullable: true },
-  gpu: { type: Number, nullable: true },
 
   updated: {
     type: Date,

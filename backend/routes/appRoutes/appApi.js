@@ -10,6 +10,7 @@ const employeeController = require('@/controllers/appControllers/employeeControl
 const offerController = require('@/controllers/appControllers/offerController');
 const deviceController = require('@/controllers/appControllers/deviceController');
 const deviceProcessController = require('@/controllers/appControllers/deviceProcessController');
+const deviceHistoryController = require('@/controllers/appControllers/deviceHistoryController');
 const switchController = require('@/controllers/appControllers/switchController');
 const upsController = require('@/controllers/appControllers/upsController');
 const upsEventLogController = require('@/controllers/appControllers/upsEventLogController');
@@ -92,7 +93,31 @@ router
 router
   .route('/device-process/listAll')
   .get(hasPermission('read'), catchErrors(deviceProcessController.listAll));
-
+// //_________________________________ API for device history _____________________
+router
+  .route('/device-history/create')
+  .post(hasPermission('create'), catchErrors(deviceHistoryController.create));
+router
+  .route('/device-history/read/:id')
+  .get(hasPermission('read'), catchErrors(deviceHistoryController.read));
+router
+  .route('/device-history/update/:id')
+  .patch(hasPermission('update'), catchErrors(deviceHistoryController.update));
+router
+  .route('/device-history/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(deviceHistoryController.delete));
+router
+  .route('/device-history/search')
+  .get(hasPermission('read'), catchErrors(deviceHistoryController.search));
+router
+  .route('/device-history/list')
+  .get(hasPermission('read'), catchErrors(deviceHistoryController.list));
+router
+  .route('/device-history/filter')
+  .get(hasPermission('read'), catchErrors(deviceHistoryController.filter));
+router
+  .route('/device-history/listAll')
+  .get(hasPermission('read'), catchErrors(deviceHistoryController.listAll));
 // //_________________________________ API for switch _____________________
 router.route('/switch/create').post(hasPermission('create'), catchErrors(switchController.create));
 router.route('/switch/read/:id').get(hasPermission('read'), catchErrors(switchController.read));

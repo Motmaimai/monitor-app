@@ -30,6 +30,16 @@ const Process = {
     gpu     : null,
 }
 
+const History = {
+    uuid    : null,
+    ip4     : null,
+    cpu     : null,
+    memory  : null,
+    disk    : null,   
+    network : null,
+    gpu     : null,
+}
+
 const DeviceInfo = {
     uuid            : null,
     ip4             : null,
@@ -82,7 +92,7 @@ exports.device = (callback) => {
     return Device;
 }
 
-exports.process = () => {
+exports.deviceProcess = () => {
     let url = 'api-public/device-process/create';
 
     let promise = new Promise(function(resolve, reject) {
@@ -108,10 +118,44 @@ exports.process = () => {
         });
 
         api.post(url, Process).then(function (response) {
-            console.log(response);
+            console.log('Update Device Process Success');
         })
         .catch(function (error) {
-            console.log(error);
+            console.log('Update Device Process Error');
+        });
+    });
+}
+
+exports.deviceHistory = () => {
+    let url = 'api-public/device-history/create';
+
+    let promise = new Promise(function(resolve, reject) {
+        resolve();
+        reject();
+    });
+
+    promise.then(async function(){
+        await system.system().then((data) => {
+            History.uuid = data.uuid;
+        });
+        
+        await network.networkInterfaces('default').then((data) => {
+            History.ip4 = data.ip4;
+        });
+
+        await cpu.cpu().then((data) => {
+            History.cpu = data;
+        });
+
+        await memory.memLayout().then((data) => {
+            History.memory = data;
+        });
+
+        api.post(url, History).then(function (response) {
+            console.log('Update Device History Success');
+        })
+        .catch(function (error) {
+            console.log('Update Device History Error');
         });
     });
 }

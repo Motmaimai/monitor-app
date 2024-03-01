@@ -9,7 +9,7 @@ import { monitor } from '@/redux/monitor/actions';
 
 import { useMonitorContext } from '@/context/monitor';
 
-export default function MonitorPanel({ config, extra, headerAction }) {
+export default function MonitorPanel({ config, extra, headerAction, SearchForm }) {
   const dispatch = useDispatch();
   const { state } = useMonitorContext();
   const { deleteModal } = state;
@@ -28,7 +28,12 @@ export default function MonitorPanel({ config, extra, headerAction }) {
 
   return (
     <>
-      <DataTable config={config} extra={extra} headerAction={headerAction} />
+      <DataTable
+        config={config}
+        extra={extra}
+        headerAction={headerAction}
+        SearchForm={SearchForm}
+      />
       <Delete config={config} isOpen={deleteModal.isOpen} />
     </>
   );

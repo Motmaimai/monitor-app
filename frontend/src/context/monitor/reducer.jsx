@@ -15,7 +15,6 @@ export const initialState = {
   },
   confirmModal: {
     isOpen: false,
-    action: 'ACTION',
   },
   dataTableList: {
     isOpen: true,

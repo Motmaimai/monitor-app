@@ -4,9 +4,11 @@ const { catchErrors } = require('@/handlers/errorHandlers');
 
 const router = express.Router();
 
-const deviceProcessController = require('@/controllers/appControllers/deviceProcessController');
-const serverProcessController = require('@/controllers/appControllers/serverProcessController');
 const deviceController = require('@/controllers/appControllers/deviceController');
+const deviceProcessController = require('@/controllers/appControllers/deviceProcessController');
+const deviceHistoryController = require('@/controllers/appControllers/deviceHistoryController');
+const serverProcessController = require('@/controllers/appControllers/serverProcessController');
+
 // //_________________________________ API for device process _____________________
 router.route('/device-process/create').post(catchErrors(deviceProcessController.create));
 router.route('/device-process/read/:id').get(catchErrors(deviceProcessController.read));
@@ -15,6 +17,14 @@ router.route('/device-process/delete/:id').delete(catchErrors(deviceProcessContr
 router.route('/device-process/search').get(catchErrors(deviceProcessController.search));
 router.route('/device-process/list').get(catchErrors(deviceProcessController.list));
 router.route('/device-process/filter').get(catchErrors(deviceProcessController.filter));
+// //_________________________________ API for device history _____________________
+router.route('/device-history/create').post(catchErrors(deviceHistoryController.create));
+router.route('/device-history/read/:id').get(catchErrors(deviceHistoryController.read));
+router.route('/device-history/update/:id').patch(catchErrors(deviceHistoryController.update));
+router.route('/device-history/delete/:id').delete(catchErrors(deviceHistoryController.delete));
+router.route('/device-history/search').get(catchErrors(deviceHistoryController.search));
+router.route('/device-history/list').get(catchErrors(deviceHistoryController.list));
+router.route('/device-history/filter').get(catchErrors(deviceHistoryController.filter));
 
 // //_________________________________ API for device _____________________
 router.route('/device/system').post(catchErrors(deviceController.system));

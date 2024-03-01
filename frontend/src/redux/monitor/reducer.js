@@ -102,7 +102,6 @@ const erpReducer = (state = INITIAL_STATE, action) => {
         },
       };
     case actionTypes.CONFIRM_ACTION:
-      console.log('Check your configuration');
       return {
         ...state,
         confirm: {

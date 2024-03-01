@@ -349,7 +349,7 @@ const lang = {
   disk_c: 'Ổ C',
   disk_d: 'Ổ D',
   capacity: 'Dung lượng',
-  usage: 'Sủ dụng',
+  usage: 'Sử dụng',
   free: 'Trống',
   rate_usage: 'Tỉ lệ sử dụng',
   ip_address: 'Địa chỉ IP',
@@ -368,6 +368,14 @@ const lang = {
   window: 'Window',
   office: 'Office',
   check_license: 'Kiểm tra bản quyền',
+  cpu_percent: 'CPU (%)',
+  ram_percent: 'RAM (%)',
+  server_check_sheet: 'Bảng kiểm tra máy chủ',
+  check: 'Kiểm tra',
+  not_working: 'Không hoạt động',
+  restart: 'Khởi động lại',
+  shutdown: 'Tắt máy',
+  device_monitor_analytic: 'Màn hình phân tích thiết bị',
 };
 
 export default lang;

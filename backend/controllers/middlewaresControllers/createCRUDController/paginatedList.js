@@ -1,16 +1,31 @@
 const paginatedList = async (Model, req, res) => {
+  let params = req.query;
+  let search = { $and: [] };
+
+  for (let param in params) {
+    if (param != 'page' && param != 'items') {
+      search.$and.push({ [param]: { $regex: new RegExp(params[param], 'i') } });
+    }
+  }
+
+  if (search.$and.length == 0) {
+    search = {};
+  }
+
   const page = req.query.page || 1;
   const limit = parseInt(req.query.items) || 10;
   const skip = page * limit - limit;
+
   try {
     //  Query the database for a list of all results
-    const resultsPromise = Model.find({ removed: false })
+    const resultsPromise = Model.find(search)
+      .where('removed', false)
       .skip(skip)
       .limit(limit)
       .sort({ created: 'desc' })
       .populate();
     // Counting the total documents
-    const countPromise = Model.countDocuments({ removed: false });
+    const countPromise = Model.find(search).countDocuments({ removed: false });
     // Resolving both promises
     const [result, count] = await Promise.all([resultsPromise, countPromise]);
     // Calculating total pages

@@ -20,7 +20,7 @@ import serviceMessage from '@/utils/serviceMessage';
 import { generate as uniqueId } from 'shortid';
 
 import './style.css';
-import { LogoutOutlined, RedoOutlined } from '@ant-design/icons';
+import { CheckSquareOutlined, LogoutOutlined, RedoOutlined } from '@ant-design/icons';
 import { VncScreen } from 'react-vnc';
 
 export default function MonitorDeviceItem({ config, selectedItem }) {
@@ -56,13 +56,13 @@ export default function MonitorDeviceItem({ config, selectedItem }) {
   useEffect(() => {
     if (currentResult) {
       setWsUrl(`ws://${currentResult.ip4}:8000`);
-      setDeviceName(`Device : ${currentResult._id}`);
+      setDeviceName(`${translate('device')} : ${currentResult._id}`);
     }
   }, [currentMonitor]);
 
   return (
     <Card
-      title="Server Monitor Analytic"
+      title={translate('device_monitor_analytic')}
       bordered={false}
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >
@@ -75,10 +75,14 @@ function Action({ shutDown, restart, deviceInfo }) {
   const translate = useLanguage();
   return (
     <div>
-      <Button onClick={restart} icon={<RedoOutlined />}></Button>
-      <Button onClick={shutDown} icon={<LogoutOutlined />}></Button>
-      <Button onClick={deviceInfo} key={`${uniqueId()}`}>
-        {translate('refresh')}
+      <Button onClick={restart} key={`${uniqueId()}`} icon={<RedoOutlined />}>
+        {translate('restart')}
+      </Button>
+      <Button onClick={shutDown} key={`${uniqueId()}`} icon={<LogoutOutlined />}>
+        {translate('shutdown')}
+      </Button>
+      <Button onClick={deviceInfo} key={`${uniqueId()}`} icon={<CheckSquareOutlined />}>
+        {translate('check')}
       </Button>
     </div>
   );
@@ -100,7 +104,7 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
   const [memory, setMemory] = useState({});
   const [disk, setDisk] = useState([]);
   const [os, setOs] = useState({});
-  const [ipAddress, setIpAddress] = useState({});
+  const [ipAddress, setIpAddress] = useState('...');
   const [program, setProgram] = useState([]);
   const [process, setProcess] = useState([]);
 

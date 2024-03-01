@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState } from 'react';
 import {
   EyeOutlined,
   EditOutlined,
@@ -25,6 +25,7 @@ import { Excel } from 'antd-table-saveas-excel';
 import useWebSocket, { ReadyState } from 'react-use-websocket';
 import serviceMessage from '@/utils/serviceMessage';
 import columnsCheckLicenses from '@/utils/columnCheckLicense';
+import SearchTable from './SearchTable';
 
 function AddNewItem({ config, hasCreate = true }) {
   const navigate = useNavigate();
@@ -43,7 +44,7 @@ function AddNewItem({ config, hasCreate = true }) {
   else return null;
 }
 
-export default function DataTable({ config, extra = [], headerAction = [] }) {
+export default function DataTable({ config, extra = [], headerAction = [], SearchForm }) {
   const translate = useLanguage();
   let { entity, dataTableColumns, create = true } = config;
   const { DATATABLE_TITLE } = config;
@@ -295,7 +296,9 @@ export default function DataTable({ config, extra = [], headerAction = [] }) {
           style={{
             padding: '20px 0px',
           }}
-        ></PageHeader>
+        >
+          <SearchTable config={config} SearchForm={SearchForm} />
+        </PageHeader>
       </div>
 
       <Table

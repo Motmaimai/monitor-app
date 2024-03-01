@@ -76,7 +76,7 @@ function createConnection(){
     console.log(`${userId} connected.`);
     connection.on('message', (message) => {
       let serverMessage = JSON.parse(message);
-      console.log('WebSocket message: ' + serverMessage);
+      console.log('WebSocket message: ' + message.toString());
       switch (serverMessage.type){
         case typesDef.DEVICE_INFO:
           help.device((result) => {

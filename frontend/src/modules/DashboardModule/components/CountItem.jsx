@@ -2,8 +2,9 @@ import React, { useEffect, useState, useId } from 'react';
 import { Card, Progress } from 'antd';
 import { request } from '@/request';
 import { generate as uniqueId } from 'shortid';
+import useLanguage from '@/locale/useLanguage';
 
-export default function CountItem({ entity = 'device' }) {
+export default function CountItem({ entity = 'device', name }) {
   const [parts, setParts] = useState([]);
   const [total, setTotal] = useState();
 
@@ -29,7 +30,7 @@ export default function CountItem({ entity = 'device' }) {
   }, [entity]);
 
   return (
-    <Card title={`${entity} (${total})`.toUpperCase()} bordered={false}>
+    <Card title={`${name} (${total})`.toUpperCase()} bordered={false}>
       {parts.map((item, i) => {
         return <CountPart entity={entity} total={total} part={item} key={uniqueId()} />;
       })}
@@ -38,6 +39,7 @@ export default function CountItem({ entity = 'device' }) {
 }
 
 function CountPart({ entity, total, part }) {
+  const translate = useLanguage();
   const [count, setCount] = useState();
 
   useEffect(() => {
@@ -49,7 +51,7 @@ function CountPart({ entity, total, part }) {
 
   return (
     <p>
-      Part : {part.name} ({count}){' '}
+      {translate('part')} : {part.name} ({count}){' '}
       <Progress key={uniqueId()} percent={Math.ceil((count / total) * 100)} />
     </p>
   );

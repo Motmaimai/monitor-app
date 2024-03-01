@@ -1,12 +1,16 @@
 html, body, .container-fluid {
   height: 100%;
+  border: solid 2px #ccc;
+  /* border-radius: 20px; */
   background-color: #111;
 }
 
-html {
+/* html {
   -webkit-app-region: drag;
-}
+} */
 
-.container-fluid {
-  padding: 25px;
+.screen {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 20px;
 }

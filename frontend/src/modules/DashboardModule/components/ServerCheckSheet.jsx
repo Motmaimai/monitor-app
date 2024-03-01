@@ -4,10 +4,12 @@ import { selectListItems } from '@/redux/monitor/selectors';
 import { monitor } from '@/redux/monitor/actions';
 import { Table, Tag } from 'antd';
 import { request } from '@/request';
-import { formatSizeUnits } from '@/utils/helpers';
+import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
+import useLanguage from '@/locale/useLanguage';
 const { Column, ColumnGroup } = Table;
 
 export default function ServerCheckSheet({ config, extra = [] }) {
+  const translate = useLanguage();
   const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
   const { pagination, items } = listResult;
 
@@ -16,19 +18,19 @@ export default function ServerCheckSheet({ config, extra = [] }) {
   const dispatch = useDispatch();
   const columns = [
     {
-      title: 'No',
+      title: translate('no'),
       dataIndex: 'no',
       key: 'no',
       width: 50,
     },
     {
-      title: 'Server',
+      title: translate('server'),
       dataIndex: 'ip4',
       key: 'ip4',
       width: 100,
     },
     {
-      title: 'Status',
+      title: translate('status'),
       dataIndex: 'status',
       key: 'status',
       width: 100,
@@ -37,7 +39,7 @@ export default function ServerCheckSheet({ config, extra = [] }) {
       },
     },
     {
-      title: 'CPU %',
+      title: translate('cpu_percent'),
       dataIndex: 'cpu_percent',
       key: 'cpu_percent',
       width: 100,
@@ -46,7 +48,7 @@ export default function ServerCheckSheet({ config, extra = [] }) {
       },
     },
     {
-      title: 'RAM %',
+      title: translate('ram_percent'),
       dataIndex: 'ram_percent',
       key: 'ram_percent',
       width: 100,
@@ -55,10 +57,10 @@ export default function ServerCheckSheet({ config, extra = [] }) {
       },
     },
     {
-      title: 'C',
+      title: translate('disk_c'),
       children: [
         {
-          title: 'Capacity',
+          title: translate('capacity'),
           dataIndex: 'capacity_c',
           key: 'capacity_c',
           width: 100,
@@ -67,7 +69,7 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           },
         },
         {
-          title: 'Usage',
+          title: translate('usage'),
           dataIndex: 'usage_c',
           key: 'usage_c',
           width: 100,
@@ -76,7 +78,7 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           },
         },
         {
-          title: 'Free',
+          title: translate('free'),
           dataIndex: 'free_c',
           key: 'free_c',
           width: 100,
@@ -85,7 +87,7 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           },
         },
         {
-          title: 'Rate usage',
+          title: translate('rate_usage'),
           dataIndex: 'rate_usage_c',
           key: 'rate_usage_c',
           width: 100,
@@ -96,10 +98,10 @@ export default function ServerCheckSheet({ config, extra = [] }) {
       ],
     },
     {
-      title: 'D',
+      title: translate('disk_d'),
       children: [
         {
-          title: 'Capacity',
+          title: translate('capacity'),
           dataIndex: 'capacity_d',
           key: 'capacity_d',
           width: 100,
@@ -108,7 +110,7 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           },
         },
         {
-          title: 'Usage',
+          title: translate('usage'),
           dataIndex: 'usage_d',
           key: 'usage_d',
           width: 100,
@@ -117,7 +119,7 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           },
         },
         {
-          title: 'Free',
+          title: translate('free'),
           dataIndex: 'free_d',
           key: 'free_d',
           width: 100,
@@ -126,7 +128,7 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           },
         },
         {
-          title: 'Rate usage',
+          title: translate('rate_usage'),
           dataIndex: 'rate_usage_d',
           key: 'rate_usage_d',
           width: 100,
@@ -135,6 +137,15 @@ export default function ServerCheckSheet({ config, extra = [] }) {
           },
         },
       ],
+    },
+    {
+      title: translate('created'),
+      dataIndex: 'created',
+      key: 'created',
+      width: 100,
+      render: (text) => {
+        return formatDatetime(text);
+      },
     },
   ];
 

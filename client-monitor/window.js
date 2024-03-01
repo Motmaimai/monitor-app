@@ -54,9 +54,9 @@ function drawChart() {
     type: 'doughnut',
     data: {
       labels: [
-        'User Time (ms)',
-        'System Time (ms)',
-        'Idle Time (ms)'
+        'User (ms)',
+        'System (ms)',
+        'Idle (ms)'
       ],
       datasets: getDatasets()
     },
@@ -66,13 +66,13 @@ function drawChart() {
         display: true,
         text: 'CPU Activity',
         fontColor: 'rgb(250, 250, 250)',
-        fontSize: 16
+        fontSize: 12
       },
       legend: {
         display: true,
         labels: {
           fontColor: 'rgb(250, 250, 250)',
-          fontSize: 12
+          fontSize: 8
         }
       }
     }

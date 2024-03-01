@@ -1,10 +1,15 @@
 import { MonitorLayout } from '@/layout';
 import MonitorPanel from '@/modules/MonitorPanelModule';
+import DeviceSearchForm from '../Forms/DeviceSearchForm';
 
 export default function DeviceDataTableModule({ config, headerAction }) {
   return (
     <MonitorLayout>
-      <MonitorPanel config={config} headerAction={headerAction}></MonitorPanel>
+      <MonitorPanel
+        config={config}
+        headerAction={headerAction}
+        SearchForm={DeviceSearchForm}
+      ></MonitorPanel>
     </MonitorLayout>
   );
 }
