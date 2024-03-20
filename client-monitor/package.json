@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "CPU activity monitor",
   "main": "app.js",
+  "build": {
+    "icon": "logo.ico"
+  },
   "scripts": {
     "start": "node app.js",
     "test": "echo \"Error: no test specified\" && exit 1",
