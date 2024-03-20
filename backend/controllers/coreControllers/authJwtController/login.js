@@ -10,7 +10,7 @@ const Admin = mongoose.model('Admin');
 
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { username, password } = req.body;
 
     // URL address
     const address = req.get('origin');
@@ -28,13 +28,11 @@ const login = async (req, res) => {
 
     // validate
     const objectSchema = Joi.object({
-      email: Joi.string()
-        .email({ tlds: { allow: false } })
-        .required(),
+      username: Joi.string().required(),
       password: Joi.string().required(),
     });
 
-    const { error, value } = objectSchema.validate({ email, password });
+    const { error, value } = objectSchema.validate({ username, password });
     if (error) {
       return res.status(409).json({
         success: false,
@@ -45,13 +43,13 @@ const login = async (req, res) => {
       });
     }
 
-    const admin = await Admin.findOne({ email: email, removed: false });
-    // console.log(admin);
+    const admin = await Admin.findOne({ username: username, removed: false });
+
     if (!admin)
       return res.status(404).json({
         success: false,
         result: null,
-        message: 'No account with this email has been registered.',
+        message: 'No account with this username has been registered.',
       });
 
     const isMatch = await bcrypt.compare(password, admin.password);
@@ -99,6 +97,7 @@ const login = async (req, res) => {
           email: result.email,
           photo: result.photo,
           isLoggedIn: result.isLoggedIn > 0 ? true : false,
+          token,
         },
         message: 'Successfully login admin',
       });

@@ -12,6 +12,7 @@ const adminSchema = new Schema({
     type: Boolean,
     default: true,
   },
+  username: { type: String, required: true, lowercase: true },
   password: {
     type: String,
     required: true,

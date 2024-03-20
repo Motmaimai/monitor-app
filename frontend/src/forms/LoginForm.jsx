@@ -9,22 +9,22 @@ export default function LoginForm() {
   return (
     <>
       <Form.Item
-        label={translate('email')}
-        name="email"
+        label={translate('username')}
+        name="username"
         rules={[
           {
             required: true,
           },
           {
-            type: 'email',
+            type: 'username',
           },
         ]}
       >
         <Input
           prefix={<UserOutlined className="site-form-item-icon" />}
-          placeholder="admin@demo.com"
-          type="email"
-          autoComplete="email"
+          placeholder={translate('username')}
+          type="username"
+          autoComplete="username"
           size="large"
         />
       </Form.Item>
@@ -39,7 +39,7 @@ export default function LoginForm() {
       >
         <Input.Password
           prefix={<LockOutlined className="site-form-item-icon" />}
-          placeholder="admin123"
+          placeholder={translate('password')}
           size="large"
         />
       </Form.Item>

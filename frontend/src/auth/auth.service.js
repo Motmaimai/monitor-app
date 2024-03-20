@@ -20,6 +20,7 @@ export const login = async ({ loginData }) => {
         notifyOnFailed: true,
       }
     );
+    window.localStorage.setItem('token', data.result.token);
     return data;
   } catch (error) {
     return errorHandler(error);

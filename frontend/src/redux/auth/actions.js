@@ -11,6 +11,7 @@ export const login =
     const data = await authService.login({ loginData });
 
     if (data.success === true) {
+      window.localStorage.setItem('token', data.result.token);
       window.localStorage.setItem('isLoggedIn', true);
       const auth_state = {
         current: data.result,

@@ -6,6 +6,7 @@ import successHandler from './successHandler';
 
 axios.defaults.baseURL = API_BASE_URL;
 axios.defaults.withCredentials = true;
+axios.defaults.headers.common['token'] = window.localStorage.getItem('token');
 
 const request = {
   create: async ({ entity, jsonData }) => {
