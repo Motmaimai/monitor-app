@@ -26,6 +26,29 @@ export const login = async ({ loginData }) => {
     return errorHandler(error);
   }
 };
+
+export const register = async ({ registerData }) => {
+  try {
+    const response = await axios.post(
+      API_BASE_URL + `register?timestamp=${new Date().getTime()}`,
+      registerData
+    );
+
+    const { status, data } = response;
+
+    successHandler(
+      { data, status },
+      {
+        notifyOnSuccess: false,
+        notifyOnFailed: true,
+      }
+    );
+    return data;
+  } catch (error) {
+    return errorHandler(error);
+  }
+};
+
 export const logout = async () => {
   axios.defaults.withCredentials = true;
   try {

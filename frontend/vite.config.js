@@ -10,7 +10,7 @@ export default ({ mode }) => {
   const proxy_url =
     process.env.VITE_DEV_REMOTE === 'remote'
       ? process.env.VITE_BACKEND_SERVER
-      : 'http://localhost:8888/';
+      : 'http://localhost:8001/';
 
   const config = {
     plugins: [react()],
@@ -21,7 +21,7 @@ export default ({ mode }) => {
       },
     },
     server: {
-      port: 3000,
+      port: process.env.PROD ? 3000 : 3001,
       proxy: {
         '/api': {
           target: proxy_url,

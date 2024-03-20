@@ -288,6 +288,7 @@ const lang = {
   taxes: 'Taxes',
   taxes_list: 'Taxes List',
   add_new_tax: 'Add New Tax',
+  register_now: 'Register Now!',
 };
 
 export default lang;

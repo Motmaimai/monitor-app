@@ -62,7 +62,7 @@ const LoginPage = () => {
             />
             {isMobile ? <div className="space20"></div> : <div className="space50"></div>}
           </Col>
-          <Title level={1}>{translate('Sign in')}</Title>
+          <Title level={1}>{translate('sign_in')}</Title>
 
           <Divider />
           <div className="site-layout-content">
@@ -84,9 +84,9 @@ const LoginPage = () => {
                   loading={isLoading}
                   size="large"
                 >
-                  {translate('Log in')}
+                  {translate('login')}
                 </Button>
-                {/* {translate('Or')} <a href="/register">{translate('register now!')}</a> */}
+                {translate('Or')} <a href="/register">{translate('register_now')}</a>
               </Form.Item>
             </Form>
           </div>

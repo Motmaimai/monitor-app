@@ -28,6 +28,13 @@ const authReducer = (state = INITIAL_STATE, action) => {
         isLoggedIn: true,
         isSuccess: true,
       };
+    case actionTypes.REGISTER_SUCCESS:
+      return {
+        current: action.payload,
+        isLoading: false,
+        isLoggedIn: false,
+        isSuccess: true,
+      };
     case actionTypes.LOGOUT_SUCCESS:
       return INITIAL_STATE;
 

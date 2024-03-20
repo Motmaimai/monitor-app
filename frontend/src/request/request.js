@@ -132,7 +132,13 @@ const request = {
     try {
       let query = '?';
       for (var key in options) {
-        query += key + '=' + options[key] + '&';
+        if (Array.isArray(options[key])) {
+          for (var k in options[key]) {
+            query += key + '=' + options[key][k] + '&';
+          }
+        } else {
+          query += key + '=' + options[key] + '&';
+        }
       }
       query = query.slice(0, -1);
 

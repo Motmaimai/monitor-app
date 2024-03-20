@@ -26,6 +26,7 @@ const Device = lazy(() => import('@/pages/Device/index'));
 const DeviceCreate = lazy(() => import('@/pages/Device/DeviceCreate'));
 const DeviceUpdate = lazy(() => import('@/pages/Device/DeviceUpdate'));
 const DeviceMonitor = lazy(() => import('@/pages/Device/DeviceMonitor'));
+const DeviceHistory = lazy(() => import('@/pages/Device/DeviceHistory'));
 
 const Switch = lazy(() => import('@/pages/Switch/index'));
 const SwitchCreate = lazy(() => import('@/pages/Switch/SwitchCreate'));
@@ -125,6 +126,10 @@ export default function AppRouter() {
     {
       path: '/device/monitor/:id',
       element: <DeviceMonitor />,
+    },
+    {
+      path: '/device/history/:id',
+      element: <DeviceHistory />,
     },
     // Switch
     {

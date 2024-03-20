@@ -6,7 +6,7 @@ import useLanguage from '@/locale/useLanguage';
 import { useEffect, useState } from 'react';
 import { request } from '@/request';
 import { generate as uniqueId } from 'shortid';
-import { CheckSquareOutlined } from '@ant-design/icons';
+import { CheckSquareOutlined, HistoryOutlined } from '@ant-design/icons';
 
 export default function Device() {
   const translate = useLanguage();
@@ -88,8 +88,14 @@ export default function Device() {
       icon: <CheckSquareOutlined />,
     },
   ];
-
-  return <DeviceDataTableModule config={config} headerAction={headerAction} />;
+  const extra = [
+    {
+      label: translate('history'),
+      key: 'history',
+      icon: <HistoryOutlined />,
+    },
+  ];
+  return <DeviceDataTableModule config={config} extra={extra} headerAction={headerAction} />;
 }
 
 export function PingDevice({ config, id }) {

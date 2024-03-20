@@ -187,6 +187,11 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
     navigate(`/${entity}/event-log/${record._id}`);
   };
 
+  const handleHistory = (record) => {
+    dispatch(monitor.currentItem({ data: record }));
+    navigate(`/${entity}/history/${record._id}`);
+  };
+
   const handleDelete = (record) => {
     dispatch(monitor.currentAction({ actionType: 'delete', data: record }));
     modal.open();
@@ -229,6 +234,9 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
                   break;
                 case 'delete':
                   handleDelete(record);
+                  break;
+                case 'history':
+                  handleHistory(record);
                   break;
                 default:
                   break;
@@ -302,6 +310,7 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
       </div>
 
       <Table
+        bordered={true}
         rowSelection={rowSelection}
         columns={tableColumns}
         rowKey={(item) => item._id}

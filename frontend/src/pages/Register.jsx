@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 import { Form, Button, Layout, Col, Divider, Typography } from 'antd';
+
+import { register } from '@/redux/auth/actions';
 
 import RegisterForm from '@/forms/RegisterForm';
 import AuthLayout from '@/layout/AuthLayout';
@@ -9,13 +12,25 @@ import SideContent from '@/components/SideContent';
 import useLanguage from '@/locale/useLanguage';
 
 import logo from '@/style/images/logo.png';
+import { selectAuth } from '@/redux/auth/selectors';
+import { useNavigate } from 'react-router-dom';
 
 const { Content } = Layout;
 const { Title } = Typography;
 
 const RegisterPage = () => {
+  const { isLoading, isSuccess } = useSelector(selectAuth);
   const translate = useLanguage();
-  const onFinish = () => {};
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const onFinish = (values) => {
+    dispatch(register({ registerData: values }));
+  };
+  useEffect(() => {
+    console.log(isSuccess);
+    if (isSuccess) navigate('/');
+  }, [isSuccess]);
   return (
     <>
       <AuthLayout sideContent={<SideContent />}>

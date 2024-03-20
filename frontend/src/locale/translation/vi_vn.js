@@ -376,6 +376,7 @@ const lang = {
   restart: 'Khởi động lại',
   shutdown: 'Tắt máy',
   device_monitor_analytic: 'Màn hình phân tích thiết bị',
+  register_now: 'Đăng ký ngay!',
 };
 
 export default lang;

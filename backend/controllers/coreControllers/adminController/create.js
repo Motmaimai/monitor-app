@@ -3,17 +3,16 @@ const Admin = mongoose.model('Admin');
 
 const create = async (req, res) => {
   try {
-    let { email, password } = req.body;
-    console.log( req.body);
-    
-    if (!email || !password)
+    let { username, email, password } = req.body;
+
+    if (!email || !password || !username)
       return res.status(400).json({
         success: false,
         result: null,
         message: "Email or password fields they don't have been entered.",
       });
 
-    const existingAdmin = await Admin.findOne({ email: email });
+    const existingAdmin = await Admin.findOne({ email: email, username: username });
 
     if (existingAdmin)
       return res.status(400).json({
