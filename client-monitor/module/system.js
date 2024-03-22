@@ -5,7 +5,7 @@ exports.system = () => {
 }
 
 exports.uuid = () => {
-    return si.system();
+    return si.uuid();
 }
 
 exports.bios = () => {

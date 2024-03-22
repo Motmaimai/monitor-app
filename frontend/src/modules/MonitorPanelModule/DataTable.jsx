@@ -9,7 +9,7 @@ import {
   EllipsisOutlined,
   FileExcelOutlined,
 } from '@ant-design/icons';
-import { Descriptions, Dropdown, Table, Button, message } from 'antd';
+import { Descriptions, Dropdown, Table, Button, message, Flex, Progress } from 'antd';
 import { PageHeader } from '@ant-design/pro-layout';
 
 import { useSelector, useDispatch } from 'react-redux';
@@ -57,9 +57,8 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   const { monitorContextAction } = useMonitorContext();
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
-
   const [selectedRowItems, setSelectedRowItems] = useState([]);
-
+  const [loadProcess, setLoadProcess] = useState(null);
   const [dataCheckSheet, setDataCheckSheet] = useState([]);
   const [columnCheckSheet, setColumnCheckSheet] = useState([]);
 
@@ -134,12 +133,12 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   };
 
   const handleCheckLicense = () => {
+    setLoadProcess(0);
     let count = 0;
     const DEVICE_INFO = 'DEVICE_INFO';
     const check_license_data = [];
     selectedRowItems.forEach((element) => {
       let url = `ws://${element.ip4}:8000`;
-      console.log(url);
       let socket = new WebSocket(url);
       socket.onopen = () => {
         if (socket.readyState === ReadyState.OPEN) {
@@ -147,6 +146,7 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
           socket.send(JSON.stringify(serviceMessage));
           socket.onmessage = (message) => {
             let data = JSON.parse(message.data);
+
             check_license_data.push(data.data);
             socket.close();
           };
@@ -154,8 +154,8 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
       };
       socket.onclose = () => {
         count++;
-        console.log(check_license_data);
         if (count == selectedRowItems.length) {
+          console.log(check_license_data);
           setDataCheckSheet(check_license_data);
           softwareCheck();
         }
@@ -194,30 +194,35 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
           ...software,
         ],
       };
-      let columns = { ...columnsCheckLicenses, ...softwareColumns };
-      console.log('columns : ', columns);
+      columnsCheckLicenses.push(softwareColumns);
+      mapProgramCheckLicense(listAll, columnsCheckLicenses, dataCheckSheet);
+    }
+  }, [listAll]);
+
+  const mapProgramCheckLicense = (softwareColumns, columns, dataSource) => {
+    if (Array.isArray(dataSource) && Array.isArray(softwareColumns)) {
+      dataSource.forEach((device, index) => {
+        device.program.forEach((program) => {
+          softwareColumns.forEach((checked) => {
+            if (program.appIdentifier == checked.identify) {
+              dataSource[index][
+                checked.identify
+              ] = `${program.appIdentifier} | ${program.appVersion}`;
+            }
+          });
+        });
+        let process = (index + 1 / dataSource.length) * 100;
+        setLoadProcess(process);
+      });
       const excel = new Excel();
       excel
         .addSheet(`Check License`)
-        .addColumns(columnsCheckLicenses)
-        .addDataSource(dataCheckSheet, {
+        .addColumns(columns)
+        .addDataSource(dataSource, {
           str2Percent: true,
         })
         .saveAs(`Check_License.xlsx`);
     }
-  }, [listAll]);
-
-  const exportExcelCheckLicense = (data = []) => {
-    let columns = columnCheckSheet;
-
-    const excel = new Excel();
-    excel
-      .addSheet(`Check License`)
-      .addColumns(columns)
-      .addDataSource(data, {
-        str2Percent: true,
-      })
-      .saveAs(`Check_License.xlsx`);
   };
 
   const handleEdit = (record) => {
@@ -353,10 +358,19 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
             padding: '20px 0px',
           }}
         >
+          {(() => {
+            if (loadProcess != null) {
+              return (
+                <Flex gap="small" vertical style={{ padding: '0px 0px 10px 0px' }}>
+                  <Progress percent={loadProcess} />
+                </Flex>
+              );
+            }
+            return null;
+          })()}
           <SearchTable config={config} SearchForm={SearchForm} />
         </PageHeader>
       </div>
-
       <Table
         bordered={true}
         rowSelection={rowSelection}

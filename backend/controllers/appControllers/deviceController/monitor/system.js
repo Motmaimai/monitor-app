@@ -14,7 +14,7 @@ const system = async (req, res) => {
     );
     let result;
 
-    if (device == null) {
+    if (!device) {
       result = await new Model(body).save();
     } else {
       result = await Model.findOneAndUpdate({ _id: device._id, removed: false }, body, {

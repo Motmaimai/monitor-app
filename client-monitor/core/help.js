@@ -64,7 +64,11 @@ exports.device = (callback) => {
         await system.system().then((data) => {
             Device.uuid = data.uuid;
         });
-        
+
+        await system.uuid().then((data) => {
+            Device.mac = data.macs[0];
+        });
+
         await network.networkInterfaces('default').then((data) => {
             Device.ip4 = data.ip4;
         });
@@ -179,6 +183,10 @@ exports.deviceInfo = () => {
             DeviceInfo.ip4 = data.ip4;
         });
 
+        await system.uuid().then((data) => {
+            DeviceInfo.mac = data.macs[0];
+        });
+
         await memory.memLayout().then((data) => {
             DeviceInfo.memory = data;
         });
@@ -195,7 +203,6 @@ exports.deviceInfo = () => {
             DeviceInfo.uuid         = data.uuid;
             DeviceInfo.manufacturer = data.manufacturer;
             DeviceInfo.model        = data.model;
-            DeviceInfo.mac          = data.mac;
             DeviceInfo.serial       = data.serial;
             DeviceInfo.sku          = data.sku;
     
