@@ -5,7 +5,7 @@ monitorServer = () => {
     help.process();
 }
 
-var taskMonitorServer = cron.schedule('* * * * *', () =>  {
+var taskMonitorServer = cron.schedule('0 * * * *', () =>  {
     monitorServer();
     console.log('Start monitoring server');
 }, {

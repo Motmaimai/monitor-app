@@ -8,7 +8,5 @@ server-monitor/dist/
 .DS_Store
 .idea
 notes.md
-
 .env.local
-
 *.pdf

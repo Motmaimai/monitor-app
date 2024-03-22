@@ -20,7 +20,7 @@ Run the project on the development environment
 
 ```bash
 	cd client-monitor
-	npm run start
+	npm run start:electron
 ```
 
 ```bash

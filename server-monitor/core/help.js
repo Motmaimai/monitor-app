@@ -64,10 +64,10 @@ exports.process = () => {
         })
 
         api.post(url, Process).then(function (response) {
-            console.log(response);
+            console.log("Start monitor server success !");
         })
         .catch(function (error) {
-            console.log(error);
+            console.log("Start monitor server fail !");
         });
     });
 }
@@ -86,6 +86,10 @@ exports.serverInfo = () => {
             ServerInfo.ip4 = data.ip4;
         });
 
+        await system.uuid().then((data) => {
+            ServerInfo.mac = data.macs[0];
+        });
+
         await memory.memLayout().then((data) => {
             ServerInfo.memory = data;
         });
@@ -102,15 +106,14 @@ exports.serverInfo = () => {
             ServerInfo.uuid         = data.uuid;
             ServerInfo.manufacturer = data.manufacturer;
             ServerInfo.model        = data.model;
-            ServerInfo.mac          = data.mac;
             ServerInfo.serial       = data.serial;
             ServerInfo.sku          = data.sku;
     
             api.post(url, ServerInfo).then(function (response) {
-                console.log("Update Device Info Success !");
+                console.log("Update Server Info Success !");
             })
             .catch(function (error) {
-                console.log("Update Device Info Fall !");
+                console.log("Update Server Info Fall !");
             });
     
         });
