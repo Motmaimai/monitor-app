@@ -121,6 +121,10 @@ function Sidebar({ collapsible }) {
           key: 'advancedSettings',
           label: <Link to={'/settings/advanced'}>{translate('advanced_settings')}</Link>,
         },
+        {
+          key: 'softwareCheck',
+          label: <Link to={'/software-check'}>{translate('software_check')}</Link>,
+        },
       ],
     },
   ];
@@ -163,15 +167,15 @@ function Sidebar({ collapsible }) {
       theme={'light'}
     >
       <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-        <img src={companyLogo} alt="Logo" style={{ width: '100%' }} />
+        <img src={companyLogo} alt="Logo" style={{ height: '40px' }} />
 
-        {/* {!showLogoApp && (
+        {!showLogoApp && (
           <img
             src={logoText}
             alt="Logo"
             style={{ marginTop: '3px', marginLeft: '10px', height: '29px' }}
           />
-        )} */}
+        )}
       </div>
       <Menu items={items} mode="inline" theme={'light'} />
     </Sider>

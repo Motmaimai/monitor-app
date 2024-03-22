@@ -1,4 +1,4 @@
-import { Button, Card, Col, Row, Table } from 'antd';
+import { Button, Card, Col, DatePicker, Form, Row, Table } from 'antd';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
@@ -16,14 +16,20 @@ import { PageHeader } from '@ant-design/pro-layout';
 import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
 import ChartLine from '@/modules/ChartModule/Line';
+import { ProTable } from '@ant-design/pro-components';
+import { selectListItems } from '@/redux/monitor/selectors';
+import { useDispatch, useSelector } from 'react-redux';
+import { monitor } from '@/redux/monitor/actions';
 
 export default function HistoryTable({ selectedItem }) {
   const translate = useLanguage();
-  const [dataSource, setDataSource] = useState([]);
-  const [pagination, setPagination] = useState([]);
-  const [optionList, setOptionList] = useState();
+  const entity = 'ups-history';
+  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
+  const { pagination, items: dataSource } = listResult;
+  const [options, setOptions] = useState();
   const [chartData, setChartData] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+  const dispatch = useDispatch();
 
   const columns = [
     {
@@ -169,7 +175,7 @@ export default function HistoryTable({ selectedItem }) {
       dataIndex: 'created',
       key: 'created',
       render: (text) => {
-        return new Date(text).toString();
+        return formatDatetime(text);
       },
     },
   ];
@@ -185,30 +191,14 @@ export default function HistoryTable({ selectedItem }) {
       .saveAs('UpsHistory.xlsx');
   };
 
-  const handelDataTableLoad = useCallback((pagination) => {
-    const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
-    setOptionList(options);
-  }, []);
-
-  const handShowSizeChange = (page, pageSize) => {
-    const options = { ...optionList, page: page, items: pageSize };
-    setOptionList(options);
+  const handelDataTableLoad = (pagination) => {
+    const option = { ...options, page: pagination.current || 1, items: pagination.pageSize || 10 };
+    setOptions(option);
   };
 
-  const dispatcher = (options = null) => {
-    let entity = 'ups-history';
-    let url = `${entity}/findUps/${selectedItem?._id}`;
-
-    request.get({ entity: url, options: options }).then((response) => {
-      setPagination({
-        pageSize: options?.items || 10,
-        total: response.pagination.count,
-        current: response.pagination.page,
-      });
-      setDataSource(response.result);
-      mappingChar(response.result);
-      setLoading(false);
-    });
+  const onSearch = (value) => {
+    const option = { page: pagination.current || 1, items: pagination.pageSize || 10, ...value };
+    setOptions(option);
   };
 
   const mappingChar = (data) => {
@@ -223,9 +213,21 @@ export default function HistoryTable({ selectedItem }) {
   };
 
   useEffect(() => {
-    const options = optionList;
-    dispatcher(options);
-  }, [optionList]);
+    const option = {
+      page: pagination.current || 1,
+      items: pagination.pageSize || 10,
+      ip4: selectedItem.ip4,
+    };
+    setOptions(option);
+  }, [selectedItem]);
+
+  useEffect(() => {
+    mappingChar(dataSource);
+  }, [dataSource]);
+
+  useEffect(() => {
+    dispatch(monitor.list({ entity, options }));
+  }, [options]);
 
   return (
     <>
@@ -261,22 +263,49 @@ export default function HistoryTable({ selectedItem }) {
           }}
         ></PageHeader>
       </div>
-      <Table
-        key={uniqueId()}
-        bordered={true}
-        loading={loading}
-        scroll={{ x: 1300 }}
-        dataSource={dataSource}
+      <ProTable
+        toolbar={{
+          search: <SearchForm onSearch={onSearch} />,
+        }}
         columns={columns}
+        dataSource={dataSource}
+        request={handelDataTableLoad}
+        rowKey="key"
         pagination={{
-          pageSize: parseInt(pagination.pageSize),
-          total: parseInt(pagination.total),
-          current: parseInt(pagination.current),
-          onShowSizeChange: handShowSizeChange,
+          ...pagination,
           showSizeChanger: true,
         }}
-        onChange={handelDataTableLoad}
+        filter={false}
+        search={false}
+        loading={listIsLoading}
       />
     </>
   );
 }
+
+const SearchForm = ({ onSearch }) => {
+  const translate = useLanguage();
+  const { RangePicker } = DatePicker;
+  const onSubmit = (value) => {
+    onSearch(value);
+  };
+  return (
+    <Form layout="inline" onFinish={onSubmit}>
+      <Form.Item
+        label={translate('date')}
+        name="created"
+        rules={[
+          {
+            required: true,
+            message: 'Please input!',
+          },
+        ]}
+      >
+        <RangePicker />
+      </Form.Item>
+      <Button type="primary" htmlType="submit">
+        {translate('search')}
+      </Button>
+    </Form>
+  );
+};

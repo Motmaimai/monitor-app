@@ -98,21 +98,6 @@ const columnsCheckLicenses = [
       },
     ],
   },
-  {
-    title: 'Software',
-    children: [
-      {
-        title: 'Window',
-        dataIndex: ['os', 'distro'],
-        key: ['os', 'distro'],
-      },
-      {
-        title: 'Office',
-        dataIndex: 'office',
-        key: 'office',
-      },
-    ],
-  },
 ];
 
 const dickDeviceDB = (data) => {

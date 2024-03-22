@@ -213,42 +213,29 @@ export const monitor = {
         });
       }
     },
-
-  summary:
+  softwareCheck:
     ({ entity, options }) =>
     async (dispatch) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
-        keyState: 'summary',
+        keyState: 'software-check',
         payload: null,
       });
 
-      const data = await request.summary({ entity, options });
+      let data = await request.softwareCheck({ entity, options });
 
       if (data.success === true) {
         dispatch({
-          type: actionTypes.REQUEST_SUCCESS,
-          keyState: 'summary',
+          type: actionTypes.LIST_ALL_ACTION,
+          keyState: 'listAll',
           payload: data.result,
         });
       } else {
         dispatch({
           type: actionTypes.REQUEST_FAILED,
-          keyState: 'summary',
+          keyState: 'listAll',
           payload: null,
         });
       }
-    },
-
-  mail:
-    ({ entity, jsonData }) =>
-    async (dispatch) => {
-      await request.mail({ entity, jsonData });
-    },
-
-  convert:
-    ({ entity, id }) =>
-    async (dispatch) => {
-      await request.convert({ entity, id });
     },
 };

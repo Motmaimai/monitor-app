@@ -46,6 +46,7 @@ const ServerUpdate = lazy(() => import('@/pages/Server/ServerUpdate'));
 const ServerMonitor = lazy(() => import('@/pages/Server/ServerMonitor'));
 
 const Part = lazy(() => import('@/pages/Part'));
+const SoftwareCheck = lazy(() => import('@/pages/SoftwareCheck'));
 
 export default function AppRouter() {
   let element = useRoutes([
@@ -193,6 +194,10 @@ export default function AppRouter() {
     {
       path: '/part',
       element: <Part />,
+    },
+    {
+      path: '/software-check',
+      element: <SoftwareCheck />,
     },
     {
       path: '*',

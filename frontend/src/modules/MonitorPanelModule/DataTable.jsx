@@ -15,7 +15,7 @@ import { PageHeader } from '@ant-design/pro-layout';
 import { useSelector, useDispatch } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
 import { monitor } from '@/redux/monitor/actions';
-import { selectListItems } from '@/redux/monitor/selectors';
+import { selectListAllItem, selectListItems } from '@/redux/monitor/selectors';
 import { useMonitorContext } from '@/context/monitor';
 import { generate as uniqueId } from 'shortid';
 import { useNavigate } from 'react-router-dom';
@@ -50,6 +50,7 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   const { DATATABLE_TITLE } = config;
 
   const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
+  const { result: listAll } = useSelector(selectListAllItem);
 
   const { pagination, items: dataSource } = listResult;
 
@@ -58,6 +59,9 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
   const [selectedRowItems, setSelectedRowItems] = useState([]);
+
+  const [dataCheckSheet, setDataCheckSheet] = useState([]);
+  const [columnCheckSheet, setColumnCheckSheet] = useState([]);
 
   const { modal } = monitorContextAction;
 
@@ -133,7 +137,6 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
     let count = 0;
     const DEVICE_INFO = 'DEVICE_INFO';
     const check_license_data = [];
-
     selectedRowItems.forEach((element) => {
       let url = `ws://${element.ip4}:8000`;
       console.log(url);
@@ -153,14 +156,59 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
         count++;
         console.log(check_license_data);
         if (count == selectedRowItems.length) {
-          exportExcelCheckLicense(check_license_data);
+          setDataCheckSheet(check_license_data);
+          softwareCheck();
         }
       };
     });
   };
 
+  const softwareCheck = () => {
+    let entity = 'software-check';
+    dispatch(monitor.softwareCheck({ entity }));
+  };
+
+  useEffect(() => {
+    let software = [];
+    if (Array.isArray(listAll)) {
+      listAll.forEach((element) => {
+        software.push({
+          title: element.identify,
+          dataIndex: element.identify,
+          key: element.identify,
+        });
+      });
+      let softwareColumns = {
+        title: 'Software',
+        children: [
+          {
+            title: 'Window',
+            dataIndex: ['os', 'distro'],
+            key: ['os', 'distro'],
+          },
+          {
+            title: 'Office',
+            dataIndex: 'office',
+            key: 'office',
+          },
+          ...software,
+        ],
+      };
+      let columns = { ...columnsCheckLicenses, ...softwareColumns };
+      console.log('columns : ', columns);
+      const excel = new Excel();
+      excel
+        .addSheet(`Check License`)
+        .addColumns(columnsCheckLicenses)
+        .addDataSource(dataCheckSheet, {
+          str2Percent: true,
+        })
+        .saveAs(`Check_License.xlsx`);
+    }
+  }, [listAll]);
+
   const exportExcelCheckLicense = (data = []) => {
-    let columns = columnsCheckLicenses;
+    let columns = columnCheckSheet;
 
     const excel = new Excel();
     excel

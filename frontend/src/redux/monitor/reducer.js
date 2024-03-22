@@ -53,6 +53,9 @@ const INITIAL_STATE = {
     isLoading: false,
     isSuccess: false,
   },
+  listAll: {
+    result: null,
+  },
 };
 
 const erpReducer = (state = INITIAL_STATE, action) => {
@@ -99,6 +102,13 @@ const erpReducer = (state = INITIAL_STATE, action) => {
         [keyState]: {
           ...state[keyState],
           current: payload,
+        },
+      };
+    case actionTypes.LIST_ALL_ACTION:
+      return {
+        ...state,
+        [keyState]: {
+          result: payload,
         },
       };
     case actionTypes.CONFIRM_ACTION:

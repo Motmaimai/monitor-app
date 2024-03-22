@@ -4,6 +4,8 @@ const selectMonitor = (state) => state.monitor;
 
 export const selectCurrentItem = createSelector([selectMonitor], (monitor) => monitor.current);
 
+export const selectListAllItem = createSelector([selectMonitor], (monitor) => monitor.listAll);
+
 export const selectListItems = createSelector([selectMonitor], (monitor) => monitor.list);
 export const selectItemById = (itemId) =>
   createSelector(selectListItems, (list) => list.result.items.find((item) => item._id === itemId));

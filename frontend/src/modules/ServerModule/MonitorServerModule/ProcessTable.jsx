@@ -8,13 +8,19 @@ import ChartColumn from '@/modules/ChartModule/Column';
 import { PageHeader } from '@ant-design/pro-layout';
 import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
+import { useDispatch, useSelector } from 'react-redux';
+import { monitor } from '@/redux/monitor/actions';
+import { ProTable } from '@ant-design/pro-components';
+import { selectListItems } from '@/redux/monitor/selectors';
 
 export default function ProcessTable({ selectedItem }) {
   const translate = useLanguage();
-  const [dataSource, setDataSource] = useState([]);
-  const [pagination, setPagination] = useState([]);
-  const [optionList, setOptionList] = useState();
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+
+  const entity = 'server-process';
+  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
+  const { pagination, items: dataSource } = listResult;
+  const [options, setOptions] = useState();
   const [chartData, setChartData] = useState([]);
 
   const columns = [
@@ -138,6 +144,7 @@ export default function ProcessTable({ selectedItem }) {
     });
     setChartData(array);
   };
+
   const handelExportExcel = () => {
     const excel = new Excel();
     excel
@@ -148,36 +155,28 @@ export default function ProcessTable({ selectedItem }) {
       })
       .saveAs('ServerProcess.xlsx');
   };
-  const handelDataTableLoad = useCallback((pagination) => {
-    const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
-    setOptionList(options);
-  }, []);
 
-  const handShowSizeChange = (page, pageSize) => {
-    const options = { ...optionList, page: page, items: pageSize };
-    setOptionList(options);
-  };
-
-  const dispatcher = (options = null) => {
-    let entity = 'server-process';
-    let url = `${entity}/filterIp/${selectedItem?._id}`;
-
-    request.get({ entity: url, options: options }).then((response) => {
-      setPagination({
-        pageSize: options?.items || 10,
-        total: response.pagination.count,
-        current: response.pagination.page,
-      });
-      setDataSource(response.result);
-      mappingChar(response.result);
-      setLoading(false);
-    });
+  const handelDataTableLoad = (pagination) => {
+    const option = { ...options, page: pagination.current || 1, items: pagination.pageSize || 10 };
+    setOptions(option);
   };
 
   useEffect(() => {
-    const options = optionList;
-    dispatcher(options);
-  }, [optionList]);
+    const option = {
+      page: pagination.current || 1,
+      items: pagination.pageSize || 10,
+      ip4: selectedItem.ip4,
+    };
+    setOptions(option);
+  }, [selectedItem]);
+
+  useEffect(() => {
+    mappingChar(dataSource);
+  }, [dataSource]);
+
+  useEffect(() => {
+    dispatch(monitor.list({ entity, options }));
+  }, [options]);
 
   return (
     <Card
@@ -215,20 +214,19 @@ export default function ProcessTable({ selectedItem }) {
           }}
         ></PageHeader>
       </div>
-      <Table
+      <ProTable
         bordered={true}
-        loading={loading}
-        key={`${uniqueId()}`}
         columns={columns}
         dataSource={dataSource}
+        request={handelDataTableLoad}
+        rowKey="key"
         pagination={{
-          pageSize: parseInt(pagination.pageSize),
-          total: parseInt(pagination.total),
-          current: parseInt(pagination.current),
-          onShowSizeChange: handShowSizeChange,
+          ...pagination,
           showSizeChanger: true,
         }}
-        onChange={handelDataTableLoad}
+        filter={false}
+        search={false}
+        loading={listIsLoading}
       />
     </Card>
   );

@@ -38,6 +38,7 @@ const History = {
     disk    : null,   
     network : null,
     gpu     : null,
+    program : null 
 }
 
 const DeviceInfo = {
@@ -151,6 +152,10 @@ exports.deviceHistory = () => {
             History.memory = data;
         });
 
+        await disk.diskLayout().then((data) => {
+            History.disk = data;
+        });
+        
         api.post(url, History).then(function (response) {
             console.log('Update Device History Success');
         })

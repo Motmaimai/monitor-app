@@ -19,6 +19,7 @@ const upsNotificationController = require('@/controllers/appControllers/upsNotif
 const serverController = require('@/controllers/appControllers/serverController');
 const serverProcessController = require('@/controllers/appControllers/serverProcessController');
 const partController = require('@/controllers/appControllers/partController');
+const softwareCheckController = require('@/controllers/appControllers/softwareCheckController');
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -211,9 +212,7 @@ router
 router
   .route('/ups-history/listAll')
   .get(hasPermission('read'), catchErrors(upsHistoryController.listAll));
-router
-  .route('/ups-history/findUps/:ups')
-  .get(hasPermission('read'), catchErrors(upsHistoryController.findUps));
+
 // //_________________________________ API for server _____________________
 router.route('/server/create').post(hasPermission('create'), catchErrors(serverController.create));
 router.route('/server/read/:id').get(hasPermission('read'), catchErrors(serverController.read));
@@ -259,9 +258,7 @@ router
 router
   .route('/server-process/findIp/:ip4')
   .get(hasPermission('read'), catchErrors(serverProcessController.findIp));
-router
-  .route('/server-process/filterIp/:ip4')
-  .get(hasPermission('read'), catchErrors(serverProcessController.filterIp));
+
 // //_________________________________ API for part _____________________
 router.route('/part/create').post(hasPermission('create'), catchErrors(partController.create));
 router.route('/part/read/:id').get(hasPermission('read'), catchErrors(partController.read));
@@ -298,5 +295,30 @@ router
 router
   .route('/ups-notification/listAll')
   .get(hasPermission('read'), catchErrors(upsNotificationController.listAll));
+// //_________________________________ API for software check _____________________
+router
+  .route('/software-check/create')
+  .post(hasPermission('create'), catchErrors(softwareCheckController.create));
+router
+  .route('/software-check/read/:id')
+  .get(hasPermission('read'), catchErrors(softwareCheckController.read));
+router
+  .route('/software-check/update/:id')
+  .patch(hasPermission('update'), catchErrors(softwareCheckController.update));
+router
+  .route('/software-check/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(softwareCheckController.delete));
+router
+  .route('/software-check/search')
+  .get(hasPermission('read'), catchErrors(softwareCheckController.search));
+router
+  .route('/software-check/list')
+  .get(hasPermission('read'), catchErrors(softwareCheckController.list));
+router
+  .route('/software-check/filter')
+  .get(hasPermission('read'), catchErrors(softwareCheckController.filter));
+router
+  .route('/software-check/listAll')
+  .get(hasPermission('read'), catchErrors(softwareCheckController.listAll));
 
 module.exports = router;

@@ -377,6 +377,11 @@ const lang = {
   shutdown: 'Tắt máy',
   device_monitor_analytic: 'Màn hình phân tích thiết bị',
   register_now: 'Đăng ký ngay!',
+  network_device_tracking_management_system: 'Hệ thống quản lý theo dõi thiết bị mạng',
+  allows_monitoring_device_operations_remotely: 'Cho phép giám sát hoạt động các thiết bị từ xa',
+  collect_device_history_information: 'Thu thập thông tin lịch sử thiết bị',
+  click_my_download_monitor_app_client: 'Nhấn vào để tải ứng dụng giám sát thiết bị máy khách !',
+  username: 'Tên tài khoản',
 };
 
 export default lang;

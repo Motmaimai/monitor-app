@@ -289,6 +289,11 @@ const lang = {
   taxes_list: 'Taxes List',
   add_new_tax: 'Add New Tax',
   register_now: 'Register Now!',
+  network_device_tracking_management_system: 'Network device tracking management system',
+  allows_monitoring_device_operations_remotely: 'Allows monitoring device operations remotely',
+  collect_device_history_information: 'Collect device history information',
+  click_my_download_monitor_app_client: 'Click my download monitor app client !',
+  username: 'Username',
 };
 
 export default lang;

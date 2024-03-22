@@ -9,7 +9,8 @@ import { ProTable } from '@ant-design/pro-components';
 import { generate as uniqueId } from 'shortid';
 import { selectListItems } from '@/redux/monitor/selectors';
 import { monitor } from '@/redux/monitor/actions';
-import { formatDatetime } from '@/utils/helpers';
+import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
+import { center } from '@antv/g2plot/lib/plots/sankey/sankey';
 
 export default function MonitorDeviceItem({ selectedItem }) {
   const translate = useLanguage();
@@ -31,12 +32,12 @@ export default function MonitorDeviceItem({ selectedItem }) {
   };
 
   useEffect(() => {
-    const options = {
+    const option = {
       page: pagination.current || 1,
       items: pagination.pageSize || 10,
       ip4: selectedItem.ip4,
     };
-    setOptions(options);
+    setOptions(option);
   }, [selectedItem]);
 
   useEffect(() => {
@@ -71,6 +72,76 @@ export default function MonitorDeviceItem({ selectedItem }) {
         },
       ],
     },
+    {
+      title: translate('memory'),
+      children: [
+        {
+          title: translate('size'),
+          dataIndex: 'memory',
+          key: 'size',
+          render: (text) => {
+            let result = '';
+            text.forEach((element, index) => {
+              result += `${formatSizeUnits(element.size)} ${index < text.length - 1 ? ' | ' : ''}`;
+            });
+            return result;
+          },
+        },
+        {
+          title: translate('bank'),
+          dataIndex: 'memory',
+          key: 'bank',
+          render: (text) => {
+            let result = '';
+            text.forEach((element, index) => {
+              result += `${element.bank} ${index < text.length - 1 ? ' | ' : ''}`;
+            });
+            return result;
+          },
+        },
+        {
+          title: translate('type'),
+          dataIndex: 'memory',
+          key: 'type',
+          render: (text) => {
+            let result = '';
+            text.forEach((element, index) => {
+              result += `${element.type} ${index < text.length - 1 ? ' | ' : ''}`;
+            });
+            return result;
+          },
+        },
+      ],
+    },
+    {
+      title: translate('disk'),
+      children: [
+        {
+          title: translate('type'),
+          dataIndex: 'disk',
+          key: 'type',
+          render: (text) => {
+            let result = '';
+            text.forEach((element, index) => {
+              result += `${element.type} ${index < text.length - 1 ? ' | ' : ''}`;
+            });
+            return result;
+          },
+        },
+        {
+          title: translate('size'),
+          dataIndex: 'disk',
+          key: 'size',
+          render: (text) => {
+            let result = '';
+            text.forEach((element, index) => {
+              result += `${formatSizeUnits(element.size)} ${index < text.length - 1 ? ' | ' : ''}`;
+            });
+            return result;
+          },
+        },
+      ],
+    },
   ];
 
   return (
@@ -80,6 +151,7 @@ export default function MonitorDeviceItem({ selectedItem }) {
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >
       <ProTable
+        bordered={true}
         toolbar={{
           search: <SearchForm onSearch={onSearch} />,
         }}

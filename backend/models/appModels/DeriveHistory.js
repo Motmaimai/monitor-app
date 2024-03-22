@@ -16,7 +16,7 @@ const deviceHistorySchema = new mongoose.Schema({
   },
   cpu: { type: Object, nullable: true },
   memory: { type: Object, nullable: true },
-
+  disk: { type: Object, nullable: true },
   updated: {
     type: Date,
     default: Date.now,

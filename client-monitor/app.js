@@ -15,8 +15,8 @@ const processes = require('./module/processes');
 
 initFunction = () => {
     help.deviceInfo();
-    wsServer.createConnection();
     help.deviceHistory();
+    wsServer.createConnection();
 }
 
 initFunction();

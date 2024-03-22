@@ -11,9 +11,12 @@
 }
 
 .logo {
-  height: 32px;
+  height: 40px;
   margin: 16px 16px 30px 16px;
   padding-left: 6px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
 }
 
 .sidebar-wraper {
