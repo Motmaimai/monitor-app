@@ -1,0 +1,86 @@
+/* Custom page CSS
+-------------------------------------------------- */
+/* Not required for template or sticky footer method. */
+
+main > .container {
+  padding: 60px 15px 0;
+}
+
+.bg-layout {
+  display: flex;
+  flex-wrap: wrap;
+  border: solid 1px;
+  position: relative;
+}
+.bg-layout .map-image {
+  position: absolute;
+  z-index: 0;
+  left: 0px;
+}
+.map-item .item {
+  cursor: pointer;
+  border-radius: 5px;
+  padding-left: 10px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  margin: 5px;
+}
+.map-item .item p {
+  margin: 0px !important;
+}
+.map-item .active {
+  background-color: aquamarine;
+}
+.map-item .inactive {
+  background-color: red;
+}
+/* map image */
+.bg-layout .room {
+  position: relative;
+}
+.bg-layout .room {
+  display: flex;
+  flex-wrap: wrap;
+  width: 1140px;
+  height: 739px;
+}
+.point-map {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  position: absolute;
+  cursor: pointer;
+}
+.point-map.active {
+  background-image: url('../images/map/active.gif');
+  background-size: cover;
+  border: solid 1px green;
+}
+.point-map.inactive {
+  background-image: url('../images/map/inactive.gif');
+  background-size: cover;
+  border: solid 1px red;
+}
+.note-layout {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.note-layout .group {
+  display: flex;
+  width: 100px;
+  margin: 0 auto;
+}
+.note-layout .note-point {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  margin-right: 10px;
+}
+.note-layout .note-point.active {
+  background-color: green;
+}
+.note-layout .note-point.inactive {
+  background-color: red;
+}

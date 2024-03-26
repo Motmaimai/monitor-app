@@ -4,11 +4,13 @@ const getData = require('./snmp/getData');
 const tableView = require('./snmp/tableView');
 const pingSwitch = require('./ping');
 const countPart = require('./countPart');
+const pingAllSwitch = require('./pingAll');
 
 methods.countPart = countPart;
 methods.ping = pingSwitch;
 
 methods.getData = getData;
 methods.tableView = tableView;
+methods.pingAllSwitch = pingAllSwitch;
 
 module.exports = methods;

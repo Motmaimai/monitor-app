@@ -118,6 +118,7 @@ export default function HeaderContent() {
         stye={{ width: '280px', float: 'right' }}
       >
         {/* <Badge dot> */}
+
         <Avatar
           className="last"
           src={srcImgProfile}

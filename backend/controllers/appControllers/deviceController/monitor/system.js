@@ -5,10 +5,10 @@ const { calculate } = require('@/helpers');
 
 const system = async (req, res) => {
   try {
-    const { uuid } = req.body;
+    const { uuid, ip4 } = req.body;
     let body = req.body;
 
-    const device = await Model.findOne({ uuid: uuid, removed: false }).populate(
+    const device = await Model.findOne({ uuid: uuid, ip4: ip4, removed: false }).populate(
       'createdBy',
       'name'
     );
@@ -18,7 +18,7 @@ const system = async (req, res) => {
       result = await new Model(body).save();
     } else {
       result = await Model.findOneAndUpdate({ _id: device._id, removed: false }, body, {
-        new: true, // return the new result instead of the old one
+        new: false, // return the new result instead of the old one
       }).exec();
     }
 
@@ -27,7 +27,7 @@ const system = async (req, res) => {
     return res.status(200).json({
       success: true,
       result,
-      message: 'we update this document by this id: ' + device.id,
+      message: 'we update this document success ',
     });
   } catch (error) {
     // If error is thrown by Mongoose due to required validations

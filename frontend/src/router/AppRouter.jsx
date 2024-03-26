@@ -37,15 +37,16 @@ const Ups = lazy(() => import('@/pages/Ups/index'));
 const UpsCreate = lazy(() => import('@/pages/Ups/UpsCreate'));
 const UpsUpdate = lazy(() => import('@/pages/Ups/UpsUpdate'));
 const UpsMonitor = lazy(() => import('@/pages/Ups/UpsMonitor'));
-const UpsEventLog = lazy(() => import('@/pages/Ups/UpsEventLog'));
 const UpsNotification = lazy(() => import('@/pages/Ups/UpsNotification'));
 
 const Server = lazy(() => import('@/pages/Server/index'));
 const ServerCreate = lazy(() => import('@/pages/Server/ServerCreate'));
 const ServerUpdate = lazy(() => import('@/pages/Server/ServerUpdate'));
 const ServerMonitor = lazy(() => import('@/pages/Server/ServerMonitor'));
+const ServerProcess = lazy(() => import('@/pages/Server/ServerProcess'));
 
 const Part = lazy(() => import('@/pages/Part'));
+const Map = lazy(() => import('@/pages/Map'));
 const SoftwareCheck = lazy(() => import('@/pages/SoftwareCheck'));
 
 export default function AppRouter() {
@@ -95,43 +96,43 @@ export default function AppRouter() {
       element: <Profile />,
     },
     // Offer
-    {
-      path: '/offer',
-      element: <Offer />,
-    },
-    {
-      path: '/offer/create',
-      element: <OfferCreate />,
-    },
-    {
-      path: '/offer/read/:id',
-      element: <OfferRead />,
-    },
-    {
-      path: '/offer/update/:id',
-      element: <OfferUpdate />,
-    },
+    // {
+    //   path: '/offer',
+    //   element: <Offer />,
+    // },
+    // {
+    //   path: '/offer/create',
+    //   element: <OfferCreate />,
+    // },
+    // {
+    //   path: '/offer/read/:id',
+    //   element: <OfferRead />,
+    // },
+    // {
+    //   path: '/offer/update/:id',
+    //   element: <OfferUpdate />,
+    // },
     // Device
-    {
-      path: '/device',
-      element: <Device />,
-    },
-    {
-      path: '/device/create',
-      element: <DeviceCreate />,
-    },
-    {
-      path: '/device/update/:id',
-      element: <DeviceUpdate />,
-    },
-    {
-      path: '/device/monitor/:id',
-      element: <DeviceMonitor />,
-    },
-    {
-      path: '/device/history/:id',
-      element: <DeviceHistory />,
-    },
+    // {
+    //   path: '/device',
+    //   element: <Device />,
+    // },
+    // {
+    //   path: '/device/create',
+    //   element: <DeviceCreate />,
+    // },
+    // {
+    //   path: '/device/update/:id',
+    //   element: <DeviceUpdate />,
+    // },
+    // {
+    //   path: '/device/monitor/:id',
+    //   element: <DeviceMonitor />,
+    // },
+    // {
+    //   path: '/device/history/:id',
+    //   element: <DeviceHistory />,
+    // },
     // Switch
     {
       path: '/switch',
@@ -167,10 +168,6 @@ export default function AppRouter() {
       element: <UpsMonitor />,
     },
     {
-      path: '/ups/event-log/:id',
-      element: <UpsEventLog />,
-    },
-    {
       path: '/ups/notification',
       element: <UpsNotification />,
     },
@@ -192,8 +189,18 @@ export default function AppRouter() {
       element: <ServerMonitor />,
     },
     {
-      path: '/part',
-      element: <Part />,
+      path: '/server/process',
+      element: <ServerProcess />,
+    },
+    // Part
+    // {
+    //   path: '/part',
+    //   element: <Part />,
+    // },
+    // Map
+    {
+      path: '/map',
+      element: <Map />,
     },
     {
       path: '/software-check',

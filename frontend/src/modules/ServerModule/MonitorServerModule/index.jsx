@@ -9,7 +9,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import ProcessTable from './ProcessTable';
 import ServerInformation from './ServerInfomation';
 
-export default function MonitorServerModule({ config }) {
+export default function ProcessServerModule({ config }) {
   const dispatch = useDispatch();
   const { id } = useParams();
   const navigate = useNavigate();

@@ -45,6 +45,7 @@ const upsHistorySchema = async () => {
     session.get(oids, (error, varbinds) => {
       if (error) {
         session.close();
+        return;
       }
       const history = {
         ip4: target,

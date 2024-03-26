@@ -235,11 +235,6 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
     navigate(`/${entity}/monitor/${record._id}`);
   };
 
-  const handleEventLog = (record) => {
-    dispatch(monitor.currentItem({ data: record }));
-    navigate(`/${entity}/event-log/${record._id}`);
-  };
-
   const handleHistory = (record) => {
     dispatch(monitor.currentItem({ data: record }));
     navigate(`/${entity}/history/${record._id}`);
@@ -281,9 +276,6 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
                   break;
                 case 'monitor':
                   handleMonitor(record);
-                  break;
-                case 'event-log':
-                  handleEventLog(record);
                   break;
                 case 'delete':
                   handleDelete(record);

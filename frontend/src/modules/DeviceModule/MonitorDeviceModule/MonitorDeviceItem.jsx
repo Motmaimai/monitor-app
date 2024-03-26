@@ -20,8 +20,15 @@ import serviceMessage from '@/utils/serviceMessage';
 import { generate as uniqueId } from 'shortid';
 
 import './style.css';
-import { CheckSquareOutlined, LogoutOutlined, RedoOutlined } from '@ant-design/icons';
+import {
+  AppstoreAddOutlined,
+  CheckSquareOutlined,
+  LogoutOutlined,
+  RedoOutlined,
+} from '@ant-design/icons';
 import { VncScreen } from 'react-vnc';
+import { monitor } from '@/redux/monitor/actions';
+import ProgramListModal from './ProgramListModal';
 
 export default function MonitorDeviceItem({ config, selectedItem }) {
   const translate = useLanguage();
@@ -71,7 +78,7 @@ export default function MonitorDeviceItem({ config, selectedItem }) {
   );
 }
 
-function Action({ shutDown, restart, deviceInfo }) {
+function Action({ shutDown, restart, program, deviceInfo }) {
   const translate = useLanguage();
   return (
     <div>
@@ -80,6 +87,9 @@ function Action({ shutDown, restart, deviceInfo }) {
       </Button>
       <Button onClick={shutDown} key={`${uniqueId()}`} icon={<LogoutOutlined />}>
         {translate('shutdown')}
+      </Button>
+      <Button onClick={program} key={`${uniqueId()}`} icon={<AppstoreAddOutlined />}>
+        {translate('program')}
       </Button>
       <Button onClick={deviceInfo} key={`${uniqueId()}`} icon={<CheckSquareOutlined />}>
         {translate('check')}
@@ -96,6 +106,7 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
   const [formPingDevice] = Form.useForm();
 
   const translate = useLanguage();
+  const dispatch = useDispatch();
 
   const [message, setMessage] = useState('Demo');
   const [sendSocket, setSendSocket] = useState(true);
@@ -181,6 +192,12 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
     setSendSocket(true);
   };
 
+  const programList = () => {
+    console.log('Check');
+    let data = { success: true, result: [] };
+    dispatch(monitor.programList({ data }));
+  };
+
   const deviceInfo = () => {
     serviceMessage.type = typesDef.DEVICE_INFO;
     setMessage(serviceMessage);
@@ -256,7 +273,12 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
           }`}
           loading={loading}
           extra={
-            <Action shutDown={shutDownDevice} restart={restartDevice} deviceInfo={deviceInfo} />
+            <Action
+              shutDown={shutDownDevice}
+              restart={restartDevice}
+              program={programList}
+              deviceInfo={deviceInfo}
+            />
           }
         >
           <Row>
@@ -346,6 +368,9 @@ function ServerItem({ name = 'Server Name', url = 'ws://127.0.0.1:8000', device 
             <Col span={12}></Col>
           </Row>
         </Card>
+      </div>
+      <div>
+        <ProgramListModal config={{ entity: 'pogram' }} />
       </div>
       {/* <div>
         <Card title="CMD Device">

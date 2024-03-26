@@ -210,7 +210,7 @@ exports.deviceInfo = () => {
                 console.log("Update Device Info Success !");
             })
             .catch(function (error) {
-                console.log("Update Device Info Fall !");
+                console.log("Update Device Info Fall !", error);
             });
     
         });

@@ -14,8 +14,8 @@ const serverProcessSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
-  cpu: { type: Number, nullable: true },
-  memory: { type: Number, nullable: true },
+  cpu: { type: Object, nullable: true },
+  memory: { type: Object, nullable: true },
   disk: { type: Object, nullable: true },
 
   updated: {

@@ -8,7 +8,23 @@ const deviceController = require('@/controllers/appControllers/deviceController'
 const deviceProcessController = require('@/controllers/appControllers/deviceProcessController');
 const deviceHistoryController = require('@/controllers/appControllers/deviceHistoryController');
 const serverProcessController = require('@/controllers/appControllers/serverProcessController');
-
+const serverController = require('@/controllers/appControllers/serverController');
+const upsController = require('@/controllers/appControllers/upsController');
+const upsEventLogController = require('@/controllers/appControllers/upsEventLogController');
+const switchController = require('@/controllers/appControllers/switchController');
+const commonController = require('@/controllers/appControllers/commonController');
+// //_________________________________ API for server _____________________
+router.route('/server/pingAll').get(catchErrors(serverController.pingAllServer));
+// //_________________________________ API for switch _____________________
+router.route('/switch/pingAll').get(catchErrors(switchController.pingAllSwitch));
+// //_________________________________ API for ups _____________________
+router.route('/ups/pingAll').get(catchErrors(upsController.pingAllUps));
+router.route('/ups/snmp/:id/:oid').get(catchErrors(upsController.getData));
+router.route('/ups/getInfo/:id').get(catchErrors(upsController.getInfo));
+// //_________________________________ API for ups _____________________
+router.route('/ups-event-log/list').get(catchErrors(upsEventLogController.list));
+// //_________________________________ API common _____________________
+router.route('/common/pingIp/:ip4').get(catchErrors(commonController.pingIp));
 // //_________________________________ API for device process _____________________
 router.route('/device-process/create').post(catchErrors(deviceProcessController.create));
 router.route('/device-process/read/:id').get(catchErrors(deviceProcessController.read));
@@ -36,5 +52,6 @@ router.route('/server-process/delete/:id').delete(catchErrors(serverProcessContr
 router.route('/server-process/search').get(catchErrors(serverProcessController.search));
 router.route('/server-process/list').get(catchErrors(serverProcessController.list));
 router.route('/server-process/filter').get(catchErrors(serverProcessController.filter));
-
+router.route('/server-process/findIp/:ip4').get(catchErrors(serverProcessController.findIp));
+router.route('/app/server-process/findIp/:ip4').get(catchErrors(serverProcessController.findIpApp));
 module.exports = router;

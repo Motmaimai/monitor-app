@@ -4,7 +4,7 @@ import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
 import { request } from '@/request';
-import { arrayToString, hexString } from '@/utils/helpers';
+import { arrayToString, hexString, switchSpeed } from '@/utils/helpers';
 
 export default function InterfaceTable({
   entity = 'switch',
@@ -17,11 +17,6 @@ export default function InterfaceTable({
 
   const columns = [
     {
-      title: 'ifIndex',
-      dataIndex: '1',
-      key: '1',
-    },
-    {
       title: 'ifDescr',
       dataIndex: '2',
       key: '2',
@@ -30,19 +25,12 @@ export default function InterfaceTable({
       },
     },
     {
-      title: 'ifType',
-      dataIndex: '3',
-      key: '3',
-    },
-    {
-      title: 'ifMtu',
-      dataIndex: '4',
-      key: '4',
-    },
-    {
       title: 'ifSpeed',
       dataIndex: '5',
       key: '5',
+      render: (text) => {
+        return `${switchSpeed(text)}`;
+      },
     },
     {
       title: 'ifPhysAddress',
@@ -68,76 +56,6 @@ export default function InterfaceTable({
         return text == 1 ? 'up' : 'down';
       },
     },
-    {
-      title: 'ifLastChange',
-      dataIndex: '9',
-      key: '9',
-    },
-    {
-      title: 'ifInOctets',
-      dataIndex: '10',
-      key: '10',
-    },
-    {
-      title: 'ifInUcastPkts',
-      dataIndex: '11',
-      key: '11',
-    },
-    {
-      title: 'ifInNUcastPkts',
-      dataIndex: '12',
-      key: '12',
-    },
-    {
-      title: 'ifInDiscards',
-      dataIndex: '13',
-      key: '13',
-    },
-    {
-      title: 'ifInErrors',
-      dataIndex: '14',
-      key: '14',
-    },
-    {
-      title: 'ifInUnknownProtos',
-      dataIndex: '15',
-      key: '15',
-    },
-    {
-      title: 'ifOutOctets',
-      dataIndex: '16',
-      key: '16',
-    },
-    {
-      title: 'ifOutUcastPkts',
-      dataIndex: '17',
-      key: '17',
-    },
-    {
-      title: 'ifOutNUcastPkts',
-      dataIndex: '18',
-      key: '18',
-    },
-    {
-      title: 'ifOutDiscards',
-      dataIndex: '19',
-      key: '19',
-    },
-    {
-      title: 'ifOutErrors',
-      dataIndex: '20',
-      key: '20',
-    },
-    {
-      title: 'ifOutQLen',
-      dataIndex: '21',
-      key: '21',
-    },
-    {
-      title: 'ifSpecific',
-      dataIndex: '22',
-      key: '22',
-    },
   ];
 
   useEffect(() => {
@@ -154,13 +72,7 @@ export default function InterfaceTable({
       bordered={false}
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >
-      <Table
-        loading={loading}
-        key={`${uniqueId()}`}
-        scroll={{ x: 1300 }}
-        dataSource={datasource}
-        columns={columns}
-      />
+      <Table loading={loading} key={`${uniqueId()}`} dataSource={datasource} columns={columns} />
     </Card>
   );
 }

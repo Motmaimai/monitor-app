@@ -6,12 +6,15 @@ const { Content } = Layout;
 
 export default function DashboardLayout({ children }) {
   return (
-    <div
+    <Content
+      className="whiteBox shadow layoutPadding"
       style={{
-        marginLeft: 140,
+        width: '100%',
+        maxWidth: '100%',
+        flex: 'none',
       }}
     >
       {children}
-    </div>
+    </Content>
   );
 }

@@ -1,35 +1,45 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Col, Progress, Row, Table } from 'antd';
-import ServerCheckSheet from './components/ServerCheckSheet';
-import CountItem from './components/CountItem';
+import { Card, Col, Progress, Row, Table, Tabs } from 'antd';
 import useLanguage from '@/locale/useLanguage';
+import MapImage from './components/Map/MapImage';
+import MapGrid from './components/Map/MapGrid';
+import { DashboardLayout } from '@/layout';
+import MapImageTwo from './components/Map/MapImageTwo';
 
 export default function DashboardModule() {
   const translate = useLanguage();
 
+  const items = [
+    {
+      key: '1',
+      label: 'IT Room Map',
+      children: <MapImage />,
+    },
+    {
+      key: '2',
+      label: 'System Map',
+      children: <MapGrid />,
+    },
+    // {
+    //   key: '3',
+    //   label: 'Report',
+    //   children: <ReportSystem />,
+    // },
+    {
+      key: '4',
+      label: 'IT Room Map 2',
+      children: <MapImageTwo />,
+    },
+  ];
+  const onChange = (key) => {
+    console.log(key);
+  };
+
   return (
     <>
-      <Row gutter={16}>
-        <Col span={6}>
-          <CountItem entity="server" name={translate('server')} />
-        </Col>
-        <Col span={6}>
-          <CountItem entity="device" name={translate('device')} />
-        </Col>
-        <Col span={6}>
-          <CountItem entity="switch" name={translate('switch')} />
-        </Col>
-        <Col span={6}>
-          <CountItem entity="ups" name={translate('ups')} />
-        </Col>
-      </Row>
-      <Row gutter={16} style={{ marginTop: '20px' }}>
-        <Col span={24}>
-          <Card title={translate('server_check_sheet')} bordered={false}>
-            <ServerCheckSheet />
-          </Card>
-        </Col>
-      </Row>
+      <DashboardLayout>
+        <Tabs tabPosition="left" defaultActiveKey="1" items={items} onChange={onChange} />
+      </DashboardLayout>
     </>
   );
 }

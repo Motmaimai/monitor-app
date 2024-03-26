@@ -277,5 +277,18 @@ const request = {
       return errorHandler(error);
     }
   },
+
+  map: async ({ key }) => {
+    try {
+      const response = await axios.get('/map/findKey/' + key);
+      successHandler(response, {
+        notifyOnSuccess: false,
+        notifyOnFailed: true,
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error);
+    }
+  },
 };
 export default request;

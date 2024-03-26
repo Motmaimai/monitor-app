@@ -19,11 +19,19 @@ const switchSchema = new mongoose.Schema({
     trim: true,
     required: true,
   },
+  location: {
+    type: Number,
+    trim: true,
+  },
   part: {
     type: mongoose.Schema.ObjectId,
     ref: 'Part',
     required: true,
     autopopulate: true,
+  },
+  location: {
+    type: Number,
+    trim: true,
   },
   mib_tree: [
     {

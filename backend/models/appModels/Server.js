@@ -14,6 +14,15 @@ const serverSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
+  title: {
+    type: String,
+    trim: true,
+    required: true,
+  },
+  location: {
+    type: Number,
+    trim: true,
+  },
   manufacturer: {
     type: String,
     trim: true,

@@ -54,6 +54,10 @@ export default function Server() {
       dataIndex: 'created',
       render: (date) => dayjs(date).format('DD/MM/YYYY'),
     },
+    {
+      title: translate('location'),
+      dataIndex: 'location',
+    },
   ];
 
   const entity = 'server';

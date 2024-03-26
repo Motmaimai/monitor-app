@@ -35,6 +35,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build --mode production",
+    "build:server": "vite build --mode server",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "dev:remote": "cross-env VITE_DEV_REMOTE=remote npm run dev"

@@ -6,19 +6,18 @@ import { request } from '@/request';
 import { stringConnect, stringToGauge, switchReason, timeToMinutes } from '@/utils/helpers';
 
 // String View Data
-function StringView({ entity, selectedItem, type, oid }) {
+function StringView({ data, type }) {
   const [value, setValue] = useState(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    request.get({ entity: `${entity}/snmp/${selectedItem?._id}/${oid}` }).then((response) => {
-      switchValue(type, response.result);
-      setLoading(false);
-    });
-  }, []);
+    switchValue(data, type);
+  }, [data, type]);
 
-  const switchValue = (type, data) => {
+  const switchValue = (data, type) => {
     let result = null;
+    if (data == undefined) {
+      return null;
+    }
     switch (type) {
       case 'string':
         result = data;
@@ -85,8 +84,20 @@ function StringView({ entity, selectedItem, type, oid }) {
 
 export default function UpsStatusView({ entity = 'ups', selectedItem }) {
   const translate = useLanguage();
-  const [datasource, setDataSource] = useState([]);
+  const [ups, setUps] = useState();
 
+  const upsGetInfo = () => {
+    let url = `/ups/getInfo/${selectedItem._id}`;
+    request.get({ entity: url }).then((res) => {
+      if (res.success) {
+        setUps(res.result);
+      }
+    });
+  };
+
+  useEffect(() => {
+    upsGetInfo();
+  }, []);
   return (
     <>
       <Card title={translate('general_ups_monitoring_info')}>
@@ -94,12 +105,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           <Col className="gutter-row" span={8}>
             <b>{translate('ups_type')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="string"
-                oid="1.3.6.1.4.1.318.1.1.1.1.1.1.0"
-              />
+              <StringView data={ups?.type} type="string" />
             </p>
           </Col>
         </Row>
@@ -109,46 +115,26 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           <Col className="gutter-row" span={8}>
             <b>{translate('battery_capacity')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="gauge"
-                oid="1.3.6.1.4.1.318.1.1.1.2.3.1.0"
-              />
+              <StringView data={ups?.battery?.capacity} type="gauge" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('battery_temperature')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="gauge-c"
-                oid="1.3.6.1.4.1.318.1.1.1.2.3.2.0"
-              />
+              <StringView data={ups?.battery?.temperature} type="gauge-c" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('runtime_remaining')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="time"
-                oid="1.3.6.1.4.1.318.1.1.1.2.2.3.0"
-              />
+              <StringView data={ups?.battery?.runtime} type="time" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('battery_replace')}</b>
             <p>
               <Tag color="orange">
-                <StringView
-                  entity={entity}
-                  selectedItem={selectedItem}
-                  type="tag-reason-true-false"
-                  oid="1.3.6.1.4.1.318.1.1.1.2.2.4.0"
-                />
+                <StringView data={ups?.battery?.replace} type="tag-reason-true-false" />
               </Tag>
             </p>
           </Col>
@@ -160,35 +146,20 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           <Col className="gutter-row" span={8}>
             <b>{translate('input_voltage')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="connect-b"
-                oid="1.3.6.1.4.1.318.1.1.1.3.2.1.0"
-              />
+              <StringView data={ups?.input?.voltage} type="connect-b" />
             </p>
           </Col>
 
           <Col className="gutter-row" span={8}>
             <b>{translate('input_frequency')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="connect-c"
-                oid="1.3.6.1.4.1.318.1.1.1.3.2.4.0"
-              />
+              <StringView data={ups?.input?.frequency} type="connect-c" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('reason_for_last_transfer')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="switch-reason"
-                oid="1.3.6.1.4.1.318.1.1.1.3.2.5.0"
-              />
+              <StringView data={ups?.input?.reason} type="switch-reason" />
             </p>
           </Col>
         </Row>
@@ -198,45 +169,25 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           <Col className="gutter-row" span={8}>
             <b>{translate('output_voltage')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="connect-b"
-                oid="1.3.6.1.4.1.318.1.1.1.4.2.1.0"
-              />
+              <StringView data={ups?.output?.voltage} type="connect-b" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('output_frequency')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="connect-c"
-                oid="1.3.6.1.4.1.318.1.1.1.4.2.2.0"
-              />
+              <StringView data={ups?.output?.frequency} type="connect-c" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('output_load')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="connect-a"
-                oid="1.3.6.1.4.1.318.1.1.1.4.2.3.0"
-              />
+              <StringView data={ups?.output?.load} type="connect-a" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('output_current')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="connect-d"
-                oid="1.3.6.1.4.1.318.1.1.1.4.2.4.0"
-              />
+              <StringView data={ups?.output?.current} type="connect-d" />
             </p>
           </Col>
         </Row>
@@ -246,34 +197,19 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           <Col className="gutter-row" span={8}>
             <b>{translate('comms')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="tag-comms-true-false"
-                oid="1.3.6.1.4.1.318.1.1.1.8.1.0"
-              />
+              <StringView data={ups?.diagnostics?.comms} type="tag-comms-true-false" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('last_self_test_result')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="tag-test-true-false"
-                oid="1.3.6.1.4.1.318.1.1.1.7.2.3.0"
-              />
+              <StringView data={ups?.diagnostics?.test_result} type="tag-test-true-false" />
             </p>
           </Col>
           <Col className="gutter-row" span={8}>
             <b>{translate('last_self_test_date')}</b>
             <p>
-              <StringView
-                entity={entity}
-                selectedItem={selectedItem}
-                type="string"
-                oid="1.3.6.1.4.1.318.1.1.1.7.2.4.0"
-              />
+              <StringView data={ups?.diagnostics?.test_date} type="string" />
             </p>
           </Col>
         </Row>

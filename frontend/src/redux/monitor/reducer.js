@@ -53,8 +53,15 @@ const INITIAL_STATE = {
     isLoading: false,
     isSuccess: false,
   },
+  map: {
+    result: null,
+    isLoading: false,
+    isSuccess: false,
+  },
   listAll: {
     result: null,
+    isLoading: false,
+    isSuccess: false,
   },
 };
 
@@ -109,6 +116,8 @@ const erpReducer = (state = INITIAL_STATE, action) => {
         ...state,
         [keyState]: {
           result: payload,
+          isLoading: false,
+          isSuccess: true,
         },
       };
     case actionTypes.CONFIRM_ACTION:
@@ -124,6 +133,15 @@ const erpReducer = (state = INITIAL_STATE, action) => {
         ...state,
         [keyState]: {
           ...INITIAL_STATE[keyState],
+        },
+      };
+    case actionTypes.MAP_ITEM:
+      return {
+        ...state,
+        [keyState]: {
+          result: payload,
+          isLoading: true,
+          isSuccess: true,
         },
       };
     default:

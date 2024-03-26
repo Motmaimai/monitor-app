@@ -238,4 +238,53 @@ export const monitor = {
         });
       }
     },
+  programList:
+    ({ data }) =>
+    async (dispatch) => {
+      dispatch({
+        type: actionTypes.REQUEST_LOADING,
+        keyState: 'program-list',
+        payload: null,
+      });
+
+      if (data.success === true) {
+        console.log(data);
+        dispatch({
+          type: actionTypes.LIST_ALL_ACTION,
+          keyState: 'listAll',
+          payload: data.result,
+        });
+      } else {
+        dispatch({
+          type: actionTypes.REQUEST_FAILED,
+          keyState: 'listAll',
+          payload: null,
+        });
+      }
+    },
+  map:
+    ({ key }) =>
+    async (dispatch) => {
+      dispatch({
+        type: actionTypes.REQUEST_LOADING,
+        keyState: 'map',
+        payload: null,
+      });
+
+      let data = await request.map({ key });
+
+      if (data.success === true) {
+        dispatch({
+          keyState: 'map',
+          type: actionTypes.MAP_ITEM,
+          payload: data.result,
+        });
+      } else {
+        dispatch({
+          type: actionTypes.REQUEST_FAILED,
+          keyState: 'map',
+          payload: null,
+        });
+      }
+    },
 };

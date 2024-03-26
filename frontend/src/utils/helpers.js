@@ -259,3 +259,14 @@ export function switchReason(data) {
       return 'Excessive input voltage fluctuation';
   }
 }
+
+export function switchSpeed(data) {
+  switch (data) {
+    case 100000000:
+      return 'a-100';
+    case 1000000000:
+      return 'a-1000';
+    default:
+      return '';
+  }
+}

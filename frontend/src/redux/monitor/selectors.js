@@ -19,3 +19,5 @@ export const selectReadItem = createSelector([selectMonitor], (monitor) => monit
 export const selectDeletedItem = createSelector([selectMonitor], (monitor) => monitor.delete);
 
 export const selectSearchedItems = createSelector([selectMonitor], (monitor) => monitor.search);
+
+export const selectMapItems = createSelector([selectMonitor], (monitor) => monitor.map);

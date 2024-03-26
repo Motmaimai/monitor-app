@@ -22,8 +22,14 @@ const getData = async (req, res) => {
     session.get([oid], (error, varbinds) => {
       if (error) {
         session.close();
-        return res.status(500).json({
-          success: false,
+        // return res.status(500).json({
+        //   success: false,
+        //   result: null,
+        //   message: 'SNMP GET Error',
+        //   error: error,
+        // });
+        return res.status(200).json({
+          success: true,
           result: null,
           message: 'SNMP GET Error',
           error: error,

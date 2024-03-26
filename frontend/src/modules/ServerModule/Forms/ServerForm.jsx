@@ -35,6 +35,20 @@ function LoadServerForm({ current = null }) {
         </Col>
         <Col className="gutter-row" span={12}>
           <Form.Item
+            label={translate('title')}
+            name="title"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+
+        <Col className="gutter-row" span={12}>
+          <Form.Item
             name="part"
             label={translate('part')}
             rules={[
@@ -43,12 +57,20 @@ function LoadServerForm({ current = null }) {
               },
             ]}
           >
-            <AutoCompleteAsync
-              entity={'part'}
-              displayLabels={['name']}
-              searchFields={'name'}
-              // onUpdateValue={autoCompleteUpdate}
-            />
+            <AutoCompleteAsync entity={'part'} displayLabels={['name']} searchFields={'name'} />
+          </Form.Item>
+        </Col>
+        <Col className="gutter-row" span={12}>
+          <Form.Item
+            label={translate('location')}
+            name="location"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input type="number" />
           </Form.Item>
         </Col>
       </Row>

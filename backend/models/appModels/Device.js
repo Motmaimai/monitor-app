@@ -46,7 +46,6 @@ const deviceSchema = new mongoose.Schema({
   part: {
     type: mongoose.Schema.ObjectId,
     ref: 'Part',
-    required: true,
     autopopulate: true,
   },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },

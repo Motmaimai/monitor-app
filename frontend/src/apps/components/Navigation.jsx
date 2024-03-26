@@ -59,13 +59,25 @@ function Sidebar({ collapsible }) {
     {
       key: 'server',
       icon: <CloudServerOutlined />,
-      label: <Link to={'/server'}>{translate('server')}</Link>,
+      label: translate('server'),
+      children: [
+        {
+          key: 'index',
+          label: <Link to={'/server'}>{translate('list')}</Link>,
+          icon: <OrderedListOutlined />,
+        },
+        {
+          key: 'process',
+          label: <Link to={'/server/process'}>{translate('process')}</Link>,
+          icon: <NotificationOutlined />,
+        },
+      ],
     },
-    {
-      key: 'device',
-      icon: <WindowsOutlined />,
-      label: <Link to={'/device'}>{translate('device')}</Link>,
-    },
+    // {
+    //   key: 'device',
+    //   icon: <WindowsOutlined />,
+    //   label: <Link to={'/device'}>{translate('device')}</Link>,
+    // },
     {
       key: 'switch',
       icon: <SwapOutlined />,
@@ -89,16 +101,16 @@ function Sidebar({ collapsible }) {
       ],
     },
 
-    {
-      key: 'part',
-      icon: <ApartmentOutlined />,
-      label: <Link to={'/part'}>{translate('part')}</Link>,
-    },
-    {
-      key: 'employee',
-      icon: <UserOutlined />,
-      label: <Link to={'/employee'}>{translate('employee')}</Link>,
-    },
+    // {
+    //   key: 'part',
+    //   icon: <ApartmentOutlined />,
+    //   label: <Link to={'/part'}>{translate('part')}</Link>,
+    // },
+    // {
+    //   key: 'employee',
+    //   icon: <UserOutlined />,
+    //   label: <Link to={'/employee'}>{translate('employee')}</Link>,
+    // },
     {
       key: 'admin',
       icon: <TeamOutlined />,
@@ -117,14 +129,14 @@ function Sidebar({ collapsible }) {
           key: 'emailTemplates',
           label: <Link to={'/email'}>{translate('email_templates')}</Link>,
         },
-        {
-          key: 'advancedSettings',
-          label: <Link to={'/settings/advanced'}>{translate('advanced_settings')}</Link>,
-        },
-        {
-          key: 'softwareCheck',
-          label: <Link to={'/software-check'}>{translate('software_check')}</Link>,
-        },
+        // {
+        //   key: 'advancedSettings',
+        //   label: <Link to={'/settings/advanced'}>{translate('advanced_settings')}</Link>,
+        // },
+        // {
+        //   key: 'softwareCheck',
+        //   label: <Link to={'/software-check'}>{translate('software_check')}</Link>,
+        // },
       ],
     },
   ];
@@ -167,15 +179,14 @@ function Sidebar({ collapsible }) {
       theme={'light'}
     >
       <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-        <img src={companyLogo} alt="Logo" style={{ height: '40px' }} />
-
-        {!showLogoApp && (
+        <img src={companyLogo} alt="Logo" style={{ width: '100%', height: '100%' }} />
+        {/* {!showLogoApp && (
           <img
             src={logoText}
             alt="Logo"
             style={{ marginTop: '3px', marginLeft: '10px', height: '29px' }}
           />
-        )}
+        )} */}
       </div>
       <Menu items={items} mode="inline" theme={'light'} />
     </Sider>

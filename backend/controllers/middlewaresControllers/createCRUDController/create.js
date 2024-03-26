@@ -1,7 +1,6 @@
 const create = async (Model, req, res) => {
   try {
     // Creating a new document in the collection
-
     const result = await new Model(req.body).save();
 
     // Returning successfull response

@@ -294,6 +294,7 @@ const lang = {
   collect_device_history_information: 'Collect device history information',
   click_my_download_monitor_app_client: 'Click my download monitor app client !',
   username: 'Username',
+  it_room: 'IT Room',
 };
 
 export default lang;

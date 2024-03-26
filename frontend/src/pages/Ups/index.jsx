@@ -22,6 +22,10 @@ export default function Ups() {
       dataIndex: 'ip4',
     },
     {
+      title: translate('title'),
+      dataIndex: 'title',
+    },
+    {
       title: translate('status'),
       key: 'hide',
       render: (_, record) => {
@@ -31,6 +35,10 @@ export default function Ups() {
     {
       title: translate('part'),
       dataIndex: ['part', 'name'],
+    },
+    {
+      title: translate('location'),
+      dataIndex: 'location',
     },
     {
       title: translate('created'),
@@ -59,13 +67,7 @@ export default function Ups() {
     searchConfig,
     entityDisplayLabels,
   };
-  const extra = [
-    {
-      label: translate('event_log'),
-      key: 'event-log',
-      icon: <EditOutlined />,
-    },
-  ];
+  const extra = [];
   return <UpsDataTableModule config={config} extra={extra} />;
 }
 

@@ -9,6 +9,7 @@ import IPAddressTable from './IPAddressTable';
 import InterfaceTable from './InterfaceTable';
 import UpsStatusView from './UpsStatusView';
 import HistoryTable from './HistoryTable';
+import EventLog from './EventLog';
 
 function SNMPView({ entity, selectedItem, data }) {
   useEffect(() => {
@@ -146,14 +147,15 @@ export default function MonitorUpsItem({ config, selectedItem }) {
             );
           })}
         <Col className="gutter-row" span={24}>
-          <HistoryTable selectedItem={selectedItem} />
+          {/* <HistoryTable selectedItem={selectedItem} /> */}
+          <EventLog selectedItem={selectedItem} />
         </Col>
-        <Col className="gutter-row" span={24}>
+        {/* <Col className="gutter-row" span={24}>
           <InterfaceTable entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.2.2" />
         </Col>
         <Col className="gutter-row" span={24}>
           <IPAddressTable entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.4.22" />
-        </Col>
+        </Col> */}
       </Row>
     </Card>
   );

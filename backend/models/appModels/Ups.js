@@ -10,6 +10,15 @@ const upsSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
+  title: {
+    type: String,
+    trim: true,
+    required: true,
+  },
+  location: {
+    type: Number,
+    trim: true,
+  },
   model: {
     type: String,
     trim: true,
@@ -55,21 +64,46 @@ const upsSchema = new mongoose.Schema({
   },
   login_url: {
     type: String,
-    required: true,
+    required: false,
   },
   pref_language: {
     type: String,
-    required: true,
+    required: false,
   },
   login_username: {
     type: String,
+    required: false,
   },
   login_password: {
     type: String,
+    required: false,
   },
   login_submit: {
     type: String,
+    required: false,
   },
+
+  type: {
+    type: String,
+    required: false,
+  },
+  battery: {
+    type: Object,
+    required: false,
+  },
+  input: {
+    type: Object,
+    required: false,
+  },
+  output: {
+    type: Object,
+    required: false,
+  },
+  diagnostics: {
+    type: Object,
+    required: false,
+  },
+
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 
   updated: {

@@ -3,7 +3,7 @@ const express = require('express');
 const { catchErrors } = require('@/handlers/errorHandlers');
 
 const router = express.Router();
-
+const { singleStorageUpload, setFilePathToBody } = require('@/middlewares/uploadMiddleware');
 const { hasPermission } = require('@/middlewares/permission');
 
 const employeeController = require('@/controllers/appControllers/employeeController');
@@ -19,7 +19,9 @@ const upsNotificationController = require('@/controllers/appControllers/upsNotif
 const serverController = require('@/controllers/appControllers/serverController');
 const serverProcessController = require('@/controllers/appControllers/serverProcessController');
 const partController = require('@/controllers/appControllers/partController');
+const mapController = require('@/controllers/appControllers/mapController');
 const softwareCheckController = require('@/controllers/appControllers/softwareCheckController');
+const commonController = require('@/controllers/appControllers/commonController');
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -142,6 +144,9 @@ router.route('/switch/ping/:id').get(hasPermission('read'), catchErrors(switchCo
 router
   .route('/switch/countPart/:part')
   .get(hasPermission('read'), catchErrors(switchController.countPart));
+router
+  .route('/switch/pingAll')
+  .get(hasPermission('read'), catchErrors(switchController.pingAllSwitch));
 // //_________________________________ API for ups _____________________
 router.route('/ups/create').post(hasPermission('create'), catchErrors(upsController.create));
 router.route('/ups/read/:id').get(hasPermission('read'), catchErrors(upsController.read));
@@ -152,6 +157,7 @@ router.route('/ups/list').get(hasPermission('read'), catchErrors(upsController.l
 router.route('/ups/filter').get(hasPermission('read'), catchErrors(upsController.filter));
 router.route('/ups/listAll').get(hasPermission('read'), catchErrors(upsController.listAll));
 router.route('/ups/snmp/:id/:oid').get(hasPermission('read'), catchErrors(upsController.getData));
+router.route('/ups/getInfo/:id').get(hasPermission('read'), catchErrors(upsController.getInfo));
 router
   .route('/ups/snmp/table-view/:id/:oid')
   .get(hasPermission('read'), catchErrors(upsController.tableView));
@@ -159,9 +165,11 @@ router
 router.route('/ups/html/login/:id').post(hasPermission('read'), catchErrors(upsController.login));
 router.route('/ups/html/table/:id').post(hasPermission('read'), catchErrors(upsController.table));
 router.route('/ups/ping/:id').get(hasPermission('read'), catchErrors(upsController.ping));
+router.route('/ups/pingAll').get(hasPermission('read'), catchErrors(upsController.pingAllUps));
 router
   .route('/ups/countPart/:part')
   .get(hasPermission('read'), catchErrors(upsController.countPart));
+router.route('/ups/findIp/:ip4').get(hasPermission('read'), catchErrors(upsController.findIp));
 // //_________________________________ API for ups event log _____________________
 router
   .route('/ups-event-log/create')
@@ -230,6 +238,9 @@ router.route('/server/ping/:id').get(hasPermission('read'), catchErrors(serverCo
 router
   .route('/server/countPart/:part')
   .get(hasPermission('read'), catchErrors(serverController.countPart));
+router
+  .route('/server/pingAll')
+  .get(hasPermission('read'), catchErrors(serverController.pingAllServer));
 // //_________________________________ API for server process _____________________
 router
   .route('/server-process/create')
@@ -320,5 +331,32 @@ router
 router
   .route('/software-check/listAll')
   .get(hasPermission('read'), catchErrors(softwareCheckController.listAll));
-
+// //_________________________________ API for map _____________________
+router
+  .route('/map/create')
+  .post(
+    hasPermission(),
+    singleStorageUpload({ entity: 'map', fieldName: 'file' }),
+    setFilePathToBody('photo'),
+    catchErrors(mapController.create)
+  );
+router.route('/map/read/:id').get(hasPermission('read'), catchErrors(mapController.read));
+router
+  .route('/map/update/:id')
+  .patch(
+    hasPermission(),
+    singleStorageUpload({ entity: 'map', fieldName: 'file' }),
+    setFilePathToBody('photo'),
+    catchErrors(mapController.update)
+  );
+router.route('/map/delete/:id').delete(hasPermission('delete'), catchErrors(mapController.delete));
+router.route('/map/search').get(hasPermission('read'), catchErrors(mapController.search));
+router.route('/map/list').get(hasPermission('read'), catchErrors(mapController.list));
+router.route('/map/filter').get(hasPermission('read'), catchErrors(mapController.filter));
+router.route('/map/listAll').get(hasPermission('read'), catchErrors(mapController.listAll));
+router.route('/map/findKey/:key').get(hasPermission('read'), catchErrors(mapController.findKey));
+// //_________________________________ API for common _____________________
+router
+  .route('/common/pingIp/:ip4')
+  .get(hasPermission('read'), catchErrors(commonController.pingIp));
 module.exports = router;

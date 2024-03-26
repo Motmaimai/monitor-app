@@ -382,6 +382,7 @@ const lang = {
   collect_device_history_information: 'Thu thập thông tin lịch sử thiết bị',
   click_my_download_monitor_app_client: 'Nhấn vào để tải ứng dụng giám sát thiết bị máy khách !',
   username: 'Tên tài khoản',
+  it_room: 'Phòng IT',
 };
 
 export default lang;
