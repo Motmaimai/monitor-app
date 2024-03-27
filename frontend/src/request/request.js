@@ -290,5 +290,29 @@ const request = {
       return errorHandler(error);
     }
   },
+  pingMap: async ({ key }) => {
+    try {
+      const response = await axios.get('/map/pingAll/' + key);
+      successHandler(response, {
+        notifyOnSuccess: false,
+        notifyOnFailed: true,
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error);
+    }
+  },
+  snmp: async ({ entity, id, oid }) => {
+    try {
+      const response = await axios.get(`/${entity}/snmp/${id}/${oid}`);
+      successHandler(response, {
+        notifyOnSuccess: false,
+        notifyOnFailed: true,
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error);
+    }
+  },
 };
 export default request;

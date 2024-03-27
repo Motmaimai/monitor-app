@@ -13,7 +13,7 @@ export default function DashboardModule() {
     {
       key: '1',
       label: 'IT Room Map',
-      children: <MapImage />,
+      children: <MapImageTwo />,
     },
     {
       key: '2',
@@ -25,12 +25,13 @@ export default function DashboardModule() {
     //   label: 'Report',
     //   children: <ReportSystem />,
     // },
-    {
-      key: '4',
-      label: 'IT Room Map 2',
-      children: <MapImageTwo />,
-    },
+    // {
+    //   key: '4',
+    //   label: 'IT Room Map 2',
+    //   children: <MapImage />,
+    // },
   ];
+
   const onChange = (key) => {
     console.log(key);
   };

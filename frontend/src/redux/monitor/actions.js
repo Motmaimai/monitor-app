@@ -287,4 +287,54 @@ export const monitor = {
         });
       }
     },
+  pingMap:
+    ({ key }) =>
+    async (dispatch) => {
+      dispatch({
+        type: actionTypes.REQUEST_LOADING,
+        keyState: 'pingMap',
+        payload: null,
+      });
+
+      let data = await request.pingMap({ key });
+
+      if (data.success === true) {
+        dispatch({
+          keyState: 'pingMap',
+          type: actionTypes.PING_MAP,
+          payload: data.result,
+        });
+      } else {
+        dispatch({
+          type: actionTypes.REQUEST_FAILED,
+          keyState: 'pingMap',
+          payload: null,
+        });
+      }
+    },
+  snmp:
+    ({ entity, id, oid }) =>
+    async (dispatch) => {
+      dispatch({
+        type: actionTypes.REQUEST_LOADING,
+        keyState: 'snmp',
+        payload: null,
+      });
+
+      let data = await request.snmp({ entity, id, oid });
+
+      if (data.success === true) {
+        dispatch({
+          keyState: 'snmp',
+          type: actionTypes.SNMP,
+          payload: data.result,
+        });
+      } else {
+        dispatch({
+          type: actionTypes.REQUEST_FAILED,
+          keyState: 'snmp',
+          payload: null,
+        });
+      }
+    },
 };

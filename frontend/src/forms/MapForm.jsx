@@ -1,5 +1,17 @@
 import React, { useEffect, useRef } from 'react';
-import { Button, Card, Col, Form, Input, Row, Upload, message } from 'antd';
+import {
+  Button,
+  Card,
+  Col,
+  Divider,
+  Form,
+  Input,
+  Row,
+  Select,
+  Switch,
+  Upload,
+  message,
+} from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 import { DeleteOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
@@ -67,6 +79,19 @@ export default function PartForm({ current = null }) {
             <Input type="number" />
           </Form.Item>
         </Col>
+        <Col className="gutter-row" span={12}>
+          <Form.Item
+            name="isMobile"
+            label={translate('is_mobile')}
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Switch checkedChildren="IsMobile" unCheckedChildren="NotIsMobile" defaultChecked />
+          </Form.Item>
+        </Col>
       </Row>
       <Form.Item
         name="file"
@@ -117,6 +142,7 @@ const PointTree = ({ field, remove, current = null }) => {
   const translate = useLanguage();
   return (
     <Row gutter={[12, 12]} style={{ position: 'relative' }}>
+      <Divider />
       <Col className="gutter-row" span={12}>
         <Form.Item
           label={translate('title')}
@@ -143,7 +169,7 @@ const PointTree = ({ field, remove, current = null }) => {
           <Input placeholder={translate('ip4')} />
         </Form.Item>
       </Col>
-      <Col className="gutter-row" span={12}>
+      <Col className="gutter-row" span={6}>
         <Form.Item
           label={translate('x')}
           name={[field.name, 'x']}
@@ -156,7 +182,7 @@ const PointTree = ({ field, remove, current = null }) => {
           <Input type="number" placeholder={translate('x')} />
         </Form.Item>
       </Col>
-      <Col className="gutter-row" span={12}>
+      <Col className="gutter-row" span={6}>
         <Form.Item
           label={translate('y')}
           name={[field.name, 'y']}
@@ -167,6 +193,23 @@ const PointTree = ({ field, remove, current = null }) => {
           ]}
         >
           <Input type="number" placeholder={translate('y')} />
+        </Form.Item>
+      </Col>
+      <Col className="gutter-row" span={12}>
+        <Form.Item
+          label={translate('type')}
+          name={[field.name, 'type']}
+          rules={[
+            {
+              required: true,
+            },
+          ]}
+        >
+          <Select>
+            <Select.Option value="switch">{translate('switch')}</Select.Option>
+            <Select.Option value="ups">{translate('ups')}</Select.Option>
+            <Select.Option value="server">{translate('server')}</Select.Option>
+          </Select>
         </Form.Item>
       </Col>
       <div style={{ position: 'absolute', right: '-20px', top: '35px' }}>

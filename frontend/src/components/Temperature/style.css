@@ -1,0 +1,33 @@
+.temperature {
+  display: flex;
+  flex-wrap: wrap;
+  width: 95px;
+  border: solid 1px #ccc;
+  border-radius: 10px;
+  position: absolute;
+  z-index: 2;
+}
+.temperature .image-icon.icon-case-1 {
+  background-image: url('../../style/images/temperature/case-1.png');
+}
+.temperature .image-icon.icon-case-2 {
+  background-image: url('../../style/images/temperature/case-2.png');
+}
+.temperature .image-icon.icon-case-3 {
+  background-image: url('../../style/images/temperature/case-3.png');
+}
+.temperature .image-icon {
+  background-size: contain;
+  background-repeat: no-repeat;
+  width: 40px;
+  height: 60px;
+  background-position: bottom;
+}
+.temperature .label {
+  width: 50px;
+  display: flex;
+  align-items: end;
+}
+.temperature .label p {
+  margin: 0px;
+}

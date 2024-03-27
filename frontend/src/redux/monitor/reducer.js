@@ -58,7 +58,17 @@ const INITIAL_STATE = {
     isLoading: false,
     isSuccess: false,
   },
+  pingMap: {
+    result: null,
+    isLoading: false,
+    isSuccess: false,
+  },
   listAll: {
+    result: null,
+    isLoading: false,
+    isSuccess: false,
+  },
+  snmp: {
     result: null,
     isLoading: false,
     isSuccess: false,
@@ -140,7 +150,25 @@ const erpReducer = (state = INITIAL_STATE, action) => {
         ...state,
         [keyState]: {
           result: payload,
-          isLoading: true,
+          isLoading: false,
+          isSuccess: true,
+        },
+      };
+    case actionTypes.PING_MAP:
+      return {
+        ...state,
+        [keyState]: {
+          result: payload,
+          isLoading: false,
+          isSuccess: true,
+        },
+      };
+    case actionTypes.SNMP:
+      return {
+        ...state,
+        [keyState]: {
+          result: payload,
+          isLoading: false,
           isSuccess: true,
         },
       };

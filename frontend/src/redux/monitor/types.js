@@ -13,3 +13,5 @@ export const RESET_ACTION = 'MONITOR_RESET_ACTION';
 export const CONFIRM_ACTION = 'MONITOR_CONFIRM_ACTION';
 
 export const MAP_ITEM = 'MONITOR_MAP_ITEM';
+export const PING_MAP = 'MONITOR_PING_MAP';
+export const SNMP = 'MONITOR_SNMP';

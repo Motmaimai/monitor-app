@@ -38,16 +38,6 @@ export default function MapImage() {
   };
   return (
     <>
-      <div className="bg-layout">
-        <img
-          src={image}
-          alt="Map"
-          className="map-image"
-          width={mapResult?.width}
-          height={mapResult?.height}
-        />
-        <div className="room room">{html}</div>
-      </div>
       <div className="note-layout">
         <div className="group">
           <div className="note-point active"></div>
@@ -63,6 +53,18 @@ export default function MapImage() {
             unCheckedChildren={translate('not_auto')}
             onChange={handIsAuto}
           />
+        </div>
+      </div>
+      <div className="bg-layout">
+        <div className="room">
+          <img
+            src={image}
+            alt="Map"
+            className="map-image"
+            width={mapResult?.width}
+            height={mapResult?.height}
+          />
+          {html}
         </div>
       </div>
     </>

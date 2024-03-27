@@ -18,45 +18,21 @@ export default function Server() {
       title: translate('ip4'),
       dataIndex: 'ip4',
     },
+
+    {
+      title: translate('title'),
+      dataIndex: 'title',
+    },
+    {
+      title: translate('mac'),
+      dataIndex: 'title',
+    },
     {
       title: translate('status'),
       key: 'hide',
       render: (_, record) => {
         return <PingServer key={uniqueId()} config={config} id={record._id} />;
       },
-    },
-    {
-      title: translate('mac'),
-      dataIndex: 'mac',
-    },
-    {
-      title: translate('part'),
-      dataIndex: ['part', 'name'],
-    },
-    {
-      title: translate('manufacturer'),
-      dataIndex: 'manufacturer',
-    },
-    {
-      title: translate('model'),
-      dataIndex: 'model',
-    },
-    {
-      title: translate('serial'),
-      dataIndex: 'serial',
-    },
-    {
-      title: translate('sku'),
-      dataIndex: 'sku',
-    },
-    {
-      title: translate('created'),
-      dataIndex: 'created',
-      render: (date) => dayjs(date).format('DD/MM/YYYY'),
-    },
-    {
-      title: translate('location'),
-      dataIndex: 'location',
     },
   ];
 

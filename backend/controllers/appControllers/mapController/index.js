@@ -2,7 +2,9 @@ const createCRUDController = require('@/controllers/middlewaresControllers/creat
 const methods = createCRUDController('Map');
 
 const findKey = require('./findKey');
+const pingAllMap = require('./pingAll');
 
 methods.findKey = findKey;
+methods.pingAll = pingAllMap;
 
 module.exports = methods;

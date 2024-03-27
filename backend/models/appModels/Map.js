@@ -40,8 +40,16 @@ const mapSchema = new mongoose.Schema({
       y: {
         type: Number,
       },
+      type: {
+        type: String,
+        enum: ['ups', 'switch', 'server'],
+      },
     },
   ],
+  isMobile: {
+    type: Boolean,
+    default: false,
+  },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
   updated: {
     type: Date,

@@ -5,7 +5,13 @@ const paginatedList = async (Model, req, res) => {
   let search = { $and: [] };
 
   for (let param in params) {
-    if (param != 'page' && param != 'items' && param != 'created' && param != 'ups') {
+    if (
+      param != 'page' &&
+      param != 'items' &&
+      param != 'created' &&
+      param != 'ups' &&
+      param != 'isMobile'
+    ) {
       search.$and.push({ [param]: { $regex: new RegExp(params[param], 'i') } });
     }
     if (param == 'created') {
@@ -20,6 +26,11 @@ const paginatedList = async (Model, req, res) => {
           },
         });
       }
+    }
+    if (param == 'isMobile') {
+      search.$and.push({
+        isMobile: params[param],
+      });
     }
     if (param == 'ups') {
       search.$and.push({

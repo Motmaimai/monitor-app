@@ -19,6 +19,10 @@ const switchSchema = new mongoose.Schema({
     trim: true,
     required: true,
   },
+  mac: {
+    type: String,
+    trim: true,
+  },
   location: {
     type: Number,
     trim: true,

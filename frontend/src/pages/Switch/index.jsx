@@ -21,20 +21,19 @@ export default function Switch() {
       dataIndex: 'ip4',
     },
     {
-      title: translate('status'),
-      key: 'hide',
-      render: (_, record) => {
-        return <PingSwitch key={uniqueId()} config={config} id={record._id} />;
-      },
+      title: translate('mac'),
+      dataIndex: 'mac',
     },
     {
       title: translate('title'),
       dataIndex: 'title',
     },
     {
-      title: translate('created'),
-      dataIndex: 'created',
-      render: (date) => dayjs(date).format('DD/MM/YYYY'),
+      title: translate('status'),
+      key: 'hide',
+      render: (_, record) => {
+        return <PingSwitch key={uniqueId()} config={config} id={record._id} />;
+      },
     },
   ];
 

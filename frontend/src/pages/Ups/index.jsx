@@ -26,24 +26,15 @@ export default function Ups() {
       dataIndex: 'title',
     },
     {
+      title: translate('mac'),
+      dataIndex: 'mac',
+    },
+    {
       title: translate('status'),
       key: 'hide',
       render: (_, record) => {
         return <PingUps key={uniqueId()} config={config} id={record._id} />;
       },
-    },
-    {
-      title: translate('part'),
-      dataIndex: ['part', 'name'],
-    },
-    {
-      title: translate('location'),
-      dataIndex: 'location',
-    },
-    {
-      title: translate('created'),
-      dataIndex: 'created',
-      render: (date) => dayjs(date).format('DD/MM/YYYY'),
     },
   ];
 

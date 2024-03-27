@@ -355,6 +355,7 @@ router.route('/map/list').get(hasPermission('read'), catchErrors(mapController.l
 router.route('/map/filter').get(hasPermission('read'), catchErrors(mapController.filter));
 router.route('/map/listAll').get(hasPermission('read'), catchErrors(mapController.listAll));
 router.route('/map/findKey/:key').get(hasPermission('read'), catchErrors(mapController.findKey));
+router.route('/map/pingAll/:key').get(hasPermission('read'), catchErrors(mapController.pingAll));
 // //_________________________________ API for common _____________________
 router
   .route('/common/pingIp/:ip4')

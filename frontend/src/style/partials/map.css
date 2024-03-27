@@ -7,12 +7,9 @@ main > .container {
 }
 
 .bg-layout {
-  display: flex;
-  flex-wrap: wrap;
-  border: solid 1px;
-  position: relative;
+  overflow: hidden;
 }
-.bg-layout .map-image {
+.bg-layout .room .map-image {
   position: absolute;
   z-index: 0;
   left: 0px;
@@ -37,12 +34,9 @@ main > .container {
 /* map image */
 .bg-layout .room {
   position: relative;
-}
-.bg-layout .room {
   display: flex;
   flex-wrap: wrap;
-  width: 1140px;
-  height: 739px;
+  overflow: hidden;
 }
 .point-map {
   width: 15px;
@@ -54,7 +48,7 @@ main > .container {
 .point-map.active {
   background-image: url('../images/map/active.gif');
   background-size: cover;
-  border: solid 1px green;
+  border: solid 1px #74b774;
 }
 .point-map.inactive {
   background-image: url('../images/map/inactive.gif');
@@ -62,14 +56,18 @@ main > .container {
   border: solid 1px red;
 }
 .note-layout {
-  display: flex;
+  display: flow-root;
   flex-wrap: wrap;
-  margin-top: 20px;
+  margin-bottom: 20px;
 }
 .note-layout .group {
   display: flex;
   width: 100px;
   margin: 0 auto;
+}
+.note-layout .group .list-note-point {
+  display: flex;
+  margin-right: 20px;
 }
 .note-layout .note-point {
   width: 20px;
@@ -83,4 +81,9 @@ main > .container {
 }
 .note-layout .note-point.inactive {
   background-color: red;
+}
+.note-layout .note-right {
+  width: 416px;
+  float: right;
+  display: flex;
 }

@@ -21,3 +21,7 @@ export const selectDeletedItem = createSelector([selectMonitor], (monitor) => mo
 export const selectSearchedItems = createSelector([selectMonitor], (monitor) => monitor.search);
 
 export const selectMapItems = createSelector([selectMonitor], (monitor) => monitor.map);
+
+export const selectPingMapItems = createSelector([selectMonitor], (monitor) => monitor.pingMap);
+
+export const selectSnmpItems = createSelector([selectMonitor], (monitor) => monitor.snmp);

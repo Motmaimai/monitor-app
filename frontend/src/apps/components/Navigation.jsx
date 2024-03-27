@@ -68,7 +68,7 @@ function Sidebar({ collapsible }) {
         },
         {
           key: 'process',
-          label: <Link to={'/server/process'}>{translate('process')}</Link>,
+          label: <Link to={'/server/process'}>{translate('notification')}</Link>,
           icon: <NotificationOutlined />,
         },
       ],

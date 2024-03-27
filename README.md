@@ -42,3 +42,15 @@ Struct project
 
 		server-monitor
 ```
+
+Run the project on the production environment
+Run backend server
+```bash
+	run file backend\StartServer.bat
+```
+Run frontend server
+```bash
+	npm run build
+	go
+	run file frontend\StartFontEnd.bat
+```
