@@ -10,26 +10,27 @@ const pingAllMap = async (req, res) => {
 
     let result = [];
 
-    map.point.forEach(async (item) => {
-      await ping.sys.probe(item.ip4, function (isAlive) {
+    map.point.forEach(function (host) {
+      ping.promise.probe(host.ip4).then(function (data) {
         result.push({
-          status: isAlive,
-          title: item.title,
-          ip4: item.ip4,
-          x: item.x,
-          y: item.y,
-          type: item.type,
+          status: data.alive,
+          time: data.time,
+          title: host.title,
+          ip4: host.ip4,
+          x: host.x,
+          y: host.y,
+          type: host.type,
         });
+        if (result.length == map.point.length) {
+          return res.status(200).json({
+            success: true,
+            result: result.sort((a, b) => {
+              return a.location >= b.location ? 1 : -1;
+            }),
+            message: 'All document result ',
+          });
+        }
       });
-      if (result.length == map.point.length) {
-        return res.status(200).json({
-          success: true,
-          result: result.sort((a, b) => {
-            return a.location >= b.location ? 1 : -1;
-          }),
-          message: 'All document result ',
-        });
-      }
     });
   } catch (error) {
     // Server Error

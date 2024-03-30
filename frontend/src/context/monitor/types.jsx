@@ -7,3 +7,6 @@ export const CLOSE_MODAL_CONFIRM = 'CLOSE_MODAL_CONFIRM';
 export const OPEN_PANEL = 'OPEN_PANEL';
 export const CLOSE_PANEL = 'CLOSE_PANEL';
 export const COLLAPSE_PANEL = 'COLLAPSE_PANEL';
+
+export const START_IS_AUTO = 'START_IS_AUTO';
+export const STOP_IS_AUTO = 'STOP_IS_AUTO';

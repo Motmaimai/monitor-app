@@ -9,6 +9,9 @@ main > .container {
 .bg-layout {
   overflow: hidden;
 }
+.bg-layout .room {
+  margin: 0 auto;
+}
 .bg-layout .room .map-image {
   position: absolute;
   z-index: 0;
@@ -45,29 +48,36 @@ main > .container {
   position: absolute;
   cursor: pointer;
 }
-.point-map.active {
-  background-image: url('../images/map/active.gif');
+.point-map.normal {
+  background-image: url('../images/map/normal.gif');
   background-size: cover;
   border: solid 1px #74b774;
 }
-.point-map.inactive {
-  background-image: url('../images/map/inactive.gif');
+.point-map.warning {
+  background-image: url('../images/map/warning.gif');
+  background-size: cover;
+  border: solid 1px chocolate;
+}
+.point-map.disconnect {
+  background-image: url('../images/map/disconnect.gif');
   background-size: cover;
   border: solid 1px red;
 }
 .note-layout {
   display: flow-root;
   flex-wrap: wrap;
-  margin-bottom: 20px;
 }
 .note-layout .group {
   display: flex;
   width: 100px;
   margin: 0 auto;
+  align-items: center;
 }
 .note-layout .group .list-note-point {
   display: flex;
   margin-right: 20px;
+  align-items: center;
+  color: aliceblue;
 }
 .note-layout .note-point {
   width: 20px;
@@ -76,14 +86,25 @@ main > .container {
   cursor: pointer;
   margin-right: 10px;
 }
-.note-layout .note-point.active {
+.note-layout .note-point.normal {
   background-color: green;
 }
-.note-layout .note-point.inactive {
+.note-layout .note-point.warning {
+  background-color: chocolate;
+}
+.note-layout .note-point.disconnect {
   background-color: red;
 }
 .note-layout .note-right {
-  width: 416px;
+  width: 710px;
   float: right;
   display: flex;
+}
+.time-process {
+  display: flex;
+  align-items: center;
+}
+.time-process p {
+  margin: 0px;
+  margin-right: 10px;
 }

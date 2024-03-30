@@ -209,6 +209,8 @@ const PointTree = ({ field, remove, current = null }) => {
             <Select.Option value="switch">{translate('switch')}</Select.Option>
             <Select.Option value="ups">{translate('ups')}</Select.Option>
             <Select.Option value="server">{translate('server')}</Select.Option>
+            <Select.Option value="device">{translate('device')}</Select.Option>
+            <Select.Option value="hub">{translate('hub')}</Select.Option>
           </Select>
         </Form.Item>
       </Col>

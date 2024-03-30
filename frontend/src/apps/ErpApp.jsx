@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 
-import { Layout } from 'antd';
+import { Layout, Menu } from 'antd';
 
 import { useAppContext } from '@/context/appContext';
 
@@ -13,12 +13,10 @@ import { settingsAction } from '@/redux/settings/actions';
 import AppRouter from '@/router/AppRouter';
 
 import useIsMobile from '@/hooks/useIsMobile';
+import { MonitorContextProvider } from '@/context/monitor';
 
 export default function ErpCrmApp() {
-  const { Content } = Layout;
-
-  const { state: stateApp } = useAppContext();
-  const { isNavMenuClose } = stateApp;
+  const { Content, Footer } = Layout;
 
   const isMobile = useIsMobile();
 
@@ -28,38 +26,24 @@ export default function ErpCrmApp() {
   }, []);
 
   return (
-    <Layout hasSider>
-      <Navigation />
-
-      {isMobile ? (
-        <Layout style={{ marginLeft: 0 }}>
-          <HeaderContent />
-          <Content
-            style={{
-              overflow: 'initial',
-              width: '100%',
-              padding: '0 25px',
-              maxWidth: 'none',
-            }}
-          >
-            <AppRouter />
-          </Content>
-        </Layout>
-      ) : (
-        <Layout style={{ marginLeft: isNavMenuClose ? 100 : 220 }}>
-          <HeaderContent />
-          <Content
-            style={{
-              overflow: 'initial',
-              width: '100%',
-              padding: '0 25px',
-              maxWidth: isNavMenuClose ? 1700 : 1650,
-            }}
-          >
-            <AppRouter />
-          </Content>
-        </Layout>
-      )}
-    </Layout>
+    <MonitorContextProvider>
+      <Layout>
+        <HeaderContent />
+        <Content
+          style={{
+            padding: '0 48px',
+          }}
+        >
+          <AppRouter />
+        </Content>
+        <Footer
+          style={{
+            textAlign: 'center',
+          }}
+        >
+          IT TEAM Design ©{new Date().getFullYear()} Created by Monitor
+        </Footer>
+      </Layout>
+    </MonitorContextProvider>
   );
 }

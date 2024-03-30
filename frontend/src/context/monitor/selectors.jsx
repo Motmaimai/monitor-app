@@ -9,6 +9,9 @@ const contextSelectors = (state) => {
     isBoxOpen: () => {
       return state.isBoxOpen;
     },
+    isAuto: () => {
+      return state.isAuto;
+    },
   };
 };
 

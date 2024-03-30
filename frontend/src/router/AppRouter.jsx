@@ -7,8 +7,9 @@ const Logout = lazy(() => import('@/pages/Logout.jsx'));
 const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
 
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
+const Network = lazy(() => import('@/pages/Network'));
+const Device = lazy(() => import('@/pages/Device'));
 
-const Employee = lazy(() => import('@/pages/Employee'));
 const Admin = lazy(() => import('@/pages/Admin'));
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
 const Email = lazy(() => import('@/pages/Email/index'));
@@ -16,17 +17,6 @@ const EmailRead = lazy(() => import('@/pages/Email/EmailRead'));
 const EmailUpdate = lazy(() => import('@/pages/Email/EmailUpdate'));
 const AdvancedSettings = lazy(() => import('@/pages/AdvancedSettings'));
 const Profile = lazy(() => import('@/pages/Profile'));
-
-const Offer = lazy(() => import('@/pages/Offer/index'));
-const OfferCreate = lazy(() => import('@/pages/Offer/OfferCreate'));
-const OfferRead = lazy(() => import('@/pages/Offer/OfferRead'));
-const OfferUpdate = lazy(() => import('@/pages/Offer/OfferUpdate'));
-
-const Device = lazy(() => import('@/pages/Device/index'));
-const DeviceCreate = lazy(() => import('@/pages/Device/DeviceCreate'));
-const DeviceUpdate = lazy(() => import('@/pages/Device/DeviceUpdate'));
-const DeviceMonitor = lazy(() => import('@/pages/Device/DeviceMonitor'));
-const DeviceHistory = lazy(() => import('@/pages/Device/DeviceHistory'));
 
 const Switch = lazy(() => import('@/pages/Switch/index'));
 const SwitchCreate = lazy(() => import('@/pages/Switch/SwitchCreate'));
@@ -64,12 +54,16 @@ export default function AppRouter() {
       element: <Dashboard />,
     },
     {
-      path: '/admin',
-      element: <Admin />,
+      path: '/network',
+      element: <Network />,
     },
     {
-      path: '/employee',
-      element: <Employee />,
+      path: '/device',
+      element: <Device />,
+    },
+    {
+      path: '/admin',
+      element: <Admin />,
     },
     {
       path: '/settings',
@@ -95,44 +89,6 @@ export default function AppRouter() {
       path: '/profile',
       element: <Profile />,
     },
-    // Offer
-    // {
-    //   path: '/offer',
-    //   element: <Offer />,
-    // },
-    // {
-    //   path: '/offer/create',
-    //   element: <OfferCreate />,
-    // },
-    // {
-    //   path: '/offer/read/:id',
-    //   element: <OfferRead />,
-    // },
-    // {
-    //   path: '/offer/update/:id',
-    //   element: <OfferUpdate />,
-    // },
-    // Device
-    // {
-    //   path: '/device',
-    //   element: <Device />,
-    // },
-    // {
-    //   path: '/device/create',
-    //   element: <DeviceCreate />,
-    // },
-    // {
-    //   path: '/device/update/:id',
-    //   element: <DeviceUpdate />,
-    // },
-    // {
-    //   path: '/device/monitor/:id',
-    //   element: <DeviceMonitor />,
-    // },
-    // {
-    //   path: '/device/history/:id',
-    //   element: <DeviceHistory />,
-    // },
     // Switch
     {
       path: '/switch',
@@ -193,10 +149,10 @@ export default function AppRouter() {
       element: <ServerProcess />,
     },
     // Part
-    // {
-    //   path: '/part',
-    //   element: <Part />,
-    // },
+    {
+      path: '/part',
+      element: <Part />,
+    },
     // Map
     {
       path: '/map',

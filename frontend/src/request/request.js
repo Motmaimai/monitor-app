@@ -49,6 +49,18 @@ const request = {
       return errorHandler(error);
     }
   },
+  findIp: async ({ entity, ip4 }) => {
+    try {
+      const response = await axios.get(entity + '/findIp/' + ip4);
+      successHandler(response, {
+        notifyOnSuccess: false,
+        notifyOnFailed: true,
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error);
+    }
+  },
   update: async ({ entity, id, jsonData }) => {
     try {
       const response = await axios.patch(entity + '/update/' + id, jsonData);

@@ -16,10 +16,14 @@ export const initialState = {
   confirmModal: {
     isOpen: false,
   },
+  fullScreenModal: {
+    isOpen: false,
+  },
   dataTableList: {
     isOpen: true,
   },
   last: null,
+  isAuto: false,
 };
 
 export function contextReducer(state, action) {
@@ -45,6 +49,17 @@ export function contextReducer(state, action) {
         ...state,
         confirmModal: { isOpen: false, action: action.action },
       };
+    case actionTypes.OPEN_MODAL_FULLSCREEN:
+      console.log(action);
+      return {
+        ...state,
+        fullScreenModal: { isOpen: true, action: action.action },
+      };
+    case actionTypes.CLOSE_MODAL_FULLSCREEN:
+      return {
+        ...state,
+        fullScreenModal: { isOpen: false, action: action.action },
+      };
     case actionTypes.OPEN_PANEL:
       return {
         ...initialState,
@@ -57,7 +72,14 @@ export function contextReducer(state, action) {
       return {
         ...initialState,
       };
-
+    case actionTypes.START_IS_AUTO:
+      return {
+        isAuto: true,
+      };
+    case actionTypes.STOP_IS_AUTO:
+      return {
+        isAuto: false,
+      };
     default: {
       throw new Error(`Unhandled action type: ${action.type}`);
     }

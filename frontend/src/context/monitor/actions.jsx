@@ -42,6 +42,14 @@ const contextActions = (dispatch) => {
         dispatch({ type: actionTypes.CLOSE_PANEL });
       },
     },
+    isAuto: {
+      start: () => {
+        dispatch({ type: actionTypes.START_IS_AUTO });
+      },
+      stop: () => {
+        dispatch({ type: actionTypes.STOP_IS_AUTO });
+      },
+    },
   };
 };
 
