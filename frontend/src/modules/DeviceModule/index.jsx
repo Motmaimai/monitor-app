@@ -1,81 +1,111 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { DashboardLayout } from '@/layout';
-import { Card, Col, Row, Table, Tree } from 'antd';
-import { CloudServerOutlined, DatabaseOutlined, DownOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Flex, Row, Table, Tree } from 'antd';
+import {
+  CloudServerOutlined,
+  DatabaseOutlined,
+  DownOutlined,
+  FullscreenOutlined,
+} from '@ant-design/icons';
+import { FullScreen, useFullScreenHandle } from 'react-full-screen';
+import { useMonitorContext } from '@/context/monitor';
 
 export default function NetworkModule() {
   const translate = useLanguage();
+  const handle = useFullScreenHandle();
+
+  const { state, monitorContextAction } = useMonitorContext();
+  const { isFullScreen } = state;
+
+  useEffect(() => {
+    if (isFullScreen) {
+      handle.enter();
+    }
+  }, [isFullScreen]);
+
+  const reportChange = useCallback(
+    (state, handle) => {
+      if (handle === handle) {
+        if (!state) {
+          monitorContextAction.isFullScreen.stop();
+        }
+      }
+    },
+    [handle]
+  );
 
   return (
     <>
       <DashboardLayout>
-        <Row span={12}>
-          <Col span={6}>
-            <Card title={translate('server_list')} style={{ margin: '10px' }}>
-              <Tree
-                showLine
-                switcherIcon={<CloudServerOutlined />}
-                defaultExpandedKeys={['0-0']}
-                treeData={serverTreeData}
-              />
-            </Card>
-            <Card title={translate('back_up_list')} style={{ margin: '10px' }}>
-              <Tree
-                showLine
-                switcherIcon={<DatabaseOutlined />}
-                defaultExpandedKeys={['0-0']}
-                treeData={backupTreeData}
-              />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card title={translate('VMWare_list')} style={{ margin: '10px' }}>
-              <Tree
-                showLine
-                switcherIcon={<CloudServerOutlined />}
-                defaultExpandedKeys={['0-0']}
-                treeData={vmWareTreeData}
-              />
-            </Card>
-            <Card title={translate('UPS_list')} style={{ margin: '10px' }}>
-              <Tree
-                showLine
-                switcherIcon={<DatabaseOutlined />}
-                defaultExpandedKeys={['0-0']}
-                treeData={upsTreeData}
-              />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card title={translate('switch_list')} style={{ margin: '10px' }}>
-              <Tree
-                showLine
-                switcherIcon={<CloudServerOutlined />}
-                defaultExpandedKeys={['0-0']}
-                treeData={switchTreeData}
-              />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card title={translate('other')} style={{ margin: '10px' }}>
-              <Tree
-                showLine
-                switcherIcon={<CloudServerOutlined />}
-                defaultExpandedKeys={['0-0']}
-                treeData={otherTreeData}
-              />
-            </Card>
-            <Card title={translate('nvr')} style={{ margin: '10px' }}>
-              <Tree
-                showLine
-                switcherIcon={<CloudServerOutlined />}
-                defaultExpandedKeys={['0-0']}
-                treeData={nvrTreeData}
-              />
-            </Card>
-          </Col>
-        </Row>
+        <FullScreen handle={handle} onChange={reportChange}>
+          <Row span={12}>
+            <Col span={6}>
+              <Card title={translate('server_list')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine
+                  switcherIcon={<CloudServerOutlined />}
+                  defaultExpandedKeys={['0-0']}
+                  treeData={serverTreeData}
+                />
+              </Card>
+              <Card title={translate('back_up_list')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine
+                  switcherIcon={<DatabaseOutlined />}
+                  defaultExpandedKeys={['0-0']}
+                  treeData={backupTreeData}
+                />
+              </Card>
+            </Col>
+            <Col span={6}>
+              <Card title={translate('VMWare_list')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine
+                  switcherIcon={<CloudServerOutlined />}
+                  defaultExpandedKeys={['0-0']}
+                  treeData={vmWareTreeData}
+                />
+              </Card>
+              <Card title={translate('UPS_list')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine
+                  switcherIcon={<DatabaseOutlined />}
+                  defaultExpandedKeys={['0-0']}
+                  treeData={upsTreeData}
+                />
+              </Card>
+            </Col>
+            <Col span={6}>
+              <Card title={translate('switch_list')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine
+                  switcherIcon={<CloudServerOutlined />}
+                  defaultExpandedKeys={['0-0']}
+                  treeData={switchTreeData}
+                />
+              </Card>
+            </Col>
+            <Col span={6}>
+              <Card title={translate('other')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine
+                  switcherIcon={<CloudServerOutlined />}
+                  defaultExpandedKeys={['0-0']}
+                  treeData={otherTreeData}
+                />
+              </Card>
+              <Card title={translate('nvr')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine
+                  switcherIcon={<CloudServerOutlined />}
+                  defaultExpandedKeys={['0-0']}
+                  treeData={nvrTreeData}
+                />
+              </Card>
+            </Col>
+          </Row>
+        </FullScreen>
       </DashboardLayout>
     </>
   );

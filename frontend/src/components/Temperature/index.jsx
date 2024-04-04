@@ -1,64 +1,22 @@
-import useLanguage from '@/locale/useLanguage';
+import { Group, Image, Text } from '@antv/react-g';
 import './style.css';
-import { useEffect, useState } from 'react';
-import { request } from '@/request';
-import { useMonitorContext } from '@/context/monitor';
 
-export function Temperature({ x = 0, y = 0, id, number = 0 }) {
-  const translate = useLanguage();
-  const [temperature, setTemperature] = useState(0);
-  const [html, setHtml] = useState(0);
+import image_1 from '../../style/images/temperature/case-1.png';
+import image_2 from '../../style/images/temperature/case-2.png';
+import image_3 from '../../style/images/temperature/case-3.png';
+import { stringConnect } from '@/utils/helpers';
 
-  const { state } = useMonitorContext();
-  const { isAuto } = state;
-
-  useEffect(() => {
-    if (temperature == 0) {
-      setHtml(<div className="image-icon icon-case-1"></div>);
-    } else if (temperature < 27 && temperature > 0) {
-      setHtml(<div className="image-icon icon-case-2"></div>);
-    } else {
-      setHtml(<div className="image-icon icon-case-3"></div>);
-    }
-  }, [temperature]);
-
-  useEffect(() => {
-    let oid = '1.3.6.1.4.1.318.1.1.1.2.3.2.0';
-    request.snmp({ entity: 'ups', id, oid }).then((res) => {
-      if (res.success) {
-        if (res.result == null) {
-          setTemperature(0);
-        } else {
-          setTemperature(res.result / 10 + parseFloat(number));
-        }
-      }
-    });
-  }, []);
-
-  useEffect(() => {
-    let oid = '1.3.6.1.4.1.318.1.1.1.2.3.2.0';
-    if (isAuto) {
-      const intervalId = setInterval(() => {
-        request.snmp({ entity: 'ups', id, oid }).then((res) => {
-          if (res.success) {
-            if (res.result == null) {
-              setTemperature(0);
-            } else {
-              setTemperature(res.result / 10 + parseFloat(number));
-            }
-          }
-        });
-      }, 1000 * 5); // in milliseconds
-      return () => clearInterval(intervalId);
-    }
-  }, [isAuto]);
-
+export function Temperature({ x, y, temperature }) {
   return (
-    <div className="temperature" style={{ left: x, top: y }}>
-      {html}
-      <div className="label">
-        <p>{temperature} °C</p>
-      </div>
-    </div>
+    <Group>
+      <Image
+        x={x}
+        y={y}
+        width={40}
+        height={60}
+        src={temperature == 0 ? image_1 : temperature < 27 ? image_2 : image_3}
+      />
+      <Text x={x + 45} y={y + 55} text={stringConnect(temperature)} />
+    </Group>
   );
 }

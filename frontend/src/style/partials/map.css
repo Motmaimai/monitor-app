@@ -1,11 +1,33 @@
 /* Custom page CSS
 -------------------------------------------------- */
 /* Not required for template or sticky footer method. */
-
+.map-canvas {
+  display: flex;
+}
+.map-canvas canvas {
+  margin: 0 auto;
+}
 main > .container {
   padding: 60px 15px 0;
 }
-
+.fullscreen .ant-flex div {
+  margin: 0 auto;
+}
+.fullscreen.fullscreen-enabled {
+  height: 100vh !important;
+  align-items: center;
+  background-color: aliceblue;
+  overflow: hidden;
+  padding: 10px;
+}
+.fullscreen.fullscreen-enabled .full-height canvas {
+  height: calc(100vh - 20px) !important;
+  width: auto !important;
+}
+.fullscreen.fullscreen-enabled .full-width canvas {
+  width: calc(100vh - 20px) !important;
+  height: auto !important;
+}
 .bg-layout {
   overflow: hidden;
 }
@@ -69,7 +91,7 @@ main > .container {
 }
 .note-layout .group {
   display: flex;
-  width: 100px;
+  width: 150px;
   margin: 0 auto;
   align-items: center;
 }

@@ -19,7 +19,7 @@ export default function HeaderContent() {
     {
       key: 'network',
       icon: <SlidersOutlined />,
-      label: <Link to={'/network'}>{translate('Network')}</Link>,
+      label: <Link to={'/network'}>IT System</Link>,
     },
     {
       key: 'devices',

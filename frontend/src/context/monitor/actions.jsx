@@ -50,6 +50,14 @@ const contextActions = (dispatch) => {
         dispatch({ type: actionTypes.STOP_IS_AUTO });
       },
     },
+    isFullScreen: {
+      start: () => {
+        dispatch({ type: actionTypes.START_IS_FULL_SCREEN });
+      },
+      stop: () => {
+        dispatch({ type: actionTypes.STOP_IS_FULL_SCREEN });
+      },
+    },
   };
 };
 

@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Switch, Tabs, Tooltip } from 'antd';
+import { Button, Switch, Tabs, Tooltip } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 import { useMonitorContext } from '@/context/monitor';
+import { FullscreenOutlined } from '@ant-design/icons';
 
 export default function NoteHeader() {
   const translate = useLanguage();
   const { monitorContextAction } = useMonitorContext();
-  const { isAuto } = monitorContextAction;
+  const { isAuto, isFullScreen } = monitorContextAction;
   const handIsAuto = (checked) => {
     if (checked) {
       isAuto.start();
     } else {
       isAuto.stop();
     }
+  };
+
+  const handIsFullScreen = () => {
+    isFullScreen.start();
   };
 
   return (
@@ -45,6 +50,12 @@ export default function NoteHeader() {
               unCheckedChildren={translate('not_auto')}
               onChange={handIsAuto}
             />
+            <Button
+              type="dashed"
+              onClick={handIsFullScreen}
+              icon={<FullscreenOutlined />}
+              style={{ marginLeft: '10px' }}
+            ></Button>
           </div>
         </div>
       </div>

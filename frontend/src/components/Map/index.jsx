@@ -3,7 +3,7 @@ import { Button, Card, Switch, Tooltip } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { monitor } from '@/redux/monitor/actions';
 import { useDispatch, useSelector } from 'react-redux';
-import { selectCurrentItem, selectMapItems, selectPingMapItems } from '@/redux/monitor/selectors';
+import { selectMapItems, selectPingMapItems } from '@/redux/monitor/selectors';
 import { BASE_URL } from '@/config/serverApiConfig';
 import Loading from '@/components/Loading';
 import { useMonitorContext } from '@/context/monitor';
@@ -18,7 +18,6 @@ export default function Map({ room, htmlEx }) {
   const { isAuto } = state;
 
   const { result: mapResult } = useSelector(selectMapItems);
-  const { result: currentResult } = useSelector(selectCurrentItem);
   const { result: pingMapResult, isLoading } = useSelector(selectPingMapItems);
 
   const mapPoint = () => {
