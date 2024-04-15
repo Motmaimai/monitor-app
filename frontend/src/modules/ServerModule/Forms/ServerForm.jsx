@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Form, Input, Row, Col } from 'antd';
+import { Form, Input, Row, Col, Switch } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
@@ -71,6 +71,23 @@ function LoadServerForm({ current = null }) {
             ]}
           >
             <Input type="number" />
+          </Form.Item>
+        </Col>
+        <Col className="gutter-row" span={12}>
+          <Form.Item
+            label={translate('is_report')}
+            name="isReport"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Switch
+              checkedChildren="Show Report"
+              unCheckedChildren="Not Show Report"
+              defaultChecked
+            />
           </Form.Item>
         </Col>
       </Row>

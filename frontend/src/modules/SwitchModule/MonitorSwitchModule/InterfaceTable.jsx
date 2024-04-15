@@ -71,6 +71,7 @@ export default function InterfaceTable({
       title={`Interface Table`}
       bordered={false}
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
+      key={`${uniqueId()}`}
     >
       <Table loading={loading} key={`${uniqueId()}`} dataSource={datasource} columns={columns} />
     </Card>

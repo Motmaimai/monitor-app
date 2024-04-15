@@ -4,9 +4,12 @@ import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import { useEffect, useState } from 'react';
 import { request } from '@/request';
-import { Tag } from 'antd';
+import { Switch, Tag } from 'antd';
+import { useDispatch } from 'react-redux';
+import { monitor } from '@/redux/monitor/actions';
 export default function Server() {
   const translate = useLanguage();
+  const dispatch = useDispatch();
 
   const searchConfig = {
     displayLabels: ['ip'],
@@ -26,6 +29,36 @@ export default function Server() {
     {
       title: translate('mac'),
       dataIndex: 'title',
+    },
+    {
+      title: translate('is_host'),
+      dataIndex: 'isHost',
+      key: 'hide',
+      render: (_, record) => {
+        return (
+          <Switch
+            defaultChecked={record.isHost}
+            onChange={(checked) => {
+              dispatch(monitor.update({ entity, id: record._id, jsonData: { isHost: checked } }));
+            }}
+          />
+        );
+      },
+    },
+    {
+      title: translate('is_report'),
+      dataIndex: 'isReport',
+      key: 'hide',
+      render: (_, record) => {
+        return (
+          <Switch
+            defaultChecked={record.isReport}
+            onChange={(checked) => {
+              dispatch(monitor.update({ entity, id: record._id, jsonData: { isReport: checked } }));
+            }}
+          />
+        );
+      },
     },
     {
       title: translate('status'),

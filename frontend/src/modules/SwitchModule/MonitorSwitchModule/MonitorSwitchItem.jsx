@@ -10,10 +10,6 @@ import IPAddressTable from './IPAddressTable';
 import InterfaceTable from './InterfaceTable';
 
 function SNMPView({ entity, selectedItem, data }) {
-  useEffect(() => {
-    console.log(selectedItem);
-  }, []);
-
   const switchUrl = (mibItem) => {
     switch (mibItem.type) {
       case 'table':
@@ -113,12 +109,6 @@ export default function MonitorSwitchItem({ config, selectedItem }) {
   const translate = useLanguage();
   const { entity, ENTITY_NAME } = config;
 
-  useEffect(() => {
-    if (selectedItem) {
-      console.log(selectedItem);
-    }
-  }, [selectedItem]);
-
   return (
     <Card
       title={`Switch Monitor Analytic : ${selectedItem.ip4}`}
@@ -127,7 +117,12 @@ export default function MonitorSwitchItem({ config, selectedItem }) {
     >
       <Row gutter={[12, 0]}>
         <Col className="gutter-row" span={24}>
-          <SwitchRouterView entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.2.2" />
+          <SwitchRouterView
+            key={`${uniqueId()}`}
+            entity={entity}
+            selectedItem={selectedItem}
+            oid="1.3.6.1.2.1.2.2"
+          />
         </Col>
         {selectedItem.mib_tree
           .sort((a, b) => a.order - b.order)
@@ -144,10 +139,20 @@ export default function MonitorSwitchItem({ config, selectedItem }) {
             );
           })}
         <Col className="gutter-row" span={24}>
-          <InterfaceTable entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.2.2" />
+          <InterfaceTable
+            key={`${uniqueId()}`}
+            entity={entity}
+            selectedItem={selectedItem}
+            oid="1.3.6.1.2.1.2.2"
+          />
         </Col>
         <Col className="gutter-row" span={24}>
-          <IPAddressTable entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.4.22" />
+          <IPAddressTable
+            key={`${uniqueId()}`}
+            entity={entity}
+            selectedItem={selectedItem}
+            oid="1.3.6.1.2.1.4.22"
+          />
         </Col>
       </Row>
     </Card>

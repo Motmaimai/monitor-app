@@ -17,8 +17,8 @@ export default function DashboardMap() {
               fullHeight={true}
               htmlEx={
                 <>
-                  <Temperature x={20} y={760} temperature={26} />
-                  <Temperature x={1020} y={760} temperature={25.4} />
+                  <Temperature x={30} y={800} temperature={26} />
+                  <Temperature x={1275} y={800} temperature={25.4} />
                 </>
               }
             />

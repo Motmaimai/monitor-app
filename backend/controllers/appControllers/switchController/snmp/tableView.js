@@ -20,12 +20,6 @@ const tableView = async (req, res) => {
     session.table(oid, function (error, table) {
       let tableData = [];
       if (error) {
-        // return res.status(500).json({
-        //   success: false,
-        //   result: null,
-        //   message: 'SNMP GET Error',
-        //   error: error,
-        // });
         return res.status(200).json({
           success: true,
           result: null,

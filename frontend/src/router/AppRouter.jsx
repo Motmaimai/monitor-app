@@ -103,7 +103,7 @@ export default function AppRouter() {
       element: <SwitchUpdate />,
     },
     {
-      path: '/switch/monitor/:id',
+      path: '/switch/monitor/:ip4',
       element: <SwitchMonitor />,
     },
     // Ups
@@ -120,7 +120,7 @@ export default function AppRouter() {
       element: <UpsUpdate />,
     },
     {
-      path: '/ups/monitor/:id',
+      path: '/ups/monitor/:ip4',
       element: <UpsMonitor />,
     },
     {
@@ -141,7 +141,7 @@ export default function AppRouter() {
       element: <ServerUpdate />,
     },
     {
-      path: '/server/monitor/:id',
+      path: '/server/monitor/:ip4',
       element: <ServerMonitor />,
     },
     {

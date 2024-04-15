@@ -55,46 +55,31 @@ export default function SidePanel({ config, topContent, bottomContent, fixHeader
   };
 
   return (
-    <Drawer
-      title={config.PANEL_TITLE}
-      placement="right"
-      onClose={collapsePanel}
-      open={!isPanelClose}
-      width={450}
-    >
-      <div
-        className="sidePanelContent"
-        style={{
-          opacity: opacitySider,
-          paddingTop: paddingTopSider,
-        }}
+    <>
+      <Drawer
+        title={config.PANEL_TITLE}
+        placement="right"
+        onClose={collapsePanel}
+        open={!isPanelClose}
+        width={850}
       >
-        {fixHeaderPanel}
-        <CollapseBox
-          buttonTitle={ADD_NEW_ENTITY}
-          isCollapsed={isBoxCollapsed}
-          onCollapse={collapsePanelBox}
-          topContent={topContent}
-          bottomContent={bottomContent}
-        ></CollapseBox>
-      </div>
-    </Drawer>
-    // <Sider
-    //   width={screens.md ? '400px' : '95%'}
-    //   collapsed={isSidePanelClose}
-    //   collapsedWidth={'0px'}
-    //   onCollapse={collapsePanel}
-    //   className="sidePanel"
-    //   zeroWidthTriggerStyle={{
-    //     right: '-50px',
-    //     top: '15px',
-    //   }}
-    //   style={{
-    //     left: leftSider,
-    //     zIndex: '100',
-    //   }}
-    // >
-
-    // </Sider>
+        <div
+          className="sidePanelContent"
+          style={{
+            opacity: opacitySider,
+            paddingTop: paddingTopSider,
+          }}
+        >
+          {fixHeaderPanel}
+          <CollapseBox
+            buttonTitle={ADD_NEW_ENTITY}
+            isCollapsed={isBoxCollapsed}
+            onCollapse={collapsePanelBox}
+            topContent={topContent}
+            bottomContent={bottomContent}
+          ></CollapseBox>
+        </div>
+      </Drawer>
+    </>
   );
 }

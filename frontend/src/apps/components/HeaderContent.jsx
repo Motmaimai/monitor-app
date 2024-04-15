@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Layout, Menu } from 'antd';
+import { Link, useNavigate } from 'react-router-dom';
+import { Layout, Menu, Avatar, Dropdown } from 'antd';
 import { DashboardOutlined, SlidersOutlined, WindowsOutlined } from '@ant-design/icons';
 
 import useLanguage from '@/locale/useLanguage';
 import NoteHeader from './NoteHeader';
+import Navigation from './Navigation';
 
 export default function HeaderContent() {
   const { Header } = Layout;
+
   const translate = useLanguage();
 
   const items = [
@@ -45,6 +47,7 @@ export default function HeaderContent() {
         }}
       />
       <NoteHeader />
+      <Navigation />
     </Header>
   );
 }

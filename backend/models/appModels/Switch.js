@@ -70,6 +70,10 @@ const switchSchema = new mongoose.Schema({
   version: {
     type: String,
   },
+  isReport: {
+    type: Boolean,
+    trim: true,
+  },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 
   updated: {

@@ -10,14 +10,14 @@ const findIp = async (req, res) => {
       return res.status(404).json({
         success: false,
         result: null,
-        message: 'No document found by this id: ' + req.params.ip4,
+        message: 'No document found by this ip: ' + req.params.ip4,
       });
     } else {
       // Return success resposne
       return res.status(200).json({
         success: true,
         result,
-        message: 'we found this document by this id: ' + req.params.ip4,
+        message: 'we found this document by this ip: ' + req.params.ip4,
       });
     }
   } catch (error) {

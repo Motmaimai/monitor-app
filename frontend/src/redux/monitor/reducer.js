@@ -3,6 +3,8 @@ import * as actionTypes from './types';
 const INITIAL_STATE = {
   current: {
     result: null,
+    isLoading: false,
+    isSuccess: false,
   },
   list: {
     result: {
@@ -85,6 +87,8 @@ const erpReducer = (state = INITIAL_STATE, action) => {
         ...state,
         current: {
           result: payload,
+          isLoading: false,
+          isSuccess: true,
         },
       };
     case actionTypes.REQUEST_LOADING:

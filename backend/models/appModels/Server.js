@@ -58,6 +58,14 @@ const serverSchema = new mongoose.Schema({
     required: true,
     autopopulate: true,
   },
+  isHost: {
+    type: Boolean,
+    trim: true,
+  },
+  isReport: {
+    type: Boolean,
+    trim: true,
+  },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 
   updated: {

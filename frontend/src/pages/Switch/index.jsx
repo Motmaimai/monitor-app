@@ -5,11 +5,13 @@ import useLanguage from '@/locale/useLanguage';
 import { useEffect, useState } from 'react';
 import { generate as uniqueId } from 'shortid';
 import { request } from '@/request';
-import { Tag } from 'antd';
+import { Tag, Switch as SwitchView } from 'antd';
+import { useDispatch } from 'react-redux';
+import { monitor } from '@/redux/monitor/actions';
 
 export default function Switch() {
   const translate = useLanguage();
-
+  const dispatch = useDispatch();
   const searchConfig = {
     displayLabels: ['ip4'],
     searchFields: 'ip4',
@@ -27,6 +29,21 @@ export default function Switch() {
     {
       title: translate('title'),
       dataIndex: 'title',
+    },
+    {
+      title: translate('is_report'),
+      dataIndex: 'isReport',
+      key: 'hide',
+      render: (_, record) => {
+        return (
+          <SwitchView
+            defaultChecked={record.isReport}
+            onChange={(checked) => {
+              dispatch(monitor.update({ entity, id: record._id, jsonData: { isReport: checked } }));
+            }}
+          />
+        );
+      },
     },
     {
       title: translate('status'),

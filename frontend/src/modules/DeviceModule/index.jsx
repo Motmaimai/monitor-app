@@ -1,22 +1,135 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { DashboardLayout } from '@/layout';
-import { Button, Card, Col, Flex, Row, Table, Tree } from 'antd';
-import {
-  CloudServerOutlined,
-  DatabaseOutlined,
-  DownOutlined,
-  FullscreenOutlined,
-} from '@ant-design/icons';
+import { Card, Col, Divider, Flex, Progress, Row, Tag, Tree } from 'antd';
+import { CloudServerOutlined, DatabaseOutlined } from '@ant-design/icons';
 import { FullScreen, useFullScreenHandle } from 'react-full-screen';
 import { useMonitorContext } from '@/context/monitor';
+import { request } from '@/request';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { monitor } from '@/redux/monitor/actions';
+import './style.css';
+
+const initTreeHost = [
+  {
+    title: 'Host',
+    type: 'host',
+    key: '0',
+  },
+];
+const initTreeServer = [
+  {
+    title: 'Server',
+    type: 'server',
+    key: '0',
+  },
+];
+const initTreeSwitch = [
+  {
+    title: 'Switch',
+    type: 'switch',
+    key: '0',
+  },
+];
+const initTreeUps = [
+  {
+    title: 'Ups',
+    type: 'ups',
+    key: '0',
+  },
+];
+const updateTreeData = (list, key, children) =>
+  list.map((node) => {
+    if (node.key === key) {
+      return {
+        ...node,
+        children,
+      };
+    }
+    if (node.children) {
+      return {
+        ...node,
+        children: updateTreeData(node.children, key, children),
+      };
+    }
+    return node;
+  });
 
 export default function NetworkModule() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const translate = useLanguage();
   const handle = useFullScreenHandle();
-
+  const [treeHost, setTreeHost] = useState(initTreeHost);
+  const [treeServer, setTreeServer] = useState(initTreeServer);
+  const [treeSwitch, setTreeSwitch] = useState(initTreeSwitch);
+  const [treeUps, setTreeUps] = useState(initTreeUps);
   const { state, monitorContextAction } = useMonitorContext();
   const { isFullScreen } = state;
+
+  const pingAll = (url, callback) => {
+    request.get({ entity: url }).then((response) => {
+      callback(response.result);
+    });
+  };
+
+  const onLoadData = ({ key, children, type }) =>
+    new Promise((resolve) => {
+      console.log(children, key, type);
+
+      if (children) {
+        resolve();
+        return;
+      }
+      setTimeout(() => {
+        let url = `${type}/pingAll?isReport=true`;
+        if (type == 'host') {
+          url = `server/pingAll?isReport=true&isHost=true`;
+        }
+        if (type == 'server') {
+          url = `server/pingAll?isReport=true&isHost=false`;
+        }
+        pingAll(url, (data) => {
+          let subTree = [];
+          data.forEach((element, k) => {
+            subTree.push({
+              title: `${element.title} - ${element.ip4} `,
+              key: `${key}-${k}`,
+              isLeaf: true,
+              type: type,
+              ip4: element.ip4,
+              status: element.status,
+            });
+          });
+          switch (type) {
+            case 'host':
+              setTreeHost((origin) => updateTreeData(origin, key, subTree));
+              break;
+            case 'server':
+              setTreeServer((origin) => updateTreeData(origin, key, subTree));
+              break;
+            case 'switch':
+              setTreeSwitch((origin) => updateTreeData(origin, key, subTree));
+              break;
+            case 'ups':
+              setTreeUps((origin) => updateTreeData(origin, key, subTree));
+              break;
+
+            default:
+              break;
+          }
+        });
+        resolve();
+      }, 1000);
+    });
+
+  const handSelectTree = (selectedKeys, { node }) => {
+    if (node.ip4 != undefined) {
+      dispatch(monitor.findIp({ entity: node.type, ip4: node.ip4 }));
+      navigate(`/${node.type}/monitor/${node.ip4}`);
+    }
+  };
 
   useEffect(() => {
     if (isFullScreen) {
@@ -41,68 +154,58 @@ export default function NetworkModule() {
         <FullScreen handle={handle} onChange={reportChange}>
           <Row span={12}>
             <Col span={6}>
-              <Card title={translate('server_list')} style={{ margin: '10px' }}>
+              <Card title={translate('host_list')} style={{ margin: '10px' }}>
                 <Tree
-                  showLine
-                  switcherIcon={<CloudServerOutlined />}
-                  defaultExpandedKeys={['0-0']}
-                  treeData={serverTreeData}
-                />
-              </Card>
-              <Card title={translate('back_up_list')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine
-                  switcherIcon={<DatabaseOutlined />}
-                  defaultExpandedKeys={['0-0']}
-                  treeData={backupTreeData}
+                  showLine={true}
+                  loadData={onLoadData}
+                  treeData={treeHost}
+                  onSelect={handSelectTree}
                 />
               </Card>
             </Col>
             <Col span={6}>
-              <Card title={translate('VMWare_list')} style={{ margin: '10px' }}>
+              <Card title={translate('server_list')} style={{ margin: '10px' }}>
                 <Tree
-                  showLine
-                  switcherIcon={<CloudServerOutlined />}
-                  defaultExpandedKeys={['0-0']}
-                  treeData={vmWareTreeData}
-                />
-              </Card>
-              <Card title={translate('UPS_list')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine
-                  switcherIcon={<DatabaseOutlined />}
-                  defaultExpandedKeys={['0-0']}
-                  treeData={upsTreeData}
+                  showLine={true}
+                  loadData={onLoadData}
+                  treeData={treeServer}
+                  onSelect={handSelectTree}
                 />
               </Card>
             </Col>
             <Col span={6}>
               <Card title={translate('switch_list')} style={{ margin: '10px' }}>
                 <Tree
-                  showLine
-                  switcherIcon={<CloudServerOutlined />}
-                  defaultExpandedKeys={['0-0']}
-                  treeData={switchTreeData}
+                  showLine={true}
+                  loadData={onLoadData}
+                  treeData={treeSwitch}
+                  onSelect={handSelectTree}
                 />
               </Card>
             </Col>
             <Col span={6}>
-              <Card title={translate('other')} style={{ margin: '10px' }}>
+              <Card title={translate('ups_list')} style={{ margin: '10px' }}>
                 <Tree
-                  showLine
-                  switcherIcon={<CloudServerOutlined />}
-                  defaultExpandedKeys={['0-0']}
-                  treeData={otherTreeData}
+                  showLine={true}
+                  loadData={onLoadData}
+                  treeData={treeUps}
+                  onSelect={handSelectTree}
                 />
               </Card>
-              <Card title={translate('nvr')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine
-                  switcherIcon={<CloudServerOutlined />}
-                  defaultExpandedKeys={['0-0']}
-                  treeData={nvrTreeData}
-                />
-              </Card>
+            </Col>
+          </Row>
+          <Row span={12}>
+            <Col span={6}>
+              <ProcessCard data={treeHost[0]} />
+            </Col>
+            <Col span={6}>
+              <ProcessCard data={treeServer[0]} />
+            </Col>
+            <Col span={6}>
+              <ProcessCard data={treeSwitch[0]} />
+            </Col>
+            <Col span={6}>
+              <ProcessCard data={treeUps[0]} />
             </Col>
           </Row>
         </FullScreen>
@@ -111,338 +214,51 @@ export default function NetworkModule() {
   );
 }
 
-const serverTreeData = [
-  {
-    title: 'Server List',
-    key: '0-0',
-    children: [
-      {
-        title: 'MES DB',
-        key: '0-1',
-        children: [
-          {
-            title: 'leaf',
-            key: '0-1-0',
-          },
-        ],
-      },
-      {
-        title: 'MES APP',
-        key: '0-2',
-      },
-      {
-        title: 'MES TEST',
-        key: '0-3',
-      },
-      {
-        title: 'JENKINS',
-        key: '0-4',
-      },
-      {
-        title: 'FMB-EMI',
-        key: '0-5',
-      },
-      {
-        title: 'MONGODB 1',
-        key: '0-6',
-      },
-      {
-        title: 'MONGODB 2',
-        key: '0-0-2',
-      },
-      {
-        title: 'MONGODB 3',
-        key: '0-7',
-      },
-      {
-        title: 'GMS',
-        key: '0-8',
-      },
-      {
-        title: 'DNS',
-        key: '0-9',
-      },
-    ],
-  },
-];
+export function ProcessCard({ data }) {
+  const { children } = data;
+  const [percent, setPercent] = useState(0);
+  const [disconnect, setDisconnect] = useState(0);
+  const [connected, setConnected] = useState(0);
 
-const backupTreeData = [
-  {
-    title: 'BackUp List',
-    key: '0-0',
-    children: [
-      {
-        title: 'NAKIVO',
-        key: '0-1',
-        children: [
-          {
-            title: 'leaf',
-            key: '0-1-0',
-          },
-        ],
-      },
-      {
-        title: 'BIRD 1',
-        key: '0-2',
-      },
-      {
-        title: 'BIRD 2',
-        key: '0-3',
-      },
-      {
-        title: 'BIRD 153',
-        key: '0-4',
-      },
-    ],
-  },
-];
+  useEffect(() => {
+    let disconnect = 0;
+    let connected = 0;
+    if (Array.isArray(children)) {
+      children.forEach((element) => {
+        if (element.status) {
+          connected++;
+        } else {
+          disconnect++;
+        }
+      });
+      setConnected(connected);
+      setDisconnect(disconnect);
+      setPercent(((connected / (disconnect + connected)) * 100).toFixed(0));
+      console.log('percent : ', percent);
+      console.log('percent : ', disconnect + connected);
+    }
+  }, [data]);
 
-const vmWareTreeData = [
-  {
-    title: 'VMware list',
-    key: '0-0',
-    children: [
-      {
-        title: 'Host 1',
-        key: '0-1',
-        children: [
-          {
-            title: 'leaf',
-            key: '0-1-0',
-          },
-        ],
-      },
-      {
-        title: 'Host 2',
-        key: '0-2',
-      },
-      {
-        title: 'Host 3',
-        key: '0-3',
-      },
-      {
-        title: 'Host 4',
-        key: '0-4',
-      },
-      {
-        title: 'Storage',
-        key: '0-4',
-      },
-    ],
-  },
-];
-
-const upsTreeData = [
-  {
-    title: 'UPS list',
-    key: '0-0',
-    children: [
-      {
-        title: 'UPS MES',
-        key: '0-1',
-        children: [
-          {
-            title: 'leaf',
-            key: '0-1-0',
-          },
-        ],
-      },
-      {
-        title: 'UPS F2',
-        key: '0-2',
-      },
-      {
-        title: 'UPS F3',
-        key: '0-3',
-      },
-      {
-        title: 'UPS 1',
-        key: '0-4',
-      },
-      {
-        title: 'UPS 2',
-        key: '0-4',
-      },
-      {
-        title: 'UPS 3',
-        key: '0-4',
-      },
-      {
-        title: 'UPS 4',
-        key: '0-4',
-      },
-      {
-        title: 'UPS 5',
-        key: '0-4',
-      },
-      {
-        title: 'UPS Net MES',
-        key: '0-4',
-      },
-    ],
-  },
-];
-
-const switchTreeData = [
-  {
-    title: 'Switch list',
-    key: '0-0',
-    children: [
-      {
-        title: 'VCM',
-        key: '0-1',
-        children: [
-          {
-            title: 'leaf',
-            key: '0-1-0',
-          },
-        ],
-      },
-      {
-        title: 'OFFCIE 3',
-        key: '0-2',
-      },
-      {
-        title: 'OFFCIE 2',
-        key: '0-3',
-      },
-      {
-        title: 'OFFCIE 1',
-        key: '0-4',
-      },
-      {
-        title: 'L2 MES',
-        key: '0-4',
-      },
-      {
-        title: 'L3 OFFICE',
-        key: '0-4',
-      },
-      {
-        title: 'L3 LINE',
-        key: '0-4',
-      },
-      {
-        title: 'L2 Server DMZ',
-        key: '0-4',
-      },
-      {
-        title: 'L3 MES',
-        key: '0-4',
-      },
-      {
-        title: 'Firewall',
-        key: '0-4',
-      },
-      {
-        title: 'SMT',
-        key: '0-4',
-      },
-      {
-        title: 'PKG',
-        key: '0-4',
-      },
-      {
-        title: 'ATC',
-        key: '0-4',
-      },
-      {
-        title: 'FNL',
-        key: '0-4',
-      },
-      {
-        title: 'SML',
-        key: '0-4',
-      },
-      {
-        title: 'Coating',
-        key: '0-4',
-      },
-    ],
-  },
-];
-
-const otherTreeData = [
-  {
-    title: 'Other',
-    key: '0-0',
-    children: [
-      {
-        title: 'File Server',
-        key: '0-1',
-        children: [
-          {
-            title: 'leaf',
-            key: '0-1-0',
-          },
-        ],
-      },
-      {
-        title: 'BIO',
-        key: '0-2',
-      },
-      {
-        title: 'ERP DB OLD',
-        key: '0-3',
-      },
-      {
-        title: 'ERP APP OLD',
-        key: '0-4',
-      },
-      {
-        title: 'MES OLD',
-        key: '0-4',
-      },
-      {
-        title: 'EPP',
-        key: '0-4',
-      },
-      {
-        title: 'EPS',
-        key: '0-4',
-      },
-    ],
-  },
-];
-const nvrTreeData = [
-  {
-    title: 'NVR',
-    key: '0-0',
-    children: [
-      {
-        title: 'NVR 200',
-        key: '0-1',
-        children: [
-          {
-            title: 'leaf',
-            key: '0-1-0',
-          },
-        ],
-      },
-      {
-        title: 'NVR 202',
-        key: '0-2',
-      },
-      {
-        title: 'NVR 203',
-        key: '0-3',
-      },
-      {
-        title: 'NVR 205',
-        key: '0-4',
-      },
-      {
-        title: 'NVR 206',
-        key: '0-4',
-      },
-      {
-        title: 'NVR 207',
-        key: '0-4',
-      },
-      {
-        title: 'NVR 209',
-        key: '0-4',
-      },
-    ],
-  },
-];
+  return (
+    <Card title="Process" bordered={false} style={{ margin: '10px' }}>
+      <Row span={12}>
+        <Col span={12}>
+          <Progress style={{ width: '100%' }} type="circle" percent={percent} />
+        </Col>
+        <Col span={12}>
+          <div className="process-card">
+            <p>
+              {' '}
+              <Tag color="green">{connected}</Tag>
+              thiết bị : Đang hoạt động
+            </p>
+            <p>
+              <Tag color="red">{disconnect}</Tag>
+              thiết bị : Mất kết nối
+            </p>
+          </div>
+        </Col>
+      </Row>
+    </Card>
+  );
+}

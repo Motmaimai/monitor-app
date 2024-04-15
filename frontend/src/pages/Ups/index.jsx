@@ -2,15 +2,16 @@ import dayjs from 'dayjs';
 
 import UpsDataTableModule from '@/modules/UpsModule/UpsDataTableModule';
 import useLanguage from '@/locale/useLanguage';
-import { EditOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 import { request } from '@/request';
 import { generate as uniqueId } from 'shortid';
-import { Tag } from 'antd';
+import { Switch, Tag } from 'antd';
+import { useDispatch } from 'react-redux';
+import { monitor } from '@/redux/monitor/actions';
 
 export default function Ups() {
   const translate = useLanguage();
-
+  const dispatch = useDispatch();
   const searchConfig = {
     displayLabels: ['ip4'],
     searchFields: 'ip4',
@@ -28,6 +29,21 @@ export default function Ups() {
     {
       title: translate('mac'),
       dataIndex: 'mac',
+    },
+    {
+      title: translate('is_report'),
+      dataIndex: 'isReport',
+      key: 'hide',
+      render: (_, record) => {
+        return (
+          <Switch
+            defaultChecked={record.isReport}
+            onChange={(checked) => {
+              dispatch(monitor.update({ entity, id: record._id, jsonData: { isReport: checked } }));
+            }}
+          />
+        );
+      },
     },
     {
       title: translate('status'),

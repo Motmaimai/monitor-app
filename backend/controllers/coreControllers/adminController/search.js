@@ -2,9 +2,6 @@ const mongoose = require('mongoose');
 const Admin = mongoose.model('Admin');
 
 const search = async (req, res) => {
-  // console.log(req.query.fields)
-
-  // console.log(fields)
   try {
     if (req.query.q === undefined || req.query.q === '' || req.query.q === ' ') {
       return res

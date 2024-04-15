@@ -19,6 +19,7 @@ export const monitor = {
   currentItem:
     ({ data }) =>
     (dispatch) => {
+      console.log(data);
       dispatch({
         type: actionTypes.CURRENT_ITEM,
         payload: { ...data },
@@ -129,26 +130,23 @@ export const monitor = {
     async (dispatch) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
-        keyState: 'read',
+        keyState: 'current',
         payload: null,
       });
 
       let data = await request.findIp({ entity, ip4 });
 
       if (data.success === true) {
+        console.log('Check : ', data);
         dispatch({
+          keyState: 'current',
           type: actionTypes.CURRENT_ITEM,
-          payload: data.result,
-        });
-        dispatch({
-          type: actionTypes.REQUEST_SUCCESS,
-          keyState: 'read',
           payload: data.result,
         });
       } else {
         dispatch({
+          keyState: 'current',
           type: actionTypes.REQUEST_FAILED,
-          keyState: 'read',
           payload: null,
         });
       }

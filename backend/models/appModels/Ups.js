@@ -107,7 +107,10 @@ const upsSchema = new mongoose.Schema({
     type: Object,
     required: false,
   },
-
+  isReport: {
+    type: Boolean,
+    trim: true,
+  },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 
   updated: {

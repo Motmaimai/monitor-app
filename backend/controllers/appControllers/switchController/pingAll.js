@@ -3,31 +3,54 @@ const Model = mongoose.model('Switch');
 const ping = require('ping');
 
 const pingAllSwitch = async (req, res) => {
+  let params = req.query;
+  let search = { $and: [] };
+
+  for (let param in params) {
+    if (param != 'isReport') {
+      search.$and.push({ [param]: { $regex: new RegExp(params[param], 'i') } });
+    }
+    if (param == 'isReport') {
+      search.$and.push({
+        isReport: params[param],
+      });
+    }
+  }
+
+  if (search.$and.length == 0) {
+    search = {};
+  }
+
   try {
+    const sort = 'asc';
     // Find document by id
-    const switchs = await Model.find({ removed: false }).populate('createdBy', 'name');
+    const servers = await Model.find(search)
+      .where('removed', false)
+      .sort({ location: sort })
+      .populate('createdBy', 'name');
 
     let result = [];
 
-    switchs.forEach(async (item) => {
-      await ping.sys.probe(item.ip4, function (isAlive) {
+    servers.forEach(async (item) => {
+      ping.promise.probe(item.ip4).then(function (data) {
         result.push({
-          status: isAlive,
+          status: data.alive,
+          time: data.time,
           title: item.title,
           ip4: item.ip4,
           _id: item._id,
           location: item.location,
         });
+        if (result.length == servers.length) {
+          return res.status(200).json({
+            success: true,
+            result: result.sort((a, b) => {
+              return a.location >= b.location ? 1 : -1;
+            }),
+            message: 'All document result ',
+          });
+        }
       });
-      if (result.length == switchs.length) {
-        return res.status(200).json({
-          success: true,
-          result: result.sort((a, b) => {
-            return a.location >= b.location ? 1 : -1;
-          }),
-          message: 'All document result ',
-        });
-      }
     });
   } catch (error) {
     // Server Error

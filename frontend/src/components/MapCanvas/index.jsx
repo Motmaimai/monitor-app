@@ -11,10 +11,13 @@ import { selectMapItems, selectPingMapItems } from '@/redux/monitor/selectors';
 import CircleDisconnect from '../AnimatedCircle/Disconnect';
 import CircleNormal from '../AnimatedCircle/Normal';
 import CircleWarning from '../AnimatedCircle/Warning';
+import { useNavigate } from 'react-router-dom';
 const renderer = new CanvasRenderer();
 
 export default function MapCanvas({ room, fullHeight = false, fullWidth = false, htmlEx }) {
   const translate = useLanguage();
+  const navigate = useNavigate();
+
   const [image, setImage] = useState();
   const [html, setHtml] = useState();
   const dispatch = useDispatch();
@@ -31,16 +34,51 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
       pingMapResult.forEach((element, index) => {
         if (element.status) {
           if (element.time >= 300) {
-            result.push(<CircleWarning key={index} cx={element.x} cy={element.y} r={7} />);
+            result.push(
+              <CircleWarning
+                handClick={() => {
+                  handClick(element);
+                }}
+                key={index}
+                cx={element.x}
+                cy={element.y}
+                r={7}
+              />
+            );
           } else {
-            result.push(<CircleNormal key={index} cx={element.x} cy={element.y} r={7} />);
+            result.push(
+              <CircleNormal
+                handClick={() => {
+                  handClick(element);
+                }}
+                key={index}
+                cx={element.x}
+                cy={element.y}
+                r={7}
+              />
+            );
           }
         } else {
-          result.push(<CircleDisconnect key={index} cx={element.x} cy={element.y} r={7} />);
+          result.push(
+            <CircleDisconnect
+              handClick={() => {
+                handClick(element);
+              }}
+              key={index}
+              cx={element.x}
+              cy={element.y}
+              r={7}
+            />
+          );
         }
       });
       setHtml(result);
     }
+  };
+
+  const handClick = (element) => {
+    dispatch(monitor.findIp({ entity: element.type, ip4: element.ip4 }));
+    navigate(`/${element.type}/monitor/${element.ip4}`);
   };
 
   useEffect(() => {

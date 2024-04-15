@@ -4,9 +4,8 @@ import { useSpring, animated } from 'react-spring';
 
 const AnimatedCircle = animated(Circle);
 
-const CircleDisconnect = ({ cx, cy, r }) => {
+const CircleDisconnect = ({ cx, cy, r, handClick }) => {
   const [currentColor, setCurrentColor] = useState('blue');
-
   // Define the animation properties using react-spring
   const { fill } = useSpring({
     fill: currentColor,
@@ -34,7 +33,15 @@ const CircleDisconnect = ({ cx, cy, r }) => {
 
   return (
     <Group>
-      <AnimatedCircle cx={cx} cy={cy} r={r} fill={fill} stroke="black" strokeWidth={2} />
+      <AnimatedCircle
+        onClick={handClick}
+        cx={cx}
+        cy={cy}
+        r={r}
+        fill={fill}
+        stroke="black"
+        strokeWidth={2}
+      />
     </Group>
   );
 };

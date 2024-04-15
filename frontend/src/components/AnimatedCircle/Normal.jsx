@@ -4,7 +4,7 @@ import { useSpring, animated } from 'react-spring';
 
 const AnimatedCircle = animated(Circle);
 
-const CircleNormal = ({ cx, cy, r }) => {
+const CircleNormal = ({ cx, cy, r, handClick }) => {
   const [currentColor, setCurrentColor] = useState('blue');
 
   // Define the animation properties using react-spring
@@ -32,7 +32,17 @@ const CircleNormal = ({ cx, cy, r }) => {
     setCurrentColor(getRandomColor());
   }, []);
 
-  return <AnimatedCircle cx={cx} cy={cy} r={r} fill={fill} stroke="black" strokeWidth={2} />;
+  return (
+    <AnimatedCircle
+      onClick={handClick}
+      cx={cx}
+      cy={cy}
+      r={r}
+      fill={fill}
+      stroke="black"
+      strokeWidth={2}
+    />
+  );
 };
 
 export default CircleNormal;

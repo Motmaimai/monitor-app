@@ -83,41 +83,17 @@ function LoadSwitchForm({ current = null }) {
 
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
-            <Form.Item
-              label={translate('read_community')}
-              name="read_community"
-              rules={[
-                {
-                  required: true,
-                },
-              ]}
-            >
+            <Form.Item label={translate('read_community')} name="read_community">
               <Input />
             </Form.Item>
           </Col>
           <Col className="gutter-row" span={8}>
-            <Form.Item
-              label={translate('write_community')}
-              name="write_community"
-              rules={[
-                {
-                  required: true,
-                },
-              ]}
-            >
+            <Form.Item label={translate('write_community')} name="write_community">
               <Input />
             </Form.Item>
           </Col>
           <Col className="gutter-row" span={8}>
-            <Form.Item
-              label={translate('version')}
-              name="version"
-              rules={[
-                {
-                  required: true,
-                },
-              ]}
-            >
+            <Form.Item label={translate('version')} name="version">
               <Input />
             </Form.Item>
           </Col>

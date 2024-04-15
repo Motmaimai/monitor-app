@@ -18,14 +18,13 @@ main > .container {
   align-items: center;
   background-color: aliceblue;
   overflow: hidden;
-  padding: 10px;
 }
 .fullscreen.fullscreen-enabled .full-height canvas {
-  height: calc(100vh - 20px) !important;
+  height: 100vh !important;
   width: auto !important;
 }
 .fullscreen.fullscreen-enabled .full-width canvas {
-  width: calc(100vh - 20px) !important;
+  width: 100vh !important;
   height: auto !important;
 }
 .bg-layout {

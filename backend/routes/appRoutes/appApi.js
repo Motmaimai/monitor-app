@@ -147,6 +147,9 @@ router
 router
   .route('/switch/pingAll')
   .get(hasPermission('read'), catchErrors(switchController.pingAllSwitch));
+router
+  .route('/switch/findIp/:ip4')
+  .get(hasPermission('read'), catchErrors(switchController.findIp));
 // //_________________________________ API for ups _____________________
 router.route('/ups/create').post(hasPermission('create'), catchErrors(upsController.create));
 router.route('/ups/read/:id').get(hasPermission('read'), catchErrors(upsController.read));
@@ -241,6 +244,9 @@ router
 router
   .route('/server/pingAll')
   .get(hasPermission('read'), catchErrors(serverController.pingAllServer));
+router
+  .route('/server/findIp/:ip4')
+  .get(hasPermission('read'), catchErrors(serverController.findIp));
 // //_________________________________ API for server process _____________________
 router
   .route('/server-process/create')

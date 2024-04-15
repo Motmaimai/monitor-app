@@ -4,7 +4,7 @@ import MonitorSwitchItem from './MonitorSwitchItem';
 
 import PageLoader from '@/components/PageLoader';
 import { monitor } from '@/redux/monitor/actions';
-import { selectReadItem } from '@/redux/monitor/selectors';
+import { selectCurrentItem } from '@/redux/monitor/selectors';
 import { useLayoutEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -12,14 +12,14 @@ import ConfirmModal from '@/components/MonitorModal/ConfirmModal';
 
 export default function MonitorDeviceModule({ config }) {
   const dispatch = useDispatch();
-  const { id } = useParams();
+  const { ip4 } = useParams();
   const navigate = useNavigate();
 
   useLayoutEffect(() => {
-    dispatch(monitor.read({ entity: config.entity, id }));
-  }, [id]);
+    dispatch(monitor.findIp({ entity: config.entity, ip4 }));
+  }, [ip4]);
 
-  const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectReadItem);
+  const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectCurrentItem);
 
   if (isLoading) {
     return (

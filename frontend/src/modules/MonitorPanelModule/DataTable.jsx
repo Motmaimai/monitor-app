@@ -232,7 +232,7 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
 
   const handleMonitor = (record) => {
     dispatch(monitor.currentItem({ data: record }));
-    navigate(`/${entity}/monitor/${record._id}`);
+    navigate(`/${entity}/monitor/${record.ip4}`);
   };
 
   const handleHistory = (record) => {

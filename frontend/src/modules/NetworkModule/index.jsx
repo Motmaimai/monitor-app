@@ -1,19 +1,67 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { DashboardLayout } from '@/layout';
-import { Button, Card, Col, Flex, Progress, Row, Table, Tree } from 'antd';
-import { DownOutlined, FullscreenOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Flex, Progress, Row, Table, Tag, Tree } from 'antd';
+import { DisconnectOutlined, DownOutlined, FullscreenOutlined } from '@ant-design/icons';
 import Map from '@/components/Map';
 import { FullScreen, useFullScreenHandle } from 'react-full-screen';
 import { useMonitorContext } from '@/context/monitor';
 import { green, red } from '@ant-design/colors';
 import MapCanvas from '@/components/MapCanvas';
+import { request } from '@/request';
+import { useDispatch } from 'react-redux';
+import { monitor } from '@/redux/monitor/actions';
+import { useNavigate } from 'react-router-dom';
+
+const initTreeData = [
+  {
+    title: 'Server',
+    type: 'server',
+    key: '0',
+  },
+  {
+    title: 'Switch',
+    type: 'switch',
+    key: '1',
+  },
+  {
+    title: 'Ups',
+    key: '2',
+    type: 'ups',
+  },
+];
+
+const updateTreeData = (list, key, children) =>
+  list.map((node) => {
+    if (node.key === key) {
+      return {
+        ...node,
+        children,
+      };
+    }
+    if (node.children) {
+      return {
+        ...node,
+        children: updateTreeData(node.children, key, children),
+      };
+    }
+    return node;
+  });
 
 export default function NetworkModule() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const translate = useLanguage();
   const handle = useFullScreenHandle();
   const { state, monitorContextAction } = useMonitorContext();
+  const { isAuto } = state;
   const { isFullScreen } = state;
+  const [hostPingAll, setHostPingAll] = useState([]);
+  const [serverPingAll, setServerPingAll] = useState([]);
+  const [upsPingAll, setUpsPingAll] = useState([]);
+  const [switchPingAll, setSwitchPingAll] = useState([]);
+  const [treeData, setTreeData] = useState(initTreeData);
 
   useEffect(() => {
     if (isFullScreen) {
@@ -32,6 +80,66 @@ export default function NetworkModule() {
     [handle]
   );
 
+  const pingAll = (url, callback) => {
+    request.get({ entity: url }).then((response) => {
+      callback(response.result);
+    });
+  };
+
+  const onLoadData = ({ key, children, type }) =>
+    new Promise((resolve) => {
+      console.log(children, key, type);
+
+      if (children) {
+        resolve();
+        return;
+      }
+      setTimeout(() => {
+        let url = `${type}/pingAll?isReport=true`;
+        pingAll(url, (data) => {
+          let subTree = [];
+          data.forEach((element, k) => {
+            subTree.push({
+              title: `${element.title} - ${element.ip4} `,
+              key: `${key}-${k}`,
+              isLeaf: true,
+              type: type,
+              ip4: element.ip4,
+            });
+          });
+          setTreeData((origin) => updateTreeData(origin, key, subTree));
+        });
+        resolve();
+      }, 1000);
+    });
+
+  const handSelectTree = (selectedKeys, { node }) => {
+    if (node.ip4 != undefined) {
+      dispatch(monitor.findIp({ entity: node.type, ip4: node.ip4 }));
+      navigate(`/${node.type}/monitor/${node.ip4}`);
+    }
+  };
+
+  const dispatcher = () => {
+    pingAll('server/pingAll?isReport=true&isHost=true', setHostPingAll);
+    pingAll('server/pingAll?isReport=true&isHost=false', setServerPingAll);
+    pingAll('ups/pingAll?isReport=true', setUpsPingAll);
+    pingAll('switch/pingAll?isReport=true', setSwitchPingAll);
+  };
+
+  useEffect(() => {
+    if (isAuto) {
+      const intervalId = setInterval(() => {
+        dispatcher();
+      }, 1000 * 5); // in milliseconds
+      return () => clearInterval(intervalId);
+    }
+  }, [isAuto]);
+
+  useEffect(() => {
+    dispatcher();
+  }, []);
+
   return (
     <>
       <DashboardLayout>
@@ -40,21 +148,21 @@ export default function NetworkModule() {
             <Col span={8}>
               <Card title={translate('monitor_group')} style={{ margin: '10px' }}>
                 <Tree
-                  showLine
-                  switcherIcon={<DownOutlined />}
-                  defaultExpandedKeys={['0-0-0']}
-                  treeData={networkTreeData}
+                  showLine={true}
+                  loadData={onLoadData}
+                  treeData={treeData}
+                  onSelect={handSelectTree}
                 />
               </Card>
               <Card
-                title={translate('top_ping_device')}
+                title={translate('top_ping_host')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={dataSource}
+                  dataSource={hostPingAll}
                   columns={columns}
                   pagination={false}
                 />
@@ -75,14 +183,14 @@ export default function NetworkModule() {
           <Row span={12}>
             <Col span={8}>
               <Card
-                title={translate('monitor_group')}
+                title={translate('top_ping_server')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={dataSource}
+                  dataSource={serverPingAll}
                   columns={columns}
                   pagination={false}
                 />
@@ -90,14 +198,14 @@ export default function NetworkModule() {
             </Col>
             <Col span={8}>
               <Card
-                title={translate('monitor_group')}
+                title={translate('top_ping_ups')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={dataSource}
+                  dataSource={upsPingAll}
                   columns={columns}
                   pagination={false}
                 />
@@ -105,14 +213,14 @@ export default function NetworkModule() {
             </Col>
             <Col span={8}>
               <Card
-                title={translate('monitor_group')}
+                title={translate('top_ping_switch')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={dataSource}
+                  dataSource={switchPingAll}
                   columns={columns}
                   pagination={false}
                 />
@@ -125,103 +233,11 @@ export default function NetworkModule() {
   );
 }
 
-const networkTreeData = [
-  {
-    title: 'Monitor',
-    key: '0-0',
-    children: [
-      {
-        title: 'Server',
-        key: '0-0-0',
-        children: [
-          {
-            title: 'item',
-            key: '0-0-0-0',
-          },
-        ],
-      },
-      {
-        title: 'Host',
-        key: '0-0-1',
-        children: [
-          {
-            title: 'item',
-            key: '0-0-1-0',
-          },
-        ],
-      },
-      {
-        title: 'UPS',
-        key: '0-0-2',
-        children: [
-          {
-            title: 'item',
-            key: '0-0-2-0',
-          },
-        ],
-      },
-      {
-        title: 'Switch',
-        key: '0-0-3',
-        children: [
-          {
-            title: 'item',
-            key: '0-0-3-0',
-          },
-        ],
-      },
-      {
-        title: 'NVR',
-        key: '0-0-4',
-        children: [
-          {
-            title: 'item',
-            key: '0-0-4-0',
-          },
-        ],
-      },
-    ],
-  },
-];
-
-const dataSource = [
-  {
-    key: '2',
-    name: 'MES APP',
-    time: 320,
-  },
-  {
-    key: '3',
-    name: 'JENKINS',
-    time: 250,
-  },
-  {
-    key: '3',
-    name: 'MONGODB 1',
-    time: 80,
-  },
-  {
-    key: '3',
-    name: 'MONGODB 2',
-    time: 70,
-  },
-  {
-    key: '3',
-    name: 'MONGODB 3',
-    time: 60,
-  },
-  {
-    key: '3',
-    name: 'FMB',
-    time: 10,
-  },
-];
-
 const columns = [
   {
     title: 'Name',
-    dataIndex: 'name',
-    key: 'name',
+    dataIndex: 'title',
+    key: 'title',
     width: 150,
   },
   {

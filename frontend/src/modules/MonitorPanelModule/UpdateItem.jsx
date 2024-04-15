@@ -80,7 +80,7 @@ export default function UpdateItem({ config, UpdateForm }) {
       form.resetFields();
       setSubTotal(0);
       dispatch(monitor.resetAction({ actionType: 'update' }));
-      navigate(`/${entity.toLowerCase()}/monitor/${id}`);
+      navigate(`/${entity.toLowerCase()}`);
     }
   }, [isSuccess]);
 
