@@ -39,7 +39,6 @@ const Nvr = lazy(() => import('@/pages/Nvr/index'));
 const NvrCreate = lazy(() => import('@/pages/Nvr/NvrCreate'));
 const NvrUpdate = lazy(() => import('@/pages/Nvr/NvrUpdate'));
 const NvrMonitor = lazy(() => import('@/pages/Nvr/NvrMonitor'));
-const NvrProcess = lazy(() => import('@/pages/Nvr/NvrProcess'));
 
 const Part = lazy(() => import('@/pages/Part'));
 const Map = lazy(() => import('@/pages/Map'));
@@ -169,10 +168,6 @@ export default function AppRouter() {
     {
       path: '/nvr/monitor/:ip4',
       element: <NvrMonitor />,
-    },
-    {
-      path: '/nvr/process',
-      element: <NvrProcess />,
     },
     // Part
     {

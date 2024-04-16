@@ -3,9 +3,11 @@ import React from 'react';
 import useLanguage from '@/locale/useLanguage';
 import CrudModule from '@/modules/CrudModule/CrudModule';
 import MapForm from '@/forms/MapForm';
-import { Switch } from 'antd';
+import { Image, Switch } from 'antd';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
+import { generate as uniqueId } from 'shortid';
+import { BASE_URL } from '@/config/serverApiConfig';
 
 export default function Map() {
   const translate = useLanguage();
@@ -22,8 +24,29 @@ export default function Map() {
 
   const dataTableColumns = [
     {
+      title: translate('photo'),
+      dataIndex: 'photo',
+      render: (data) => {
+        return (
+          <Image
+            key={uniqueId()}
+            style={{
+              padding: '10px',
+              boxSizing: 'border-box',
+            }}
+            width={100}
+            src={`${BASE_URL}${data}`}
+          />
+        );
+      },
+    },
+    {
       title: translate('title'),
       dataIndex: 'title',
+    },
+    {
+      title: translate('key'),
+      dataIndex: 'key',
     },
     {
       title: translate('is_mobile'),
@@ -46,6 +69,10 @@ export default function Map() {
     {
       title: translate('title'),
       dataIndex: 'title',
+    },
+    {
+      title: translate('key'),
+      dataIndex: 'key',
     },
     {
       title: translate('is_mobile'),

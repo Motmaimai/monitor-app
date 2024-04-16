@@ -12,8 +12,8 @@ export default function MonitorLayout({ children }) {
         style={{
           margin: '30px auto',
           width: '100%',
-          maxWidth: '1500px',
-          minHeight: '600px',
+          maxWidth: '100%',
+          flex: 'none',
         }}
       >
         {children}

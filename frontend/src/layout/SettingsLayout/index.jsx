@@ -38,10 +38,7 @@ export default function SettingsLayout({
     <Layout className="site-layout">
       <Content
         style={{
-          padding: '30px 40px',
-          margin: '0px auto',
-          width: '100%',
-          maxWidth: '1500px',
+          padding: '0 48px',
         }}
       >
         <Row gutter={[24, 24]}>

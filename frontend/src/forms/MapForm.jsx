@@ -1,17 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  Button,
-  Card,
-  Col,
-  Divider,
-  Form,
-  Input,
-  Row,
-  Select,
-  Switch,
-  Upload,
-  message,
-} from 'antd';
+import { Button, Card, Col, Divider, Form, Input, Row, Select, Switch, Upload } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 import { DeleteOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
@@ -210,7 +198,8 @@ const PointTree = ({ field, remove, current = null }) => {
             <Select.Option value="ups">{translate('ups')}</Select.Option>
             <Select.Option value="server">{translate('server')}</Select.Option>
             <Select.Option value="device">{translate('device')}</Select.Option>
-            <Select.Option value="hub">{translate('hub')}</Select.Option>
+            <Select.Option value="hub">{translate('hub')}</Select.Option>{' '}
+            <Select.Option value="nvr">{translate('nvr')}</Select.Option>
           </Select>
         </Form.Item>
       </Col>

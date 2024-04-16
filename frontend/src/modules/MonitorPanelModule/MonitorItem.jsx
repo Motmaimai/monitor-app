@@ -13,6 +13,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { selectCurrentItem } from '@/redux/monitor/selectors';
 import PageLoader from '@/components/PageLoader';
 import NotFound from '@/components/NotFound';
+import Loading from '@/components/Loading';
 
 export default function MonitorItem({ config, MonitorView }) {
   const translate = useLanguage();
@@ -31,38 +32,37 @@ export default function MonitorItem({ config, MonitorView }) {
     console.log('isLoading : ', isLoading, isSuccess);
   }, [isLoading]);
 
-  if (isLoading) {
-    return <PageLoader />;
-  } else
-    return (
-      <>
-        <PageHeader
-          onBack={() => {
-            navigate(`/${entity.toLowerCase()}`);
-          }}
-          title={`${ENTITY_NAME}`}
-          // subTitle="This is cuurent erp page"
-          extra={[
-            <Button
-              key={`${uniqueId()}`}
-              onClick={() => {
-                navigate(`/${entity.toLowerCase()}`);
-              }}
-              icon={<CloseCircleOutlined />}
-            >
-              {translate('Close')}
-            </Button>,
-          ]}
-          style={{
-            padding: '20px 0px',
-          }}
-        ></PageHeader>
-        <Divider dashed />
+  return (
+    <>
+      <PageHeader
+        onBack={() => {
+          navigate(`/${entity.toLowerCase()}`);
+        }}
+        title={`${ENTITY_NAME}`}
+        // subTitle="This is cuurent erp page"
+        extra={[
+          <Button
+            key={`${uniqueId()}`}
+            onClick={() => {
+              navigate(`/${entity.toLowerCase()}`);
+            }}
+            icon={<CloseCircleOutlined />}
+          >
+            {translate('Close')}
+          </Button>,
+        ]}
+        style={{
+          padding: '20px 0px',
+        }}
+      ></PageHeader>
+      <Divider dashed />
+      <Loading isLoading={isLoading}>
         {isSuccess ? (
           <MonitorView config={config} selectedItem={currentResult} />
         ) : (
           <NotFound entity={entity} />
         )}
-      </>
-    );
+      </Loading>
+    </>
+  );
 }

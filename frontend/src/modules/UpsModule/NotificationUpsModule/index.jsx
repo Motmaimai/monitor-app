@@ -61,10 +61,7 @@ export default function NotificationUpsModule({ config }) {
       <Content
         className="whiteBox shadow layoutPadding"
         style={{
-          margin: '30px auto',
-          width: '100%',
-          maxWidth: '1500px',
-          minHeight: '600px',
+          padding: '0 48px',
         }}
       >
         <div>
@@ -72,9 +69,6 @@ export default function NotificationUpsModule({ config }) {
             onBack={() => window.history.back()}
             title={DATATABLE_TITLE}
             ghost={false}
-            style={{
-              padding: '20px 0px',
-            }}
             extra={[
               <Button onClick={handelDataTableLoad} key={`${uniqueId()}`} icon={<RedoOutlined />}>
                 {translate('Refresh')}

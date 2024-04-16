@@ -10,10 +10,7 @@ export default function ProfileModule({ config }) {
         <Content
           className="whiteBox shadow"
           style={{
-            padding: '50px 40px',
-            margin: '100px auto',
-            width: '100%',
-            maxWidth: '1500px',
+            padding: '0 48px',
           }}
         >
           <Profile config={config} />

@@ -42,7 +42,7 @@ const mapSchema = new mongoose.Schema({
       },
       type: {
         type: String,
-        enum: ['ups', 'switch', 'server', 'device', 'hub'],
+        enum: ['ups', 'switch', 'server', 'device', 'hub', 'nvr'],
       },
     },
   ],
