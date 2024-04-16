@@ -76,7 +76,7 @@ export default function CreateItem({ config, CreateForm }) {
       dispatch(monitor.resetAction({ actionType: 'create' }));
       setSubTotal(0);
       setOfferSubTotal(0);
-      navigate(`/${entity.toLowerCase()}/monitor/${result._id}`);
+      navigate(`/${entity.toLowerCase()}/monitor/${result.ip4}`);
     }
     return () => {};
   }, [isSuccess]);

@@ -2,8 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Form, Input, InputNumber, Row, Col, Select, Button } from 'antd';
 
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { useMoney } from '@/settings';
-import calculate from '@/utils/calculate';
 import useLanguage from '@/locale/useLanguage';
 import snmpType from '@/utils/snmpType';
 import colSpan from '@/utils/colSpan';

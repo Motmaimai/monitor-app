@@ -6,7 +6,7 @@ const cron = require('node-cron');
 const snmp = require('net-snmp');
 
 exports.taskMonitorUps = cron.schedule(
-  '0,30 * * * *',
+  '0 * * * *',
   () => {
     console.log('Start Job');
     upsHistorySchema();

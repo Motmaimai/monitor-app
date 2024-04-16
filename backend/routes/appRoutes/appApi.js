@@ -18,6 +18,7 @@ const upsHistoryController = require('@/controllers/appControllers/upsHistoryCon
 const upsNotificationController = require('@/controllers/appControllers/upsNotificationController');
 const serverController = require('@/controllers/appControllers/serverController');
 const serverProcessController = require('@/controllers/appControllers/serverProcessController');
+const nvrController = require('@/controllers/appControllers/nvrController');
 const partController = require('@/controllers/appControllers/partController');
 const mapController = require('@/controllers/appControllers/mapController');
 const softwareCheckController = require('@/controllers/appControllers/softwareCheckController');
@@ -275,7 +276,21 @@ router
 router
   .route('/server-process/findIp/:ip4')
   .get(hasPermission('read'), catchErrors(serverProcessController.findIp));
-
+// //_________________________________ API for nvr _____________________
+router.route('/nvr/create').post(hasPermission('create'), catchErrors(nvrController.create));
+router.route('/nvr/read/:id').get(hasPermission('read'), catchErrors(nvrController.read));
+router.route('/nvr/update/:id').patch(hasPermission('update'), catchErrors(nvrController.update));
+router.route('/nvr/delete/:id').delete(hasPermission('delete'), catchErrors(nvrController.delete));
+router.route('/nvr/search').get(hasPermission('read'), catchErrors(nvrController.search));
+router.route('/nvr/list').get(hasPermission('read'), catchErrors(nvrController.list));
+router.route('/nvr/filter').get(hasPermission('read'), catchErrors(nvrController.filter));
+router.route('/nvr/listAll').get(hasPermission('read'), catchErrors(nvrController.listAll));
+router.route('/nvr/ping/:id').get(hasPermission('read'), catchErrors(nvrController.ping));
+router
+  .route('/nvr/countPart/:part')
+  .get(hasPermission('read'), catchErrors(nvrController.countPart));
+router.route('/nvr/pingAll').get(hasPermission('read'), catchErrors(nvrController.pingAllNvr));
+router.route('/nvr/findIp/:ip4').get(hasPermission('read'), catchErrors(nvrController.findIp));
 // //_________________________________ API for part _____________________
 router.route('/part/create').post(hasPermission('create'), catchErrors(partController.create));
 router.route('/part/read/:id').get(hasPermission('read'), catchErrors(partController.read));

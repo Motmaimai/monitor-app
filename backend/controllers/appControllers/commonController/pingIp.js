@@ -3,13 +3,13 @@ const ping = require('ping');
 const pingIp = async (req, res) => {
   try {
     // Return success resposne
-    ping.sys.probe(req.params.ip4, function (isAlive) {
-      var msg = isAlive
+    ping.promise.probe(req.params.ip4).then(function (data) {
+      var msg = data.alive
         ? 'host ' + req.params.ip4 + ' is alive'
         : 'host ' + req.params.ip4 + ' is dead';
       return res.status(200).json({
         success: true,
-        result: isAlive,
+        result: data,
         message: msg,
       });
     });

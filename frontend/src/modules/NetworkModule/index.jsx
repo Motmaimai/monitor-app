@@ -3,10 +3,8 @@ import useLanguage from '@/locale/useLanguage';
 import { DashboardLayout } from '@/layout';
 import { Button, Card, Col, Flex, Progress, Row, Table, Tag, Tree } from 'antd';
 import { DisconnectOutlined, DownOutlined, FullscreenOutlined } from '@ant-design/icons';
-import Map from '@/components/Map';
 import { FullScreen, useFullScreenHandle } from 'react-full-screen';
 import { useMonitorContext } from '@/context/monitor';
-import { green, red } from '@ant-design/colors';
 import MapCanvas from '@/components/MapCanvas';
 import { request } from '@/request';
 import { useDispatch } from 'react-redux';
@@ -28,6 +26,11 @@ const initTreeData = [
     title: 'Ups',
     key: '2',
     type: 'ups',
+  },
+  {
+    title: 'NVR',
+    key: '3',
+    type: 'nvr',
   },
 ];
 
@@ -57,11 +60,54 @@ export default function NetworkModule() {
   const { state, monitorContextAction } = useMonitorContext();
   const { isAuto } = state;
   const { isFullScreen } = state;
-  const [hostPingAll, setHostPingAll] = useState([]);
   const [serverPingAll, setServerPingAll] = useState([]);
   const [upsPingAll, setUpsPingAll] = useState([]);
   const [switchPingAll, setSwitchPingAll] = useState([]);
+  const [nvrPingAll, setNvrPingAll] = useState([]);
   const [treeData, setTreeData] = useState(initTreeData);
+
+  const columns = [
+    {
+      title: 'Name',
+      dataIndex: 'title',
+      key: 'title',
+      width: 150,
+    },
+    {
+      title: 'Time',
+      dataIndex: 'time',
+      key: 'time',
+      render: (text) => {
+        if (text == 'unknown') {
+          return (
+            <>
+              <div className="time-process">
+                <Tag color="red">{translate('disconnect')}</Tag>
+              </div>
+            </>
+          );
+        } else {
+          return (
+            <>
+              <div className="time-process">
+                <p>{text}ms</p>
+                <Progress
+                  percent={((text / 300) * 100).toFixed(0)}
+                  size="small"
+                  showInfo={false}
+                  strokeColor={{
+                    '0%': '#52c41a',
+                    '50%': '#eb9ea2',
+                    '100%': '#d9363e',
+                  }}
+                />
+              </div>
+            </>
+          );
+        }
+      },
+    },
+  ];
 
   useEffect(() => {
     if (isFullScreen) {
@@ -121,8 +167,8 @@ export default function NetworkModule() {
   };
 
   const dispatcher = () => {
-    pingAll('server/pingAll?isReport=true&isHost=true', setHostPingAll);
-    pingAll('server/pingAll?isReport=true&isHost=false', setServerPingAll);
+    pingAll('server/pingAll?isReport=true', setServerPingAll);
+    pingAll('nvr/pingAll?isReport=true', setNvrPingAll);
     pingAll('ups/pingAll?isReport=true', setUpsPingAll);
     pingAll('switch/pingAll?isReport=true', setSwitchPingAll);
   };
@@ -155,14 +201,14 @@ export default function NetworkModule() {
                 />
               </Card>
               <Card
-                title={translate('top_ping_host')}
+                title={translate('top_ping_server')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={hostPingAll}
+                  dataSource={serverPingAll}
                   columns={columns}
                   pagination={false}
                 />
@@ -183,14 +229,14 @@ export default function NetworkModule() {
           <Row span={12}>
             <Col span={8}>
               <Card
-                title={translate('top_ping_server')}
+                title={translate('top_ping_nvr')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={serverPingAll}
+                  dataSource={nvrPingAll}
                   columns={columns}
                   pagination={false}
                 />
@@ -232,36 +278,3 @@ export default function NetworkModule() {
     </>
   );
 }
-
-const columns = [
-  {
-    title: 'Name',
-    dataIndex: 'title',
-    key: 'title',
-    width: 150,
-  },
-  {
-    title: 'Time',
-    dataIndex: 'time',
-    key: 'time',
-    render: (text) => {
-      return (
-        <>
-          <div className="time-process">
-            <p>{text}ms</p>
-            <Progress
-              percent={((text / 300) * 100).toFixed(0)}
-              size="small"
-              showInfo={false}
-              strokeColor={{
-                '0%': '#52c41a',
-                '50%': '#eb9ea2',
-                '100%': '#d9363e',
-              }}
-            />
-          </div>
-        </>
-      );
-    },
-  },
-];

@@ -19,7 +19,6 @@ export const monitor = {
   currentItem:
     ({ data }) =>
     (dispatch) => {
-      console.log(data);
       dispatch({
         type: actionTypes.CURRENT_ITEM,
         payload: { ...data },
@@ -137,7 +136,6 @@ export const monitor = {
       let data = await request.findIp({ entity, ip4 });
 
       if (data.success === true) {
-        console.log('Check : ', data);
         dispatch({
           keyState: 'current',
           type: actionTypes.CURRENT_ITEM,
@@ -275,7 +273,6 @@ export const monitor = {
       });
 
       if (data.success === true) {
-        console.log(data);
         dispatch({
           type: actionTypes.LIST_ALL_ACTION,
           keyState: 'listAll',

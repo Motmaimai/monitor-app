@@ -11,17 +11,17 @@ import { useNavigate } from 'react-router-dom';
 import { monitor } from '@/redux/monitor/actions';
 import './style.css';
 
-const initTreeHost = [
-  {
-    title: 'Host',
-    type: 'host',
-    key: '0',
-  },
-];
 const initTreeServer = [
   {
     title: 'Server',
     type: 'server',
+    key: '0',
+  },
+];
+const initTreeNvr = [
+  {
+    title: 'Nvr',
+    type: 'nvr',
     key: '0',
   },
 ];
@@ -61,8 +61,8 @@ export default function NetworkModule() {
   const navigate = useNavigate();
   const translate = useLanguage();
   const handle = useFullScreenHandle();
-  const [treeHost, setTreeHost] = useState(initTreeHost);
   const [treeServer, setTreeServer] = useState(initTreeServer);
+  const [treeNvr, setTreeNvr] = useState(initTreeNvr);
   const [treeSwitch, setTreeSwitch] = useState(initTreeSwitch);
   const [treeUps, setTreeUps] = useState(initTreeUps);
   const { state, monitorContextAction } = useMonitorContext();
@@ -76,52 +76,41 @@ export default function NetworkModule() {
 
   const onLoadData = ({ key, children, type }) =>
     new Promise((resolve) => {
-      console.log(children, key, type);
-
       if (children) {
         resolve();
         return;
       }
-      setTimeout(() => {
-        let url = `${type}/pingAll?isReport=true`;
-        if (type == 'host') {
-          url = `server/pingAll?isReport=true&isHost=true`;
-        }
-        if (type == 'server') {
-          url = `server/pingAll?isReport=true&isHost=false`;
-        }
-        pingAll(url, (data) => {
-          let subTree = [];
-          data.forEach((element, k) => {
-            subTree.push({
-              title: `${element.title} - ${element.ip4} `,
-              key: `${key}-${k}`,
-              isLeaf: true,
-              type: type,
-              ip4: element.ip4,
-              status: element.status,
-            });
+      let url = `${type}/pingAll?isReport=true`;
+      pingAll(url, (data) => {
+        let subTree = [];
+        data.forEach((element, k) => {
+          subTree.push({
+            title: `${element.title} - ${element.ip4} `,
+            key: `${key}-${k}`,
+            isLeaf: true,
+            type: type,
+            ip4: element.ip4,
+            status: element.status,
           });
-          switch (type) {
-            case 'host':
-              setTreeHost((origin) => updateTreeData(origin, key, subTree));
-              break;
-            case 'server':
-              setTreeServer((origin) => updateTreeData(origin, key, subTree));
-              break;
-            case 'switch':
-              setTreeSwitch((origin) => updateTreeData(origin, key, subTree));
-              break;
-            case 'ups':
-              setTreeUps((origin) => updateTreeData(origin, key, subTree));
-              break;
-
-            default:
-              break;
-          }
         });
+        switch (type) {
+          case 'server':
+            setTreeServer((origin) => updateTreeData(origin, key, subTree));
+            break;
+          case 'nvr':
+            setTreeNvr((origin) => updateTreeData(origin, key, subTree));
+            break;
+          case 'switch':
+            setTreeSwitch((origin) => updateTreeData(origin, key, subTree));
+            break;
+          case 'ups':
+            setTreeUps((origin) => updateTreeData(origin, key, subTree));
+            break;
+          default:
+            break;
+        }
         resolve();
-      }, 1000);
+      });
     });
 
   const handSelectTree = (selectedKeys, { node }) => {
@@ -154,21 +143,21 @@ export default function NetworkModule() {
         <FullScreen handle={handle} onChange={reportChange}>
           <Row span={12}>
             <Col span={6}>
-              <Card title={translate('host_list')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine={true}
-                  loadData={onLoadData}
-                  treeData={treeHost}
-                  onSelect={handSelectTree}
-                />
-              </Card>
-            </Col>
-            <Col span={6}>
               <Card title={translate('server_list')} style={{ margin: '10px' }}>
                 <Tree
                   showLine={true}
                   loadData={onLoadData}
                   treeData={treeServer}
+                  onSelect={handSelectTree}
+                />
+              </Card>
+            </Col>
+            <Col span={6}>
+              <Card title={translate('nvr_list')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine={true}
+                  loadData={onLoadData}
+                  treeData={treeNvr}
                   onSelect={handSelectTree}
                 />
               </Card>
@@ -196,10 +185,10 @@ export default function NetworkModule() {
           </Row>
           <Row span={12}>
             <Col span={6}>
-              <ProcessCard data={treeHost[0]} />
+              <ProcessCard data={treeServer[0]} />
             </Col>
             <Col span={6}>
-              <ProcessCard data={treeServer[0]} />
+              <ProcessCard data={treeNvr[0]} />
             </Col>
             <Col span={6}>
               <ProcessCard data={treeSwitch[0]} />
