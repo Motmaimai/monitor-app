@@ -19,6 +19,7 @@ const upsNotificationController = require('@/controllers/appControllers/upsNotif
 const serverController = require('@/controllers/appControllers/serverController');
 const serverProcessController = require('@/controllers/appControllers/serverProcessController');
 const nvrController = require('@/controllers/appControllers/nvrController');
+const hubController = require('@/controllers/appControllers/hubController');
 const partController = require('@/controllers/appControllers/partController');
 const mapController = require('@/controllers/appControllers/mapController');
 const softwareCheckController = require('@/controllers/appControllers/softwareCheckController');
@@ -291,6 +292,21 @@ router
   .get(hasPermission('read'), catchErrors(nvrController.countPart));
 router.route('/nvr/pingAll').get(hasPermission('read'), catchErrors(nvrController.pingAllNvr));
 router.route('/nvr/findIp/:ip4').get(hasPermission('read'), catchErrors(nvrController.findIp));
+// //_________________________________ API for hub _____________________
+router.route('/hub/create').post(hasPermission('create'), catchErrors(hubController.create));
+router.route('/hub/read/:id').get(hasPermission('read'), catchErrors(hubController.read));
+router.route('/hub/update/:id').patch(hasPermission('update'), catchErrors(hubController.update));
+router.route('/hub/delete/:id').delete(hasPermission('delete'), catchErrors(hubController.delete));
+router.route('/hub/search').get(hasPermission('read'), catchErrors(hubController.search));
+router.route('/hub/list').get(hasPermission('read'), catchErrors(hubController.list));
+router.route('/hub/filter').get(hasPermission('read'), catchErrors(hubController.filter));
+router.route('/hub/listAll').get(hasPermission('read'), catchErrors(hubController.listAll));
+router.route('/hub/ping/:id').get(hasPermission('read'), catchErrors(hubController.ping));
+router
+  .route('/hub/countPart/:part')
+  .get(hasPermission('read'), catchErrors(hubController.countPart));
+router.route('/hub/pingAll').get(hasPermission('read'), catchErrors(hubController.pingAllHub));
+router.route('/hub/findIp/:ip4').get(hasPermission('read'), catchErrors(hubController.findIp));
 // //_________________________________ API for part _____________________
 router.route('/part/create').post(hasPermission('create'), catchErrors(partController.create));
 router.route('/part/read/:id').get(hasPermission('read'), catchErrors(partController.read));

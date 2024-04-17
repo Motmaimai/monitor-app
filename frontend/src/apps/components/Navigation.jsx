@@ -15,6 +15,7 @@ import {
   LogoutOutlined,
   HeatMapOutlined,
   VideoCameraOutlined,
+  BorderOuterOutlined,
 } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { selectCurrentAdmin } from '@/redux/auth/selectors';
@@ -82,6 +83,11 @@ function Sidebar({ collapsible }) {
       key: 'nvr',
       icon: <VideoCameraOutlined />,
       label: <Link to={'/nvr'}>{translate('nvr')}</Link>,
+    },
+    {
+      key: 'hub',
+      icon: <BorderOuterOutlined />,
+      label: <Link to={'/hub'}>{translate('hub')}</Link>,
     },
     {
       key: 'map',

@@ -69,6 +69,7 @@ function LoadServerForm({ current = null }) {
                 required: true,
               },
             ]}
+            initialValue={1}
           >
             <Input type="number" />
           </Form.Item>
@@ -82,6 +83,7 @@ function LoadServerForm({ current = null }) {
                 required: true,
               },
             ]}
+            initialValue={true}
           >
             <Switch
               checkedChildren="Show Report"

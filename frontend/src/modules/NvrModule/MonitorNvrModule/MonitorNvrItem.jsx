@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Card, Col, Row, Switch } from 'antd';
+import { Card, Col, Image, Row, Switch } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
 import CardPing from '@/components/CardPing';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
+import image from '../../../style/images/device/nvr.png';
 
 export default function MonitorNvrItem({ config, selectedItem }) {
   const translate = useLanguage();
@@ -26,6 +27,7 @@ export default function MonitorNvrItem({ config, selectedItem }) {
     >
       <Row gutter={[12, 0]}>
         <Col className="gutter-row" span={12}>
+          <Image width={300} src={image} />
           <p>
             {translate('nvr_title')} : {selectedItem?.title}
           </p>

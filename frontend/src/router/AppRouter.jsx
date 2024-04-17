@@ -40,6 +40,11 @@ const NvrCreate = lazy(() => import('@/pages/Nvr/NvrCreate'));
 const NvrUpdate = lazy(() => import('@/pages/Nvr/NvrUpdate'));
 const NvrMonitor = lazy(() => import('@/pages/Nvr/NvrMonitor'));
 
+const Hub = lazy(() => import('@/pages/Hub/index'));
+const HubCreate = lazy(() => import('@/pages/Hub/HubCreate'));
+const HubUpdate = lazy(() => import('@/pages/Hub/HubUpdate'));
+const HubMonitor = lazy(() => import('@/pages/Hub/HubMonitor'));
+
 const Part = lazy(() => import('@/pages/Part'));
 const Map = lazy(() => import('@/pages/Map'));
 const SoftwareCheck = lazy(() => import('@/pages/SoftwareCheck'));
@@ -152,7 +157,8 @@ export default function AppRouter() {
     {
       path: '/server/process',
       element: <ServerProcess />,
-    }, // NVR
+    },
+    // NVR
     {
       path: '/nvr',
       element: <Nvr />,
@@ -168,6 +174,23 @@ export default function AppRouter() {
     {
       path: '/nvr/monitor/:ip4',
       element: <NvrMonitor />,
+    },
+    // hub
+    {
+      path: '/hub',
+      element: <Hub />,
+    },
+    {
+      path: '/hub/create',
+      element: <HubCreate />,
+    },
+    {
+      path: '/hub/update/:id',
+      element: <HubUpdate />,
+    },
+    {
+      path: '/hub/monitor/:ip4',
+      element: <HubMonitor />,
     },
     // Part
     {

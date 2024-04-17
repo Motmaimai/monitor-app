@@ -39,6 +39,13 @@ const initTreeUps = [
     key: '0',
   },
 ];
+const initTreeHub = [
+  {
+    title: 'Hub',
+    type: 'hub',
+    key: '0',
+  },
+];
 const updateTreeData = (list, key, children) =>
   list.map((node) => {
     if (node.key === key) {
@@ -65,6 +72,7 @@ export default function NetworkModule() {
   const [treeNvr, setTreeNvr] = useState(initTreeNvr);
   const [treeSwitch, setTreeSwitch] = useState(initTreeSwitch);
   const [treeUps, setTreeUps] = useState(initTreeUps);
+  const [treeHub, setTreeHub] = useState(initTreeHub);
   const { state, monitorContextAction } = useMonitorContext();
   const { isFullScreen } = state;
 
@@ -85,7 +93,9 @@ export default function NetworkModule() {
         let subTree = [];
         data.forEach((element, k) => {
           subTree.push({
-            title: `${element.title} - ${element.ip4} `,
+            title: `${element.title} - ${element.ip4} ${
+              element.status ? '' : translate('disconnect')
+            }`,
             key: `${key}-${k}`,
             isLeaf: true,
             type: type,
@@ -105,6 +115,9 @@ export default function NetworkModule() {
             break;
           case 'ups':
             setTreeUps((origin) => updateTreeData(origin, key, subTree));
+            break;
+          case 'hub':
+            setTreeHub((origin) => updateTreeData(origin, key, subTree));
             break;
           default:
             break;
@@ -197,6 +210,24 @@ export default function NetworkModule() {
               <ProcessCard data={treeUps[0]} />
             </Col>
           </Row>
+
+          <Row span={12}>
+            <Col span={6}>
+              <Card title={translate('hub_list')} style={{ margin: '10px' }}>
+                <Tree
+                  showLine={true}
+                  loadData={onLoadData}
+                  treeData={treeHub}
+                  onSelect={handSelectTree}
+                />
+              </Card>
+            </Col>
+          </Row>
+          <Row span={12}>
+            <Col span={6}>
+              <ProcessCard data={treeHub[0]} />
+            </Col>
+          </Row>
         </FullScreen>
       </DashboardLayout>
     </>
@@ -204,6 +235,7 @@ export default function NetworkModule() {
 }
 
 export function ProcessCard({ data }) {
+  const translate = useLanguage();
   const { children } = data;
   const [percent, setPercent] = useState(0);
   const [disconnect, setDisconnect] = useState(0);
@@ -239,11 +271,11 @@ export function ProcessCard({ data }) {
             <p>
               {' '}
               <Tag color="green">{connected}</Tag>
-              thiết bị : Đang hoạt động
+              {translate('device_disconnect')}
             </p>
             <p>
               <Tag color="red">{disconnect}</Tag>
-              thiết bị : Mất kết nối
+              {translate('device_connected')}
             </p>
           </div>
         </Col>

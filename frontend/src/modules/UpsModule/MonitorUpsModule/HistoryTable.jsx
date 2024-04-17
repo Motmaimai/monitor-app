@@ -192,12 +192,22 @@ export default function HistoryTable({ selectedItem }) {
   };
 
   const handelDataTableLoad = (pagination) => {
-    const option = { ...options, page: pagination.current || 1, items: pagination.pageSize || 10 };
+    const option = {
+      ...options,
+      page: pagination.current || 1,
+      items: pagination.pageSize || 10,
+      ip4: selectedItem?.ip4,
+    };
     setOptions(option);
   };
 
   const onSearch = (value) => {
-    const option = { page: pagination.current || 1, items: pagination.pageSize || 10, ...value };
+    const option = {
+      page: pagination.current || 1,
+      items: pagination.pageSize || 10,
+      ...value,
+      ip4: selectedItem?.ip4,
+    };
     setOptions(option);
   };
 
@@ -210,6 +220,7 @@ export default function HistoryTable({ selectedItem }) {
       });
     });
     setChartData(array);
+    console.log('chartData : ', chartData);
   };
 
   useEffect(() => {

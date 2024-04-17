@@ -18,7 +18,7 @@ const CardPing = ({ ip4 }) => {
 
   useEffect(() => {
     ping();
-  }, []);
+  }, [ip4]);
 
   return (
     <Row span={12}>

@@ -11,7 +11,6 @@ import { monitor } from '@/redux/monitor/actions';
 import { generate as uniqueId } from 'shortid';
 import { useNavigate, useParams } from 'react-router-dom';
 import { selectCurrentItem } from '@/redux/monitor/selectors';
-import PageLoader from '@/components/PageLoader';
 import NotFound from '@/components/NotFound';
 import Loading from '@/components/Loading';
 
@@ -29,8 +28,8 @@ export default function MonitorItem({ config, MonitorView }) {
   const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectCurrentItem);
 
   useEffect(() => {
-    console.log('isLoading : ', isLoading, isSuccess);
-  }, [isLoading]);
+    console.log('currentResult : ', currentResult);
+  }, [currentResult]);
 
   return (
     <>

@@ -32,6 +32,11 @@ const initTreeData = [
     key: '3',
     type: 'nvr',
   },
+  {
+    title: 'HUB',
+    key: '4',
+    type: 'hub',
+  },
 ];
 
 const updateTreeData = (list, key, children) =>
@@ -134,29 +139,25 @@ export default function NetworkModule() {
 
   const onLoadData = ({ key, children, type }) =>
     new Promise((resolve) => {
-      console.log(children, key, type);
-
       if (children) {
         resolve();
         return;
       }
-      setTimeout(() => {
-        let url = `${type}/pingAll?isReport=true`;
-        pingAll(url, (data) => {
-          let subTree = [];
-          data.forEach((element, k) => {
-            subTree.push({
-              title: `${element.title} - ${element.ip4} `,
-              key: `${key}-${k}`,
-              isLeaf: true,
-              type: type,
-              ip4: element.ip4,
-            });
+      let url = `${type}/pingAll?isReport=true`;
+      pingAll(url, (data) => {
+        let subTree = [];
+        data.forEach((element, k) => {
+          subTree.push({
+            title: `${element.title} - ${element.ip4} `,
+            key: `${key}-${k}`,
+            isLeaf: true,
+            type: type,
+            ip4: element.ip4,
           });
-          setTreeData((origin) => updateTreeData(origin, key, subTree));
         });
+        setTreeData((origin) => updateTreeData(origin, key, subTree));
         resolve();
-      }, 1000);
+      });
     });
 
   const handSelectTree = (selectedKeys, { node }) => {

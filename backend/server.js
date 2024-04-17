@@ -33,7 +33,9 @@ glob.sync('./models/**/*.js').forEach(function (file) {
 
 // Cron Job
 const cronJob = require('./cron');
-cronJob.taskMonitorUps.start();
+if (process.env.NODE_ENV == 'production') {
+  cronJob.taskMonitorUps.start();
+}
 
 // Trap Receiver
 const trap = require('./trap');
@@ -41,7 +43,7 @@ trap.upsReceiver();
 
 // Start our app!
 const app = require('./app');
-const port = process.env.NODE_ENV == 'developement' ? 8001 : process.env.PORT;
+const port = process.env.NODE_ENV == 'development' ? 8001 : process.env.PORT;
 app.set('port', port);
 const server = app.listen(app.get('port'), () => {
   console.log(`Express running → On PORT : ${server.address().port}`);

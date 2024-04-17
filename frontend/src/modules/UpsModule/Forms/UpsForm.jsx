@@ -77,6 +77,7 @@ function LoadUpsForm({ current = null }) {
                 required: true,
               },
             ]}
+            initialValue={1}
           >
             <Input type="number" />
           </Form.Item>

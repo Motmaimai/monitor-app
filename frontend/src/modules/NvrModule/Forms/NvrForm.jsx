@@ -70,6 +70,7 @@ function LoadNvrForm({ current = null }) {
                 required: true,
               },
             ]}
+            initialValue={1}
           >
             <Input type="number" />
           </Form.Item>
@@ -83,6 +84,7 @@ function LoadNvrForm({ current = null }) {
                 required: true,
               },
             ]}
+            initialValue={true}
           >
             <Switch
               checkedChildren="Show Report"

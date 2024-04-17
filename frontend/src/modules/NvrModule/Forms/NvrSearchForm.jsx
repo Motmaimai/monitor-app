@@ -3,7 +3,7 @@ import { Form, Input, Row, Col } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 
-export default function UpsSearchForm() {
+export default function NvrSearchForm() {
   const translate = useLanguage();
 
   return (

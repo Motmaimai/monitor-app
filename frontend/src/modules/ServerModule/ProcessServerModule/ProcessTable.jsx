@@ -4,8 +4,6 @@ import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
 import ChartColumn from '@/modules/ChartModule/Column';
-import { PageHeader } from '@ant-design/pro-layout';
-import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
 import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
@@ -129,7 +127,6 @@ export default function ProcessTable({ config }) {
   const mappingChar = (data) => {
     let array = [];
     data.forEach((element) => {
-      console.log(element);
       array.push(
         {
           name: 'cpu',
@@ -163,7 +160,6 @@ export default function ProcessTable({ config }) {
   };
 
   const onSearch = (value) => {
-    console.log(value);
     const option = { page: pagination.current || 1, items: pagination.pageSize || 10, ...value };
     setOptions(option);
   };
@@ -196,30 +192,6 @@ export default function ProcessTable({ config }) {
         yField="value"
         name={translate('char_column_process_server')}
       />
-      <div>
-        <PageHeader
-          title={translate('process_server')}
-          ghost={false}
-          extra={[
-            <Button
-              key={`${uniqueId()}`}
-              icon={<FileExcelOutlined />}
-              onClick={() => {
-                handelExportExcel();
-              }}
-              type="primary"
-            >
-              {translate('export_excel')}
-            </Button>,
-            <Button key={`${uniqueId()}`} icon={<ReloadOutlined />} onClick={handelDataTableLoad}>
-              {translate('refresh')}
-            </Button>,
-          ]}
-          style={{
-            padding: '20px 0px',
-          }}
-        ></PageHeader>
-      </div>
       <ProTable
         toolbar={{
           search: <SearchForm onSearch={onSearch} />,
