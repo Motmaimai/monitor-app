@@ -270,3 +270,19 @@ export function switchSpeed(data) {
       return '';
   }
 }
+
+export function stringSplitText(data, string) {
+  let array = String(data)
+    .split(string)
+    .map((num) => {
+      return Number(num);
+    });
+
+  let last = '';
+  for (let i = 0; i < array.length; i++) {
+    if (i < array.length - 1) {
+      last += array[i];
+    }
+  }
+  return parseFloat(`${last}`);
+}

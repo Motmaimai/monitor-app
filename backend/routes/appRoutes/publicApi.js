@@ -15,6 +15,7 @@ const switchController = require('@/controllers/appControllers/switchController'
 const commonController = require('@/controllers/appControllers/commonController');
 // //_________________________________ API for server _____________________
 router.route('/server/pingAll').get(catchErrors(serverController.pingAllServer));
+router.route('/server/processAll').get(catchErrors(serverController.processAll));
 // //_________________________________ API for switch _____________________
 router.route('/switch/pingAll').get(catchErrors(switchController.pingAllSwitch));
 // //_________________________________ API for ups _____________________

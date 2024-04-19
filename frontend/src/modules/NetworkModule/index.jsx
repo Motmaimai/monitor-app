@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { DashboardLayout } from '@/layout';
-import { Button, Card, Col, Flex, Progress, Row, Table, Tag, Tree } from 'antd';
-import { DisconnectOutlined, DownOutlined, FullscreenOutlined } from '@ant-design/icons';
+import { Card, Col, Flex, Progress, Row, Table, Tag, Tree } from 'antd';
 import { FullScreen, useFullScreenHandle } from 'react-full-screen';
 import { useMonitorContext } from '@/context/monitor';
 import MapCanvas from '@/components/MapCanvas';
@@ -10,7 +9,8 @@ import { request } from '@/request';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 import { useNavigate } from 'react-router-dom';
-
+import { formatSizeUnits, stringSplitText } from '@/utils/helpers';
+import { generate as uniqueId } from 'shortid';
 const initTreeData = [
   {
     title: 'Server',
@@ -65,13 +65,13 @@ export default function NetworkModule() {
   const { state, monitorContextAction } = useMonitorContext();
   const { isAuto } = state;
   const { isFullScreen } = state;
+
   const [serverPingAll, setServerPingAll] = useState([]);
-  const [upsPingAll, setUpsPingAll] = useState([]);
-  const [switchPingAll, setSwitchPingAll] = useState([]);
-  const [nvrPingAll, setNvrPingAll] = useState([]);
   const [treeData, setTreeData] = useState(initTreeData);
 
-  const columns = [
+  const [serverProcessAll, setServerProcessAll] = useState([]);
+
+  const columnPing = [
     {
       title: 'Name',
       dataIndex: 'title',
@@ -86,7 +86,7 @@ export default function NetworkModule() {
         if (text == 'unknown') {
           return (
             <>
-              <div className="time-process">
+              <div className="time-ping">
                 <Tag color="red">{translate('disconnect')}</Tag>
               </div>
             </>
@@ -94,18 +94,154 @@ export default function NetworkModule() {
         } else {
           return (
             <>
-              <div className="time-process">
-                <p>{text}ms</p>
-                <Progress
-                  percent={((text / 300) * 100).toFixed(0)}
-                  size="small"
-                  showInfo={false}
-                  strokeColor={{
-                    '0%': '#52c41a',
-                    '50%': '#eb9ea2',
-                    '100%': '#d9363e',
-                  }}
-                />
+              <div className="time-ping">
+                <div className="item">{text}ms</div>
+                <div className="item">
+                  <Progress
+                    percent={((text / 300) * 100).toFixed(0)}
+                    size="small"
+                    showInfo={false}
+                    strokeColor={{
+                      '0%': '#52c41a',
+                      '50%': '#eb9ea2',
+                      '100%': '#d9363e',
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          );
+        }
+      },
+    },
+  ];
+
+  const columnCpuUsed = [
+    {
+      title: 'Name',
+      dataIndex: 'title',
+      key: 'title',
+      width: 150,
+    },
+    {
+      title: 'CPU',
+      dataIndex: ['process', 'cpu', 'currentLoad'],
+      key: 'cpu',
+      render: (text) => {
+        if (text == 'unknown') {
+          return (
+            <>
+              <div className="cpu-used">
+                <Tag color="red">{translate('not value')}</Tag>
+              </div>
+            </>
+          );
+        } else {
+          return (
+            <>
+              <div className="cpu-used">
+                <div className="item">{text.toFixed(0)}%</div>
+                <div className="item">
+                  <Progress
+                    percent={text.toFixed(0)}
+                    size="small"
+                    showInfo={false}
+                    strokeColor={{
+                      '0%': '#52c41a',
+                      '50%': '#eb9ea2',
+                      '100%': '#d9363e',
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          );
+        }
+      },
+    },
+  ];
+
+  const columnDiskUsed = [
+    {
+      title: 'Name',
+      dataIndex: 'title',
+      key: 'title',
+      width: 150,
+    },
+    {
+      title: 'Disk',
+      dataIndex: ['process', 'disk'],
+      key: 'disk',
+      render: (data) => {
+        return (
+          <div className="disk-group">
+            {data.map((item, i) => {
+              // Return the element. Also pass key
+              return (
+                <div key={`${uniqueId()}-${i}`} className="disk-used">
+                  <div className="info-disk">
+                    <p>
+                      {translate('disk')} : {item._mounted}
+                    </p>
+                    <p>{formatSizeUnits(item._used)}</p>
+                  </div>
+
+                  <Progress
+                    percent={stringSplitText(item._capacity, '%')}
+                    size="small"
+                    showInfo={false}
+                    strokeColor={{
+                      '0%': '#52c41a',
+                      '50%': '#eb9ea2',
+                      '100%': '#d9363e',
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        );
+      },
+    },
+  ];
+
+  const columnRamUsed = [
+    {
+      title: 'Name',
+      dataIndex: 'title',
+      key: 'title',
+      width: 150,
+    },
+    {
+      title: 'Memory',
+      dataIndex: ['process', 'memory'],
+      key: 'memory',
+      render: (data) => {
+        if (data == 'unknown') {
+          return (
+            <>
+              <div className="ram-used">
+                <Tag color="red">{translate('not value')}</Tag>
+              </div>
+            </>
+          );
+        } else {
+          return (
+            <>
+              <div className="ram-used">
+                <div className="item">{formatSizeUnits(data.usage)}</div>
+                <div className="item">
+                  <Progress
+                    percent={(data.usage / data.total).toFixed(0)}
+                    size="small"
+                    showInfo={false}
+                    strokeColor={{
+                      '0%': '#52c41a',
+                      '50%': '#eb9ea2',
+                      '100%': '#d9363e',
+                    }}
+                  />
+                </div>
               </div>
             </>
           );
@@ -132,6 +268,12 @@ export default function NetworkModule() {
   );
 
   const pingAll = (url, callback) => {
+    request.get({ entity: url }).then((response) => {
+      callback(response.result);
+    });
+  };
+
+  const processAll = (url, callback) => {
     request.get({ entity: url }).then((response) => {
       callback(response.result);
     });
@@ -168,10 +310,8 @@ export default function NetworkModule() {
   };
 
   const dispatcher = () => {
+    processAll('server/processAll', setServerProcessAll);
     pingAll('server/pingAll?isReport=true', setServerPingAll);
-    pingAll('nvr/pingAll?isReport=true', setNvrPingAll);
-    pingAll('ups/pingAll?isReport=true', setUpsPingAll);
-    pingAll('switch/pingAll?isReport=true', setSwitchPingAll);
   };
 
   useEffect(() => {
@@ -192,7 +332,7 @@ export default function NetworkModule() {
       <DashboardLayout>
         <FullScreen handle={handle} onChange={reportChange}>
           <Row span={12}>
-            <Col span={8}>
+            <Col span={6}>
               <Card title={translate('monitor_group')} style={{ margin: '10px' }}>
                 <Tree
                   showLine={true}
@@ -210,12 +350,12 @@ export default function NetworkModule() {
                   size="small"
                   bordered={true}
                   dataSource={serverPingAll}
-                  columns={columns}
+                  columns={columnPing}
                   pagination={false}
                 />
               </Card>
             </Col>
-            <Col span={16}>
+            <Col span={18}>
               <Card
                 title={translate('it_system_diagram')}
                 style={{ margin: '10px', padding: '0px' }}
@@ -228,47 +368,48 @@ export default function NetworkModule() {
             </Col>
           </Row>
           <Row span={12}>
-            <Col span={8}>
+            <Col span={6}>
               <Card
-                title={translate('top_ping_nvr')}
+                title={translate('top_server_by_cpu_used')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={nvrPingAll}
-                  columns={columns}
+                  dataSource={serverProcessAll}
+                  columns={columnCpuUsed}
                   pagination={false}
                 />
               </Card>
             </Col>
-            <Col span={8}>
+
+            <Col span={6}>
               <Card
-                title={translate('top_ping_ups')}
+                title={translate('top_server_by_ram_used')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={upsPingAll}
-                  columns={columns}
+                  dataSource={serverProcessAll}
+                  columns={columnRamUsed}
                   pagination={false}
                 />
               </Card>
             </Col>
-            <Col span={8}>
+            <Col span={12}>
               <Card
-                title={translate('top_ping_switch')}
+                title={translate('top_server_by_disk_used')}
                 style={{ margin: '10px' }}
                 bodyStyle={{ padding: '0px' }}
               >
                 <Table
                   size="small"
                   bordered={true}
-                  dataSource={switchPingAll}
-                  columns={columns}
+                  dataSource={serverProcessAll}
+                  columns={columnDiskUsed}
                   pagination={false}
                 />
               </Card>

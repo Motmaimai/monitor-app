@@ -249,6 +249,9 @@ router
 router
   .route('/server/findIp/:ip4')
   .get(hasPermission('read'), catchErrors(serverController.findIp));
+router
+  .route('/server/processAll')
+  .get(hasPermission('read'), catchErrors(serverController.processAll));
 // //_________________________________ API for server process _____________________
 router
   .route('/server-process/create')

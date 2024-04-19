@@ -121,11 +121,41 @@ main > .container {
   float: right;
   display: flex;
 }
-.time-process {
+.time-ping {
   display: flex;
-  align-items: center;
+  justify-content: space-between;
 }
-.time-process p {
+.time-ping .item {
+  width: 100%;
+}
+.disk-used .info-disk {
+  display: flex;
+  justify-content: space-between;
+}
+.disk-used .info-disk p {
   margin: 0px;
   margin-right: 10px;
+}
+.disk-group {
+  display: flex;
+}
+.disk-group .disk-used {
+  width: 100%;
+  padding-left: 10px;
+  padding-right: 10px;
+  box-sizing: border-box;
+}
+.ram-used {
+  display: flex;
+  justify-content: space-between;
+}
+.ram-used .item {
+  width: 100%;
+}
+.cpu-used {
+  display: flex;
+  justify-content: space-between;
+}
+.cpu-used .item {
+  width: 100%;
 }
