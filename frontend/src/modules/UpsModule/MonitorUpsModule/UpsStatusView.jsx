@@ -97,7 +97,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
 
   useEffect(() => {
     upsGetInfo();
-  }, []);
+  }, [selectedItem]);
   return (
     <>
       <Card title={translate('general_ups_monitoring_info')}>

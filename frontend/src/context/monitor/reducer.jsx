@@ -16,6 +16,10 @@ export const initialState = {
   confirmModal: {
     isOpen: false,
   },
+  pingModal: {
+    isOpen: false,
+    element: null,
+  },
   fullScreenModal: {
     isOpen: false,
   },
@@ -49,6 +53,16 @@ export function contextReducer(state, action) {
       return {
         ...state,
         confirmModal: { isOpen: false, action: action.action },
+      };
+    case actionTypes.OPEN_MODAL_PING:
+      return {
+        ...state,
+        pingModal: { isOpen: true, element: action?.element },
+      };
+    case actionTypes.CLOSE_MODAL_PING:
+      return {
+        ...state,
+        pingModal: { isOpen: false, element: action?.element },
       };
     case actionTypes.OPEN_PANEL:
       return {

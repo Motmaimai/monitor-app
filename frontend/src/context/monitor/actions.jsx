@@ -18,6 +18,14 @@ const contextActions = (dispatch) => {
         dispatch({ type: actionTypes.CLOSE_MODAL_CONFIRM, action: action });
       },
     },
+    modalPing: {
+      open: (element = null) => {
+        dispatch({ type: actionTypes.OPEN_MODAL_PING, element: element });
+      },
+      close: (element = null) => {
+        dispatch({ type: actionTypes.CLOSE_MODAL_PING, element: element });
+      },
+    },
     readPanel: {
       open: () => {
         dispatch({ type: actionTypes.OPEN_PANEL, keyState: 'read' });

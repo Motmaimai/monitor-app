@@ -27,10 +27,6 @@ export default function MonitorItem({ config, MonitorView }) {
 
   const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectCurrentItem);
 
-  useEffect(() => {
-    console.log('currentResult : ', currentResult);
-  }, [currentResult]);
-
   return (
     <>
       <PageHeader

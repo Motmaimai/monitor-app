@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Form, Input, InputNumber, Button, Select, Divider, Row, Col, Card } from 'antd';
+import { Form, Input, InputNumber, Button, Select, Divider, Row, Col, Card, Switch } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 import MIBTree from './MIBTree';
 import { PlusOutlined } from '@ant-design/icons';
@@ -82,19 +82,37 @@ function LoadSwitchForm({ current = null }) {
         </Row>
 
         <Row gutter={[12, 0]}>
-          <Col className="gutter-row" span={8}>
+          <Col className="gutter-row" span={6}>
             <Form.Item label={translate('read_community')} name="read_community">
               <Input />
             </Form.Item>
           </Col>
-          <Col className="gutter-row" span={8}>
+          <Col className="gutter-row" span={6}>
             <Form.Item label={translate('write_community')} name="write_community">
               <Input />
             </Form.Item>
           </Col>
-          <Col className="gutter-row" span={8}>
+          <Col className="gutter-row" span={6}>
             <Form.Item label={translate('version')} name="version">
               <Input />
+            </Form.Item>
+          </Col>
+          <Col className="gutter-row" span={6}>
+            <Form.Item
+              label={translate('is_report')}
+              name="isReport"
+              rules={[
+                {
+                  required: true,
+                },
+              ]}
+              initialValue={true}
+            >
+              <Switch
+                checkedChildren="Show Report"
+                unCheckedChildren="Not Show Report"
+                defaultChecked
+              />
             </Form.Item>
           </Col>
         </Row>

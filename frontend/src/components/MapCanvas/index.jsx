@@ -12,6 +12,7 @@ import CircleDisconnect from '../AnimatedCircle/Disconnect';
 import CircleNormal from '../AnimatedCircle/Normal';
 import CircleWarning from '../AnimatedCircle/Warning';
 import { useNavigate } from 'react-router-dom';
+import PingModal from '../MonitorModal/PingModal';
 const renderer = new CanvasRenderer();
 
 export default function MapCanvas({ room, fullHeight = false, fullWidth = false, htmlEx }) {
@@ -24,6 +25,7 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
 
   const { state, monitorContextAction } = useMonitorContext();
   const { isAuto } = state;
+  const { modalPing } = monitorContextAction;
 
   const { result: mapResult } = useSelector(selectMapItems);
   const { result: pingMapResult, isLoading } = useSelector(selectPingMapItems);
@@ -77,8 +79,9 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
   };
 
   const handClick = (element) => {
-    dispatch(monitor.findIp({ entity: element.type, ip4: element.ip4 }));
-    navigate(`/${element.type}/monitor/${element.ip4}`);
+    // let url = `common/pingIp/${element.ip4}`;
+    // dispatch(monitor.findIp({ entity: url }));
+    modalPing.open(element);
   };
 
   useEffect(() => {
@@ -132,6 +135,7 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
           {htmlEx}
         </Canvas>
       </div>
+      <PingModal />
     </Loading>
   );
 }

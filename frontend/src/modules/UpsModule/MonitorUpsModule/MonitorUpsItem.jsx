@@ -5,17 +5,12 @@ import { formatSizeUnits, timeTicksToHours } from '@/utils/helpers';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
 import { request } from '@/request';
-import IPAddressTable from './IPAddressTable';
-import InterfaceTable from './InterfaceTable';
 import UpsStatusView from './UpsStatusView';
 import HistoryTable from './HistoryTable';
-import EventLog from './EventLog';
+import { useDispatch } from 'react-redux';
+import { monitor } from '@/redux/monitor/actions';
 
 function SNMPView({ entity, selectedItem, data }) {
-  useEffect(() => {
-    console.log(selectedItem);
-  }, []);
-
   const switchUrl = (mibItem) => {
     switch (mibItem.type) {
       case 'table':
@@ -114,13 +109,12 @@ function TableView({ mib, url }) {
 
 export default function MonitorUpsItem({ config, selectedItem }) {
   const translate = useLanguage();
+  const dispatch = useDispatch();
   const { entity, ENTITY_NAME } = config;
 
   useEffect(() => {
-    if (selectedItem) {
-      console.log(selectedItem);
-    }
-  }, [selectedItem]);
+    dispatch(monitor.resetAction({ actionType: 'list' }));
+  }, []);
 
   return (
     <Card
@@ -148,7 +142,7 @@ export default function MonitorUpsItem({ config, selectedItem }) {
           })}
         <Col className="gutter-row" span={24}>
           <HistoryTable selectedItem={selectedItem} />
-          <EventLog selectedItem={selectedItem} />
+          {/* <EventLog selectedItem={selectedItem} /> */}
         </Col>
         {/* <Col className="gutter-row" span={24}>
           <InterfaceTable entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.2.2" />

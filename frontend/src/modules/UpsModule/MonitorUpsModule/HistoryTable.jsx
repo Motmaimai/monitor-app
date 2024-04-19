@@ -24,9 +24,9 @@ import { monitor } from '@/redux/monitor/actions';
 export default function HistoryTable({ selectedItem }) {
   const translate = useLanguage();
   const entity = 'ups-history';
-  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
+  const { result: listResult, isLoading: listIsLoading, isSuccess } = useSelector(selectListItems);
   const { pagination, items: dataSource } = listResult;
-  const [options, setOptions] = useState();
+  const [options, setOptions] = useState({});
   const [chartData, setChartData] = useState([]);
 
   const dispatch = useDispatch();
@@ -220,7 +220,6 @@ export default function HistoryTable({ selectedItem }) {
       });
     });
     setChartData(array);
-    console.log('chartData : ', chartData);
   };
 
   useEffect(() => {

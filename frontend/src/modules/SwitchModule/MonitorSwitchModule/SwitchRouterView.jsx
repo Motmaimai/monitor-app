@@ -22,13 +22,14 @@ export default function SwitchRouterView({
     request.get({ entity: url }).then((response) => {
       let router = [];
       response.result.forEach((element) => {
-        if (element[1] > 5000) {
+        if (element[3] == 6) {
           router.push(element);
         }
       });
       setDataSource(router);
     });
-  }, []);
+    console.log('selectedItem : ', selectedItem);
+  }, [selectedItem]);
 
   return (
     <Card
