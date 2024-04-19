@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Col, Image, Modal, Row } from 'antd';
+import { Card, Col, Image, Modal, Row } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 import { useMonitorContext } from '@/context/monitor';
@@ -59,13 +59,15 @@ export default function PingModal() {
     >
       <Row gutter={[12, 0]}>
         <Col className="gutter-row" span={12}>
-          <Image src={image} />
-          <p>
-            {translate('device_title')} : {pingModal?.element?.title}
-          </p>
-          <p>
-            {translate('device_ip4')} : {pingModal?.element?.ip4}
-          </p>
+          <Card title={translate('device_information')} bordered={false} style={{ height: '100%' }}>
+            <Image src={image} />
+            <p>
+              {translate('device_title')} : {pingModal?.element?.title}
+            </p>
+            <p>
+              {translate('device_ip4')} : {pingModal?.element?.ip4}
+            </p>
+          </Card>
         </Col>
         <Col className="gutter-row" span={12}>
           <CardPing ip4={pingModal?.element?.ip4} />

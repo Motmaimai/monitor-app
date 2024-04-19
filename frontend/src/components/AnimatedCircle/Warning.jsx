@@ -41,6 +41,7 @@ const CircleWarning = ({ cx, cy, r, handClick }) => {
       fill={fill}
       stroke="black"
       strokeWidth={2}
+      cursor="pointer"
     />
   );
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Card, Col, Flex, Row } from 'antd';
+import { Col, Flex, Row } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 import MapCanvas from '@/components/MapCanvas';
 import { Temperature } from '@/components/Temperature';

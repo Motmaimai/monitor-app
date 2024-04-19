@@ -65,6 +65,11 @@ const INITIAL_STATE = {
     isLoading: false,
     isSuccess: false,
   },
+  commonPing: {
+    result: null,
+    isLoading: false,
+    isSuccess: false,
+  },
   listAll: {
     result: null,
     isLoading: false,
@@ -123,6 +128,15 @@ const erpReducer = (state = INITIAL_STATE, action) => {
         [keyState]: {
           ...state[keyState],
           current: payload,
+        },
+      };
+    case actionTypes.COMMON_PING:
+      return {
+        ...state,
+        commonPing: {
+          result: payload,
+          isLoading: false,
+          isSuccess: true,
         },
       };
     case actionTypes.LIST_ALL_ACTION:

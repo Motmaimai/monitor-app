@@ -14,4 +14,5 @@ export const CONFIRM_ACTION = 'MONITOR_CONFIRM_ACTION';
 
 export const MAP_ITEM = 'MONITOR_MAP_ITEM';
 export const PING_MAP = 'MONITOR_PING_MAP';
+export const COMMON_PING = 'MONITOR_COMMON_PING';
 export const SNMP = 'MONITOR_SNMP';

@@ -24,4 +24,9 @@ export const selectMapItems = createSelector([selectMonitor], (monitor) => monit
 
 export const selectPingMapItems = createSelector([selectMonitor], (monitor) => monitor.pingMap);
 
+export const selectCommonPingItem = createSelector(
+  [selectMonitor],
+  (monitor) => monitor.commonPing
+);
+
 export const selectSnmpItems = createSelector([selectMonitor], (monitor) => monitor.snmp);

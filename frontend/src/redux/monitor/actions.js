@@ -149,6 +149,30 @@ export const monitor = {
         });
       }
     },
+  commonPing:
+    ({ ip4 }) =>
+    async (dispatch) => {
+      dispatch({
+        type: actionTypes.REQUEST_LOADING,
+        keyState: 'commonPing',
+        payload: null,
+      });
+      let url = `common/pingIp/${ip4}`;
+      let data = await request.get({ entity: url });
+      if (data.success === true) {
+        dispatch({
+          keyState: 'commonPing',
+          type: actionTypes.COMMON_PING,
+          payload: data.result,
+        });
+      } else {
+        dispatch({
+          keyState: 'commonPing',
+          type: actionTypes.REQUEST_FAILED,
+          payload: null,
+        });
+      }
+    },
   update:
     ({ entity, id, jsonData }) =>
     async (dispatch) => {
