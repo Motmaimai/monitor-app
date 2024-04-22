@@ -16,7 +16,7 @@ export default function Ups() {
     displayLabels: ['ip4'],
     searchFields: 'ip4',
   };
-  const entityDisplayLabels = ['number', 'lead.company'];
+  const entityDisplayLabels = ['ip4'];
   const dataTableColumns = [
     {
       title: translate('ip4'),

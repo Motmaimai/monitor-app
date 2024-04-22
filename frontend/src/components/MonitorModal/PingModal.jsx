@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Card, Col, Image, Modal, Row } from 'antd';
+import { Card, Col, Image, Modal, Row, Table, Tabs, Tag } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 import { useMonitorContext } from '@/context/monitor';
@@ -12,10 +12,13 @@ import image_server from '../../style/images/device/server.png';
 import image_ups from '../../style/images/device/ups.png';
 
 import './style.css';
+import { request } from '@/request';
+import NvrInfo from '../NvrInfo';
 
 export default function PingModal() {
   const translate = useLanguage();
   const [image, setImage] = useState();
+  const [html, setHtml] = useState();
   const { state, monitorContextAction } = useMonitorContext();
   const { pingModal } = state;
   const { modalPing } = monitorContextAction;
@@ -32,30 +35,38 @@ export default function PingModal() {
     switch (pingModal?.element?.type) {
       case 'ups':
         setImage(image_ups);
+        setHtml();
         break;
       case 'hub':
         setImage(image_hub);
+        setHtml();
         break;
       case 'server':
         setImage(image_server);
+        setHtml();
         break;
       case 'switch':
         setImage(image_switch);
+        setHtml();
         break;
       case 'nvr':
         setImage(image_nvr);
+        setHtml(() => {
+          return <NvrInfo ip4={pingModal?.element?.ip4} />;
+        });
         break;
       default:
         break;
     }
   }, [pingModal]);
+
   return (
     <Modal
       title={translate('ping_modal')}
       open={pingModal?.isOpen}
       onOk={handleOk}
       onCancel={handleCancel}
-      width={1000}
+      width={1500}
     >
       <Row gutter={[12, 0]}>
         <Col className="gutter-row" span={12}>
@@ -71,6 +82,9 @@ export default function PingModal() {
         </Col>
         <Col className="gutter-row" span={12}>
           <CardPing ip4={pingModal?.element?.ip4} />
+        </Col>{' '}
+        <Col className="gutter-row" span={24}>
+          {html}
         </Col>
       </Row>
     </Modal>

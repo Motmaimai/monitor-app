@@ -12,10 +12,12 @@ const serverController = require('@/controllers/appControllers/serverController'
 const upsController = require('@/controllers/appControllers/upsController');
 const upsEventLogController = require('@/controllers/appControllers/upsEventLogController');
 const switchController = require('@/controllers/appControllers/switchController');
+const nvrController = require('@/controllers/appControllers/nvrController');
 const commonController = require('@/controllers/appControllers/commonController');
 // //_________________________________ API for server _____________________
 router.route('/server/pingAll').get(catchErrors(serverController.pingAllServer));
 router.route('/server/processAll').get(catchErrors(serverController.processAll));
+router.route('/server/system').get(catchErrors(serverController.system));
 // //_________________________________ API for switch _____________________
 router.route('/switch/pingAll').get(catchErrors(switchController.pingAllSwitch));
 // //_________________________________ API for ups _____________________
@@ -24,6 +26,9 @@ router.route('/ups/snmp/:id/:oid').get(catchErrors(upsController.getData));
 router.route('/ups/getInfo/:id').get(catchErrors(upsController.getInfo));
 // //_________________________________ API for ups _____________________
 router.route('/ups-event-log/list').get(catchErrors(upsEventLogController.list));
+// //_________________________________ API for nvr _____________________
+router.route('/nvr/deviceInfo/:ip4').get(catchErrors(nvrController.deviceInfo));
+router.route('/nvr/channel/:ip4').get(catchErrors(nvrController.channel));
 // //_________________________________ API common _____________________
 router.route('/common/pingIp/:ip4').get(catchErrors(commonController.pingIp));
 // //_________________________________ API for device process _____________________

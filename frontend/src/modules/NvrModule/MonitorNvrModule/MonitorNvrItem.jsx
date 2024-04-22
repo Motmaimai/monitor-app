@@ -7,6 +7,7 @@ import CardPing from '@/components/CardPing';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 import image from '../../../style/images/device/nvr.png';
+import NvrInfo from '@/components/NvrInfo';
 
 export default function MonitorNvrItem({ config, selectedItem }) {
   const translate = useLanguage();
@@ -53,6 +54,9 @@ export default function MonitorNvrItem({ config, selectedItem }) {
         </Col>
         <Col className="gutter-row" span={12}>
           <CardPing ip4={selectedItem.ip4} />
+        </Col>
+        <Col className="gutter-row" span={24}>
+          <NvrInfo ip4={selectedItem.ip4} />
         </Col>
       </Row>
     </Card>

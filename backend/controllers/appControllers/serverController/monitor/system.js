@@ -1,0 +1,48 @@
+const mongoose = require('mongoose');
+const Model = mongoose.model('Server');
+
+const system = async (req, res) => {
+  try {
+    const { uuid, ip4 } = req.body;
+    let body = req.body;
+
+    const server = await Model.findOne({ uuid: uuid, ip4: ip4, removed: false }).populate(
+      'createdBy',
+      'name'
+    );
+    let result;
+
+    if (!server) {
+      result = await new Model(body).save();
+    } else {
+      result = await Model.findOneAndUpdate({ _id: server._id, removed: false }, body, {
+        new: false, // return the new result instead of the old one
+      }).exec();
+    }
+
+    // Returning successfull response
+
+    return res.status(200).json({
+      success: true,
+      result,
+      message: 'we update this document success ',
+    });
+  } catch (error) {
+    // If error is thrown by Mongoose due to required validations
+    if (error.name == 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        result: null,
+        message: 'Required fields are not supplied',
+      });
+    } else {
+      // Server Error
+      return res.status(500).json({
+        success: false,
+        result: null,
+        message: error.message,
+      });
+    }
+  }
+};
+module.exports = system;

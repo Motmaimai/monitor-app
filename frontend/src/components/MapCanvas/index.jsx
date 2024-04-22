@@ -79,8 +79,6 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
   };
 
   const handClick = (element) => {
-    // let url = `common/pingIp/${element.ip4}`;
-    // dispatch(monitor.findIp({ entity: url }));
     modalPing.open(element);
   };
 

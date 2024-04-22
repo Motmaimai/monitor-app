@@ -74,7 +74,33 @@ function LoadNvrForm({ current = null }) {
           >
             <Input type="number" />
           </Form.Item>
-        </Col>{' '}
+        </Col>
+        <Col className="gutter-row" span={12}>
+          <Form.Item
+            label={translate('login_username')}
+            name="login_username"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col className="gutter-row" span={12}>
+          <Form.Item
+            label={translate('login_password')}
+            name="login_password"
+            rules={[
+              {
+                required: true,
+              },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+        </Col>
         <Col className="gutter-row" span={12}>
           <Form.Item
             label={translate('is_report')}

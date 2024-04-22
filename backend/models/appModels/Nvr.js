@@ -32,6 +32,14 @@ const nvrSchema = new mongoose.Schema({
     type: Boolean,
     trim: true,
   },
+  login_username: {
+    type: String,
+    required: false,
+  },
+  login_password: {
+    type: String,
+    required: false,
+  },
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
 
   updated: {

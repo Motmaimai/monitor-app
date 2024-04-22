@@ -16,11 +16,6 @@ const CardPing = ({ ip4 }) => {
 
   const { result: pingResult, isLoading, isSuccess } = useSelector(selectCommonPingItem);
   const ping = () => {
-    // let url = `common/pingIp/${ip4}`;
-    // request.get({ entity: url }).then((response) => {
-    //   setData(response.result);
-    // });
-
     dispatch(monitor.commonPing({ ip4: ip4 }));
   };
 

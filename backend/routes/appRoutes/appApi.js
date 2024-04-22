@@ -252,6 +252,7 @@ router
 router
   .route('/server/processAll')
   .get(hasPermission('read'), catchErrors(serverController.processAll));
+router.route('/server/system').get(hasPermission('read'), catchErrors(serverController.system));
 // //_________________________________ API for server process _____________________
 router
   .route('/server-process/create')
@@ -295,6 +296,10 @@ router
   .get(hasPermission('read'), catchErrors(nvrController.countPart));
 router.route('/nvr/pingAll').get(hasPermission('read'), catchErrors(nvrController.pingAllNvr));
 router.route('/nvr/findIp/:ip4').get(hasPermission('read'), catchErrors(nvrController.findIp));
+router
+  .route('/nvr/deviceInfo/:ip4')
+  .get(hasPermission('read'), catchErrors(nvrController.deviceInfo));
+router.route('/nvr/channel/:ip4').get(hasPermission('read'), catchErrors(nvrController.channel));
 // //_________________________________ API for hub _____________________
 router.route('/hub/create').post(hasPermission('create'), catchErrors(hubController.create));
 router.route('/hub/read/:id').get(hasPermission('read'), catchErrors(hubController.read));

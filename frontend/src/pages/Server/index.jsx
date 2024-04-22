@@ -12,10 +12,10 @@ export default function Server() {
   const dispatch = useDispatch();
 
   const searchConfig = {
-    displayLabels: ['ip'],
-    searchFields: 'ip',
+    displayLabels: ['ip4'],
+    searchFields: 'ip4',
   };
-  const entityDisplayLabels = ['number', 'lead.company'];
+  const entityDisplayLabels = ['ip4'];
   const dataTableColumns = [
     {
       title: translate('ip4'),
@@ -28,7 +28,7 @@ export default function Server() {
     },
     {
       title: translate('mac'),
-      dataIndex: 'title',
+      dataIndex: 'mac',
     },
     {
       title: translate('is_host'),
