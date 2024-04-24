@@ -12,8 +12,6 @@ import {
   switchReason,
   timeToMinutes,
 } from '@/utils/helpers';
-import { PageHeader } from '@ant-design/pro-layout';
-import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
 import ChartLine from '@/modules/ChartModule/Line';
 import { ProTable } from '@ant-design/pro-components';
@@ -213,13 +211,15 @@ export default function HistoryTable({ selectedItem }) {
 
   const mappingChar = (data) => {
     let array = [];
-    data.forEach((element) => {
-      array.push({
-        date: formatDatetime(element.created),
-        value: stringToNumber(element.battery?.temperature),
+    if (isSuccess) {
+      data.forEach((element) => {
+        array.push({
+          date: formatDatetime(element.created),
+          value: stringToNumber(element.battery?.temperature),
+        });
       });
-    });
-    setChartData(array);
+      setChartData(array);
+    }
   };
 
   useEffect(() => {
@@ -241,38 +241,14 @@ export default function HistoryTable({ selectedItem }) {
 
   return (
     <>
-      <div>
+      {/* <div>
         <ChartLine
           name={translate('chart_ups_history_battery_temperature')}
           data={chartData}
           xField="date"
           yField="value"
         />
-      </div>
-      <div>
-        <PageHeader
-          title={translate('ups_history')}
-          ghost={false}
-          extra={[
-            <Button
-              key={`${uniqueId()}`}
-              icon={<FileExcelOutlined />}
-              onClick={() => {
-                handelExportExcel();
-              }}
-              type="primary"
-            >
-              {translate('export_excel')}
-            </Button>,
-            <Button key={`${uniqueId()}`} icon={<ReloadOutlined />} onClick={handelDataTableLoad}>
-              {translate('refresh')}
-            </Button>,
-          ]}
-          style={{
-            padding: '20px 0px',
-          }}
-        ></PageHeader>
-      </div>
+      </div> */}
       <ProTable
         toolbar={{
           search: <SearchForm onSearch={onSearch} />,

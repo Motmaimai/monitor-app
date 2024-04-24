@@ -112,9 +112,9 @@ export default function MonitorUpsItem({ config, selectedItem }) {
   const dispatch = useDispatch();
   const { entity, ENTITY_NAME } = config;
 
-  useEffect(() => {
-    dispatch(monitor.resetAction({ actionType: 'list' }));
-  }, []);
+  // useEffect(() => {
+  //   dispatch(monitor.resetState({ actionType: 'list' }));
+  // }, []);
 
   return (
     <Card

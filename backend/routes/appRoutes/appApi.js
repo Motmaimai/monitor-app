@@ -252,7 +252,7 @@ router
 router
   .route('/server/processAll')
   .get(hasPermission('read'), catchErrors(serverController.processAll));
-router.route('/server/system').get(hasPermission('read'), catchErrors(serverController.system));
+router.route('/server/system').post(hasPermission('read'), catchErrors(serverController.system));
 // //_________________________________ API for server process _____________________
 router
   .route('/server-process/create')

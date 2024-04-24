@@ -1,6 +1,6 @@
 import useLanguage from '@/locale/useLanguage';
 import Loading from '@/components/Loading';
-import { Canvas, Circle, Group, HTML, Image, Text } from '@antv/react-g';
+import { Canvas, Image } from '@antv/react-g';
 import { useEffect, useState } from 'react';
 import { Renderer as CanvasRenderer } from '@antv/g-canvas';
 import { BASE_URL } from '@/config/serverApiConfig';
@@ -24,7 +24,7 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
   const dispatch = useDispatch();
 
   const { state, monitorContextAction } = useMonitorContext();
-  const { isAuto } = state;
+  const { isAuto, isFullScreen } = state;
   const { modalPing } = monitorContextAction;
 
   const { result: mapResult } = useSelector(selectMapItems);
@@ -117,16 +117,16 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
     <Loading isLoading={false}>
       <div className={fullHeight ? 'full-height' : fullWidth ? 'full-width' : ''}>
         <Canvas
-          width={mapResult?.width || 1300}
-          height={mapResult?.height || 833}
+          width={mapResult?.width || 1600}
+          height={mapResult?.height || 900}
           renderer={renderer}
         >
           {/* Use forEach to render circles */}
           <Image
             x={0}
             y={0}
-            width={mapResult?.width || 1300}
-            height={mapResult?.height || 833}
+            width={mapResult?.width || 1600}
+            height={mapResult?.height || 900}
             src={image}
           />
           {html}

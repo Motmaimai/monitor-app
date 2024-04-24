@@ -17,7 +17,6 @@ const serverSchema = new mongoose.Schema({
   title: {
     type: String,
     trim: true,
-    required: true,
   },
   location: {
     type: Number,
@@ -55,7 +54,6 @@ const serverSchema = new mongoose.Schema({
   part: {
     type: mongoose.Schema.ObjectId,
     ref: 'Part',
-    required: true,
     autopopulate: true,
   },
   isHost: {

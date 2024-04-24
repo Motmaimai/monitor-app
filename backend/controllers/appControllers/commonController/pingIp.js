@@ -9,7 +9,7 @@ const pingIp = async (req, res) => {
         : 'host ' + req.params.ip4 + ' is dead';
       return res.status(200).json({
         success: true,
-        result: data,
+        result: { ...data, ip4: data.host },
         message: msg,
       });
     });

@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { DashboardLayout } from '@/layout';
-import { Card, Col, Divider, Flex, Progress, Row, Tag, Tree } from 'antd';
-import { CloudServerOutlined, DatabaseOutlined } from '@ant-design/icons';
+import { Card, Col, Progress, Row, Tag, Tree } from 'antd';
 import { FullScreen, useFullScreenHandle } from 'react-full-screen';
 import { useMonitorContext } from '@/context/monitor';
 import { request } from '@/request';
@@ -255,8 +254,6 @@ export function ProcessCard({ data }) {
       setConnected(connected);
       setDisconnect(disconnect);
       setPercent(((connected / (disconnect + connected)) * 100).toFixed(0));
-      console.log('percent : ', percent);
-      console.log('percent : ', disconnect + connected);
     }
   }, [data]);
 
@@ -271,11 +268,11 @@ export function ProcessCard({ data }) {
             <p>
               {' '}
               <Tag color="green">{connected}</Tag>
-              {translate('device_disconnect')}
+              {translate('device_connected')}
             </p>
             <p>
               <Tag color="red">{disconnect}</Tag>
-              {translate('device_connected')}
+              {translate('device_disconnect')}
             </p>
           </div>
         </Col>
