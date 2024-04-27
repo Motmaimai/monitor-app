@@ -32,14 +32,15 @@ const processAll = async (req, res) => {
           _id: '$_id',
           ip4: { $first: '$$ROOT.ip4' },
           title: { $first: '$$ROOT.title' },
+          location: { $first: '$$ROOT.location' },
           process: { $first: '$$ROOT.process' },
         },
       },
-      // Project the fields as needed
       {
         $project: {
           ip4: '$ip4',
           title: '$title',
+          location: '$location',
           process: '$process',
         },
       },

@@ -42,7 +42,7 @@
     "vite": "^4.5.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode dev",
     "build": "vite build --mode production",
     "build:server": "vite build --mode server",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",

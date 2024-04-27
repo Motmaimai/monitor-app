@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { DashboardLayout } from '@/layout';
-import { Card, Col, Progress, Row, Tag, Tree } from 'antd';
+import { Card, Col, Divider, Progress, Row, Tag, Tree } from 'antd';
 import { FullScreen, useFullScreenHandle } from 'react-full-screen';
 import { useMonitorContext } from '@/context/monitor';
 import { request } from '@/request';
@@ -10,127 +10,11 @@ import { useNavigate } from 'react-router-dom';
 import { monitor } from '@/redux/monitor/actions';
 import './style.css';
 
-const initTreeServer = [
-  {
-    title: 'Server',
-    type: 'server',
-    key: '0',
-  },
-];
-const initTreeNvr = [
-  {
-    title: 'Nvr',
-    type: 'nvr',
-    key: '0',
-  },
-];
-const initTreeSwitch = [
-  {
-    title: 'Switch',
-    type: 'switch',
-    key: '0',
-  },
-];
-const initTreeUps = [
-  {
-    title: 'Ups',
-    type: 'ups',
-    key: '0',
-  },
-];
-const initTreeHub = [
-  {
-    title: 'Hub',
-    type: 'hub',
-    key: '0',
-  },
-];
-const updateTreeData = (list, key, children) =>
-  list.map((node) => {
-    if (node.key === key) {
-      return {
-        ...node,
-        children,
-      };
-    }
-    if (node.children) {
-      return {
-        ...node,
-        children: updateTreeData(node.children, key, children),
-      };
-    }
-    return node;
-  });
-
 export default function NetworkModule() {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
   const translate = useLanguage();
   const handle = useFullScreenHandle();
-  const [treeServer, setTreeServer] = useState(initTreeServer);
-  const [treeNvr, setTreeNvr] = useState(initTreeNvr);
-  const [treeSwitch, setTreeSwitch] = useState(initTreeSwitch);
-  const [treeUps, setTreeUps] = useState(initTreeUps);
-  const [treeHub, setTreeHub] = useState(initTreeHub);
   const { state, monitorContextAction } = useMonitorContext();
   const { isFullScreen } = state;
-
-  const pingAll = (url, callback) => {
-    request.get({ entity: url }).then((response) => {
-      callback(response.result);
-    });
-  };
-
-  const onLoadData = ({ key, children, type }) =>
-    new Promise((resolve) => {
-      if (children) {
-        resolve();
-        return;
-      }
-      let url = `${type}/pingAll?isReport=true`;
-      pingAll(url, (data) => {
-        let subTree = [];
-        data.forEach((element, k) => {
-          subTree.push({
-            title: `${element.title} - ${element.ip4} ${
-              element.status ? '' : translate('disconnect')
-            }`,
-            key: `${key}-${k}`,
-            isLeaf: true,
-            type: type,
-            ip4: element.ip4,
-            status: element.status,
-          });
-        });
-        switch (type) {
-          case 'server':
-            setTreeServer((origin) => updateTreeData(origin, key, subTree));
-            break;
-          case 'nvr':
-            setTreeNvr((origin) => updateTreeData(origin, key, subTree));
-            break;
-          case 'switch':
-            setTreeSwitch((origin) => updateTreeData(origin, key, subTree));
-            break;
-          case 'ups':
-            setTreeUps((origin) => updateTreeData(origin, key, subTree));
-            break;
-          case 'hub':
-            setTreeHub((origin) => updateTreeData(origin, key, subTree));
-            break;
-          default:
-            break;
-        }
-        resolve();
-      });
-    });
-
-  const handSelectTree = (selectedKeys, { node }) => {
-    if (node.ip4 != undefined) {
-      dispatch(monitor.findIp({ entity: node.type, ip4: node.ip4 }));
-      navigate(`/${node.type}/monitor/${node.ip4}`);
-    }
-  };
 
   useEffect(() => {
     if (isFullScreen) {
@@ -155,76 +39,16 @@ export default function NetworkModule() {
         <FullScreen handle={handle} onChange={reportChange}>
           <Row span={12}>
             <Col span={6}>
-              <Card title={translate('server_list')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine={true}
-                  loadData={onLoadData}
-                  treeData={treeServer}
-                  onSelect={handSelectTree}
-                />
-              </Card>
+              <DeviceItem type={'server'} title={translate('server_list')} />
             </Col>
             <Col span={6}>
-              <Card title={translate('nvr_list')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine={true}
-                  loadData={onLoadData}
-                  treeData={treeNvr}
-                  onSelect={handSelectTree}
-                />
-              </Card>
+              <DeviceItem type={'nvr'} title={translate('nvr_list')} />
             </Col>
             <Col span={6}>
-              <Card title={translate('switch_list')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine={true}
-                  loadData={onLoadData}
-                  treeData={treeSwitch}
-                  onSelect={handSelectTree}
-                />
-              </Card>
+              <DeviceItem type={'hub'} title={translate('hub_list')} />
             </Col>
             <Col span={6}>
-              <Card title={translate('ups_list')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine={true}
-                  loadData={onLoadData}
-                  treeData={treeUps}
-                  onSelect={handSelectTree}
-                />
-              </Card>
-            </Col>
-          </Row>
-          <Row span={12}>
-            <Col span={6}>
-              <ProcessCard data={treeServer[0]} />
-            </Col>
-            <Col span={6}>
-              <ProcessCard data={treeNvr[0]} />
-            </Col>
-            <Col span={6}>
-              <ProcessCard data={treeSwitch[0]} />
-            </Col>
-            <Col span={6}>
-              <ProcessCard data={treeUps[0]} />
-            </Col>
-          </Row>
-
-          <Row span={12}>
-            <Col span={6}>
-              <Card title={translate('hub_list')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine={true}
-                  loadData={onLoadData}
-                  treeData={treeHub}
-                  onSelect={handSelectTree}
-                />
-              </Card>
-            </Col>
-          </Row>
-          <Row span={12}>
-            <Col span={6}>
-              <ProcessCard data={treeHub[0]} />
+              <DeviceItem type={'ups'} title={translate('ups_list')} />
             </Col>
           </Row>
         </FullScreen>
@@ -235,7 +59,6 @@ export default function NetworkModule() {
 
 export function ProcessCard({ data }) {
   const translate = useLanguage();
-  const { children } = data;
   const [percent, setPercent] = useState(0);
   const [disconnect, setDisconnect] = useState(0);
   const [connected, setConnected] = useState(0);
@@ -243,8 +66,8 @@ export function ProcessCard({ data }) {
   useEffect(() => {
     let disconnect = 0;
     let connected = 0;
-    if (Array.isArray(children)) {
-      children.forEach((element) => {
+    if (Array.isArray(data)) {
+      data.forEach((element) => {
         if (element.status) {
           connected++;
         } else {
@@ -258,25 +81,87 @@ export function ProcessCard({ data }) {
   }, [data]);
 
   return (
-    <Card title="Process" bordered={false} style={{ margin: '10px' }}>
-      <Row span={12}>
-        <Col span={12}>
-          <Progress style={{ width: '100%' }} type="circle" percent={percent} />
-        </Col>
-        <Col span={12}>
-          <div className="process-card">
-            <p>
-              {' '}
-              <Tag color="green">{connected}</Tag>
-              {translate('device_connected')}
-            </p>
-            <p>
-              <Tag color="red">{disconnect}</Tag>
-              {translate('device_disconnect')}
-            </p>
-          </div>
-        </Col>
-      </Row>
-    </Card>
+    <Row span={12}>
+      <Divider />
+      <Col span={12}>
+        <Progress style={{ width: '100%' }} type="circle" percent={percent} />
+      </Col>
+      <Col span={12}>
+        <div className="process-card">
+          <p>
+            {' '}
+            <Tag color="green">{connected}</Tag>
+            {translate('device_connected')}
+          </p>
+          <p>
+            <Tag color="red">{disconnect}</Tag>
+            {translate('device_disconnect')}
+          </p>
+        </div>
+      </Col>
+    </Row>
+  );
+}
+
+export function DeviceItem({ type, title }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const translate = useLanguage();
+
+  const [html, setHtml] = useState();
+  const [loading, setLoading] = useState(true);
+
+  const pingAll = (url, callback) => {
+    request.get({ entity: url }).then((response) => {
+      callback(response.result);
+    });
+  };
+
+  const handSelectTree = (selectedKeys, { node }) => {
+    if (node.ip4 != undefined) {
+      dispatch(monitor.findIp({ entity: node.type, ip4: node.ip4 }));
+      navigate(`/${type}/monitor/${node.ip4}`);
+    }
+  };
+
+  const loadData = () => {
+    setLoading(true);
+    let url = `${type}/pingAll?isReport=true`;
+    pingAll(url, (data) => {
+      let html = (
+        <>
+          <Tree
+            className="tree-device"
+            height={450}
+            showLine={true}
+            treeData={[
+              {
+                title: 'Nvr',
+                type: 'nvr',
+                key: '0',
+                children: data,
+              },
+            ]}
+            onSelect={handSelectTree}
+            defaultExpandAll={true}
+          />
+          <ProcessCard data={data} />
+        </>
+      );
+      setHtml(html);
+      setLoading(false);
+    });
+  };
+
+  useEffect(() => {
+    loadData();
+  }, [type]);
+
+  return (
+    <>
+      <Card loading={loading} title={title} style={{ margin: '10px' }}>
+        {html}
+      </Card>
+    </>
   );
 }

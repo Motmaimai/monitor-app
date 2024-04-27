@@ -34,10 +34,10 @@ export default function ProcessTable({ selectedItem }) {
     },
     {
       title: translate('cpu'),
-      dataIndex: 'cpu',
+      dataIndex: ['cpu', 'currentLoad'],
       key: 'cpu',
       render: (text) => {
-        return `${text} %`;
+        return `${text.toFixed(2)} %`;
       },
     },
     {
@@ -45,7 +45,7 @@ export default function ProcessTable({ selectedItem }) {
       dataIndex: 'memory',
       key: 'memory',
       render: (text) => {
-        return `${text} %`;
+        return `${((text.usage / text.total) * 100).toFixed(2)} %`;
       },
     },
     {

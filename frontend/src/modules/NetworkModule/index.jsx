@@ -11,6 +11,7 @@ import { monitor } from '@/redux/monitor/actions';
 import { useNavigate } from 'react-router-dom';
 import { formatSizeUnits, stringSplitText } from '@/utils/helpers';
 import { generate as uniqueId } from 'shortid';
+import diskType from '@/utils/diskType';
 const initTreeData = [
   {
     title: 'Server',
@@ -116,6 +117,149 @@ export default function NetworkModule() {
     },
   ];
 
+  useEffect(() => {
+    if (isFullScreen) {
+      handle.enter();
+    }
+  }, [isFullScreen]);
+
+  const reportChange = useCallback(
+    (state, handle) => {
+      if (handle === handle) {
+        if (!state) {
+          monitorContextAction.isFullScreen.stop();
+        }
+      }
+    },
+    [handle]
+  );
+
+  const pingAll = (url, callback) => {
+    request.get({ entity: url }).then((response) => {
+      callback(response.result);
+    });
+  };
+
+  const processAll = (url) => {
+    request.get({ entity: url }).then((response) => {
+      setServerProcessAll(response.result);
+    });
+  };
+
+  const onLoadData = ({ key, children, type }) =>
+    new Promise((resolve) => {
+      if (children) {
+        resolve();
+        return;
+      }
+      let url = `${type}/pingAll?isReport=true`;
+      pingAll(url, (data) => {
+        let subTree = [];
+        data.forEach((element, k) => {
+          subTree.push({
+            title: `${element.title} - ${element.ip4} `,
+            key: `${key}-${k}`,
+            isLeaf: true,
+            type: type,
+            ip4: element.ip4,
+          });
+        });
+        setTreeData((origin) => updateTreeData(origin, key, subTree));
+        resolve();
+      });
+    });
+
+  const handSelectTree = (selectedKeys, { node }) => {
+    if (node.ip4 != undefined) {
+      dispatch(monitor.findIp({ entity: node.type, ip4: node.ip4 }));
+      navigate(`/${node.type}/monitor/${node.ip4}`);
+    }
+  };
+
+  const dispatcher = () => {
+    processAll('server/processAll');
+    pingAll('server/pingAll?isReport=true', setServerPingAll);
+  };
+
+  useEffect(() => {
+    if (isAuto) {
+      const intervalId = setInterval(() => {
+        dispatcher();
+      }, 1000 * 5); // in milliseconds
+      return () => clearInterval(intervalId);
+    }
+  }, [isAuto]);
+
+  useEffect(() => {
+    dispatcher();
+  }, []);
+
+  return (
+    <>
+      <DashboardLayout>
+        <FullScreen handle={handle} onChange={reportChange}>
+          <Row span={12}>
+            <Col span={6}>
+              <Card title={translate('monitor_group')} style={{ margin: '10px' }}>
+                <Tree
+                  height={250}
+                  showLine={true}
+                  loadData={onLoadData}
+                  treeData={treeData}
+                  onSelect={handSelectTree}
+                />
+              </Card>
+              <Card
+                title={translate('top_ping_server')}
+                style={{ margin: '10px' }}
+                bodyStyle={{ padding: '0px' }}
+              >
+                <Table
+                  size="small"
+                  bordered={true}
+                  dataSource={serverPingAll}
+                  columns={columnPing}
+                  pagination={false}
+                  scroll={{ y: 300 }}
+                />
+              </Card>
+            </Col>
+            <Col span={18}>
+              <Card
+                title={translate('it_system_diagram')}
+                style={{ margin: '10px', padding: '0px' }}
+                bodyStyle={{ padding: '0px' }}
+              >
+                <Flex style={{ display: 'flex' }}>
+                  <MapCanvas room={'map_all_fac_canvas'} fullWidth={true} />
+                </Flex>
+              </Card>
+            </Col>
+          </Row>
+          <Row span={12}>
+            <Col span={6}>
+              <TopServerCpu />
+            </Col>
+
+            <Col span={6}>
+              <TopServerMemory />
+            </Col>
+            <Col span={12}>
+              <TopServerDisk />
+            </Col>
+          </Row>
+        </FullScreen>
+      </DashboardLayout>
+    </>
+  );
+}
+
+export function TopServerCpu() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [dataSource, setDataSource] = useState([]);
+  const translate = useLanguage();
+
   const columnCpuUsed = [
     {
       title: 'Name',
@@ -161,51 +305,50 @@ export default function NetworkModule() {
     },
   ];
 
-  const columnDiskUsed = [
-    {
-      title: 'Name',
-      dataIndex: 'title',
-      key: 'title',
-      width: 150,
-    },
-    {
-      title: 'Disk',
-      dataIndex: ['process', 'disk'],
-      key: 'disk',
-      render: (data) => {
-        return (
-          <div className="disk-group">
-            {data.map((item, i) => {
-              // Return the element. Also pass key
-              return (
-                <div key={`${uniqueId()}-${i}`} className="disk-used">
-                  <div className="info-disk">
-                    <p>
-                      {translate('disk')} : {item._mounted}
-                    </p>
-                    <p>{formatSizeUnits(item._used)}</p>
-                  </div>
+  const loadData = (url) => {
+    request.get({ entity: url }).then((response) => {
+      setDataSource(
+        response.result.sort((a, b) =>
+          a.process.cpu.currentLoad < b.process.cpu.currentLoad ? 1 : -1
+        )
+      );
+    });
+  };
 
-                  <Progress
-                    percent={stringSplitText(item._capacity, '%')}
-                    size="small"
-                    showInfo={false}
-                    strokeColor={{
-                      '0%': '#52c41a',
-                      '50%': '#eb9ea2',
-                      '100%': '#d9363e',
-                    }}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        );
-      },
-    },
-  ];
+  const dispatcher = () => {
+    loadData('server/processAll');
+  };
 
-  const columnRamUsed = [
+  useEffect(() => {
+    dispatcher();
+  }, []);
+
+  return (
+    <Card
+      title={translate('top_server_by_cpu_used')}
+      style={{ margin: '10px' }}
+      bodyStyle={{ padding: '0px' }}
+    >
+      <Table
+        scroll={{ y: 300 }}
+        size="small"
+        bordered={true}
+        dataSource={dataSource}
+        columns={columnCpuUsed}
+        pagination={false}
+      />
+    </Card>
+  );
+}
+
+export function TopServerMemory() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [dataSource, setDataSource] = useState([]);
+
+  const translate = useLanguage();
+
+  const columnMemoryUsed = [
     {
       title: 'Name',
       dataIndex: 'title',
@@ -250,173 +393,122 @@ export default function NetworkModule() {
     },
   ];
 
-  useEffect(() => {
-    if (isFullScreen) {
-      handle.enter();
-    }
-  }, [isFullScreen]);
-
-  const reportChange = useCallback(
-    (state, handle) => {
-      if (handle === handle) {
-        if (!state) {
-          monitorContextAction.isFullScreen.stop();
-        }
-      }
-    },
-    [handle]
-  );
-
-  const pingAll = (url, callback) => {
+  const loadData = (url) => {
     request.get({ entity: url }).then((response) => {
-      callback(response.result);
+      setDataSource(
+        response.result.sort((a, b) => (a.process.memory.usage < b.process.memory.usage ? 1 : -1))
+      );
     });
-  };
-
-  const processAll = (url, callback) => {
-    request.get({ entity: url }).then((response) => {
-      callback(response.result);
-    });
-  };
-
-  const onLoadData = ({ key, children, type }) =>
-    new Promise((resolve) => {
-      if (children) {
-        resolve();
-        return;
-      }
-      let url = `${type}/pingAll?isReport=true`;
-      pingAll(url, (data) => {
-        let subTree = [];
-        data.forEach((element, k) => {
-          subTree.push({
-            title: `${element.title} - ${element.ip4} `,
-            key: `${key}-${k}`,
-            isLeaf: true,
-            type: type,
-            ip4: element.ip4,
-          });
-        });
-        setTreeData((origin) => updateTreeData(origin, key, subTree));
-        resolve();
-      });
-    });
-
-  const handSelectTree = (selectedKeys, { node }) => {
-    if (node.ip4 != undefined) {
-      dispatch(monitor.findIp({ entity: node.type, ip4: node.ip4 }));
-      navigate(`/${node.type}/monitor/${node.ip4}`);
-    }
   };
 
   const dispatcher = () => {
-    processAll('server/processAll', setServerProcessAll);
-    pingAll('server/pingAll?isReport=true', setServerPingAll);
+    loadData('server/processAll');
   };
-
-  useEffect(() => {
-    if (isAuto) {
-      const intervalId = setInterval(() => {
-        dispatcher();
-      }, 1000 * 5); // in milliseconds
-      return () => clearInterval(intervalId);
-    }
-  }, [isAuto]);
 
   useEffect(() => {
     dispatcher();
   }, []);
 
   return (
-    <>
-      <DashboardLayout>
-        <FullScreen handle={handle} onChange={reportChange}>
-          <Row span={12}>
-            <Col span={6}>
-              <Card title={translate('monitor_group')} style={{ margin: '10px' }}>
-                <Tree
-                  showLine={true}
-                  loadData={onLoadData}
-                  treeData={treeData}
-                  onSelect={handSelectTree}
-                />
-              </Card>
-              <Card
-                title={translate('top_ping_server')}
-                style={{ margin: '10px' }}
-                bodyStyle={{ padding: '0px' }}
-              >
-                <Table
-                  size="small"
-                  bordered={true}
-                  dataSource={serverPingAll}
-                  columns={columnPing}
-                  pagination={false}
-                />
-              </Card>
-            </Col>
-            <Col span={18}>
-              <Card
-                title={translate('it_system_diagram')}
-                style={{ margin: '10px', padding: '0px' }}
-                bodyStyle={{ padding: '0px' }}
-              >
-                <Flex style={{ display: 'flex' }}>
-                  <MapCanvas room={'map_all_fac_canvas'} fullWidth={true} />
-                </Flex>
-              </Card>
-            </Col>
-          </Row>
-          <Row span={12}>
-            <Col span={6}>
-              <Card
-                title={translate('top_server_by_cpu_used')}
-                style={{ margin: '10px' }}
-                bodyStyle={{ padding: '0px' }}
-              >
-                <Table
-                  size="small"
-                  bordered={true}
-                  dataSource={serverProcessAll}
-                  columns={columnCpuUsed}
-                  pagination={false}
-                />
-              </Card>
-            </Col>
+    <Card
+      title={translate('top_server_by_ram_used')}
+      style={{ margin: '10px' }}
+      bodyStyle={{ padding: '0px' }}
+    >
+      <Table
+        scroll={{ y: 300 }}
+        size="small"
+        bordered={true}
+        dataSource={dataSource}
+        columns={columnMemoryUsed}
+        pagination={false}
+      />
+    </Card>
+  );
+}
 
-            <Col span={6}>
-              <Card
-                title={translate('top_server_by_ram_used')}
-                style={{ margin: '10px' }}
-                bodyStyle={{ padding: '0px' }}
-              >
-                <Table
-                  size="small"
-                  bordered={true}
-                  dataSource={serverProcessAll}
-                  columns={columnRamUsed}
-                  pagination={false}
-                />
-              </Card>
-            </Col>
-            <Col span={12}>
-              <Card
-                title={translate('top_server_by_disk_used')}
-                style={{ margin: '10px' }}
-                bodyStyle={{ padding: '0px' }}
-              >
-                <Table
-                  size="small"
-                  bordered={true}
-                  dataSource={serverProcessAll}
-                  columns={columnDiskUsed}
-                  pagination={false}
-                />
-              </Card>
-            </Col>
-          </Row>
-        </FullScreen>
-      </DashboardLayout>
-    </>
+export function TopServerDisk() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [dataSource, setDataSource] = useState([]);
+  const translate = useLanguage();
+
+  const columnDiskUsed = [
+    {
+      title: 'Name',
+      dataIndex: 'title',
+      key: 'title',
+      width: 150,
+    },
+    {
+      title: 'Disk',
+      dataIndex: ['process', 'disk'],
+      key: 'disk',
+      render: (data) => {
+        return (
+          <div className="disk-group">
+            {data.map((item, i) => {
+              // Return the element. Also pass key
+              if (item._filesystem == diskType.LOCAL_FIXED_DISK) {
+                return (
+                  <div key={`${uniqueId()}-${i}`} className="disk-used">
+                    <div className="info-disk">
+                      <p>
+                        {translate('disk')} : {item._mounted}
+                      </p>
+                      <p>
+                        {formatSizeUnits(item._used)} / {formatSizeUnits(item._blocks)}
+                      </p>
+                    </div>
+
+                    <Progress
+                      percent={stringSplitText(item._capacity, '%')}
+                      size="small"
+                      showInfo={false}
+                      strokeColor={{
+                        '0%': '#52c41a',
+                        '50%': '#eb9ea2',
+                        '100%': '#d9363e',
+                      }}
+                    />
+                  </div>
+                );
+              }
+            })}
+          </div>
+        );
+      },
+    },
+  ];
+
+  const loadData = (url) => {
+    request.get({ entity: url }).then((response) => {
+      setDataSource(response.result.sort((a, b) => (a.location > b.location ? 1 : -1)));
+    });
+  };
+
+  const dispatcher = () => {
+    loadData('server/processAll');
+  };
+
+  useEffect(() => {
+    dispatcher();
+  }, []);
+
+  return (
+    <Card
+      title={translate('server_by_disk_used')}
+      style={{ margin: '10px' }}
+      bodyStyle={{ padding: '0px' }}
+    >
+      <Table
+        scroll={{ y: 300 }}
+        size="small"
+        bordered={true}
+        dataSource={dataSource}
+        columns={columnDiskUsed}
+        pagination={false}
+      />
+    </Card>
   );
 }

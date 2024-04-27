@@ -10,7 +10,6 @@ export default function DashboardLayout({ children }) {
       style={{
         margin: '30px auto',
         width: '100%',
-        maxWidth: '100%',
         flex: 'none',
       }}
     >

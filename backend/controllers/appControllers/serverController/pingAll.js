@@ -50,7 +50,7 @@ const pingAllServer = async (req, res) => {
           return res.status(200).json({
             success: true,
             result: result.sort((a, b) => {
-              return a.location >= b.location ? 1 : -1;
+              return a.time <= b.time ? 1 : -1;
             }),
             message: 'All document result ',
           });
