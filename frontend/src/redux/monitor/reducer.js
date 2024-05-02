@@ -19,6 +19,19 @@ const INITIAL_STATE = {
     isLoading: false,
     isSuccess: false,
   },
+  history: {
+    result: {
+      items: [],
+      pagination: {
+        current: 1,
+        pageSize: 10,
+        showSizeChanger: false,
+        total: 1,
+      },
+    },
+    isLoading: false,
+    isSuccess: false,
+  },
   create: {
     result: null,
     current: null,

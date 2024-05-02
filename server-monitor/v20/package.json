@@ -4,9 +4,10 @@
   "description": "",
   "main": "apps.js",
   "scripts": {
-    "start": "node app.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start:electron": "electron ."
+    "start": "pm2 start ./ecosystem.config.js",
+    "pmstatus": "pm2 status",
+    "pmls": "pm2 ls"
   },
   "author": "",
   "license": "ISC",
@@ -18,10 +19,10 @@
     "node-cron": "^3.0.3",
     "node-disk-info": "^1.3.0",
     "node-fetch": "^2.6.6",
+    "pm2": "^5.3.1",
     "systeminformation": "^5.21.18"
   },
   "devDependencies": {
     "electron": "^28.1.0"
-  },
-  "type": "module"
+  }
 }

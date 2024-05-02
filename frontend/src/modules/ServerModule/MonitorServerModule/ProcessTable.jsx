@@ -3,22 +3,21 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import { request } from '@/request';
-import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
+import { formatDatetime, formatPercent, formatSizeUnits } from '@/utils/helpers';
 import ChartColumn from '@/modules/ChartModule/Column';
-import { PageHeader } from '@ant-design/pro-layout';
 import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
 import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 import { ProTable } from '@ant-design/pro-components';
-import { selectListItems } from '@/redux/monitor/selectors';
+import { selectHistoryItems } from '@/redux/monitor/selectors';
 
 export default function ProcessTable({ selectedItem }) {
   const translate = useLanguage();
   const dispatch = useDispatch();
 
   const entity = 'server-process';
-  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
+  const { result: listResult, isLoading: listIsLoading } = useSelector(selectHistoryItems);
   const { pagination, items: dataSource } = listResult;
   const [options, setOptions] = useState();
   const [chartData, setChartData] = useState([]);
@@ -37,7 +36,7 @@ export default function ProcessTable({ selectedItem }) {
       dataIndex: ['cpu', 'currentLoad'],
       key: 'cpu',
       render: (text) => {
-        return `${text.toFixed(2)} %`;
+        return formatPercent(text);
       },
     },
     {
@@ -45,7 +44,7 @@ export default function ProcessTable({ selectedItem }) {
       dataIndex: 'memory',
       key: 'memory',
       render: (text) => {
-        return `${((text.usage / text.total) * 100).toFixed(2)} %`;
+        return formatPercent((text.usage / text.total) * 100);
       },
     },
     {
@@ -133,12 +132,12 @@ export default function ProcessTable({ selectedItem }) {
         {
           name: 'cpu',
           date: formatDatetime(element.created),
-          value: element.cpu,
+          value: formatPercent(element.cpu?.currentLoad),
         },
         {
           name: 'memory',
           date: formatDatetime(element.created),
-          value: element.memory,
+          value: formatPercent((element.memory?.usage / element.memory?.total) * 100),
         }
       );
     });
@@ -175,7 +174,9 @@ export default function ProcessTable({ selectedItem }) {
   }, [dataSource]);
 
   useEffect(() => {
-    dispatch(monitor.list({ entity, options }));
+    if (options != undefined) {
+      dispatch(monitor.history({ entity, options }));
+    }
   }, [options]);
 
   return (
@@ -190,30 +191,6 @@ export default function ProcessTable({ selectedItem }) {
         yField="value"
         name={translate('char_column_process_server')}
       />
-      <div>
-        <PageHeader
-          title={translate('process_server')}
-          ghost={false}
-          extra={[
-            <Button
-              key={`${uniqueId()}`}
-              icon={<FileExcelOutlined />}
-              onClick={() => {
-                handelExportExcel();
-              }}
-              type="primary"
-            >
-              {translate('export_excel')}
-            </Button>,
-            <Button key={`${uniqueId()}`} icon={<ReloadOutlined />} onClick={handelDataTableLoad}>
-              {translate('refresh')}
-            </Button>,
-          ]}
-          style={{
-            padding: '20px 0px',
-          }}
-        ></PageHeader>
-      </div>
       <ProTable
         bordered={true}
         columns={columns}

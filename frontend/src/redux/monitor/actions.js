@@ -66,6 +66,39 @@ export const monitor = {
         });
       }
     },
+  history:
+    ({ entity, options = { page: 1, items: 10 } }) =>
+    async (dispatch) => {
+      dispatch({
+        type: actionTypes.REQUEST_LOADING,
+        keyState: 'history',
+        payload: null,
+      });
+
+      let data = await request.list({ entity, options });
+
+      if (data.success === true) {
+        const result = {
+          items: data.result,
+          pagination: {
+            current: parseInt(data.pagination.page, 10),
+            pageSize: options?.items || 10,
+            total: parseInt(data.pagination.count, 10),
+          },
+        };
+        dispatch({
+          type: actionTypes.REQUEST_SUCCESS,
+          keyState: 'history',
+          payload: result,
+        });
+      } else {
+        dispatch({
+          type: actionTypes.REQUEST_FAILED,
+          keyState: 'history',
+          payload: null,
+        });
+      }
+    },
   create:
     ({ entity, jsonData }) =>
     async (dispatch) => {

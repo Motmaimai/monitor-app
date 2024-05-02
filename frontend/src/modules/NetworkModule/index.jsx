@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { formatSizeUnits, stringSplitText } from '@/utils/helpers';
 import { generate as uniqueId } from 'shortid';
 import diskType from '@/utils/diskType';
+import useIsMobile from '@/hooks/useIsMobile';
 const initTreeData = [
   {
     title: 'Server',
@@ -66,7 +67,7 @@ export default function NetworkModule() {
   const { state, monitorContextAction } = useMonitorContext();
   const { isAuto } = state;
   const { isFullScreen } = state;
-
+  const isMobile = useIsMobile(992);
   const [serverPingAll, setServerPingAll] = useState([]);
   const [treeData, setTreeData] = useState(initTreeData);
 
@@ -198,8 +199,8 @@ export default function NetworkModule() {
     <>
       <DashboardLayout>
         <FullScreen handle={handle} onChange={reportChange}>
-          <Row span={12}>
-            <Col span={6}>
+          <Row span={12} style={{ flexDirection: isMobile ? 'column-reverse' : 'row' }}>
+            <Col span={6} xs={24} sm={24} md={24} lg={6}>
               <Card title={translate('monitor_group')} style={{ margin: '10px' }}>
                 <Tree
                   height={250}
@@ -224,7 +225,7 @@ export default function NetworkModule() {
                 />
               </Card>
             </Col>
-            <Col span={18}>
+            <Col span={18} xs={24} sm={24} md={24} lg={18}>
               <Card
                 title={translate('it_system_diagram')}
                 style={{ margin: '10px', padding: '0px' }}
@@ -237,14 +238,14 @@ export default function NetworkModule() {
             </Col>
           </Row>
           <Row span={12}>
-            <Col span={6}>
+            <Col span={6} xs={24} sm={24} md={24} lg={6}>
               <TopServerCpu />
             </Col>
 
-            <Col span={6}>
+            <Col span={6} xs={24} sm={24} md={24} lg={6}>
               <TopServerMemory />
             </Col>
-            <Col span={12}>
+            <Col span={12} xs={24} sm={24} md={24} lg={12}>
               <TopServerDisk />
             </Col>
           </Row>

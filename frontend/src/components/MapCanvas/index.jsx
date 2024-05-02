@@ -13,6 +13,9 @@ import CircleNormal from '../AnimatedCircle/Normal';
 import CircleWarning from '../AnimatedCircle/Warning';
 import { useNavigate } from 'react-router-dom';
 import PingModal from '../MonitorModal/PingModal';
+import useScreenSize from '@/hooks/useScreenSize';
+import useIsMobile from '@/hooks/useIsMobile';
+
 const renderer = new CanvasRenderer();
 
 export default function MapCanvas({ room, fullHeight = false, fullWidth = false, htmlEx }) {
@@ -21,6 +24,7 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
 
   const [image, setImage] = useState();
   const [html, setHtml] = useState();
+
   const dispatch = useDispatch();
 
   const { state, monitorContextAction } = useMonitorContext();
@@ -29,6 +33,8 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
 
   const { result: mapResult } = useSelector(selectMapItems);
   const { result: pingMapResult, isLoading } = useSelector(selectPingMapItems);
+  const isMobile = useIsMobile(1600);
+  const screenSize = useScreenSize();
 
   const mapPoint = () => {
     let result = [];
@@ -115,7 +121,10 @@ export default function MapCanvas({ room, fullHeight = false, fullWidth = false,
 
   return (
     <Loading isLoading={false}>
-      <div className={fullHeight ? 'full-height' : fullWidth ? 'full-width' : ''}>
+      <div
+        className={(fullHeight ? 'full-height' : fullWidth ? 'full-width' : '') + ' map-canvas'}
+        style={{ width: isMobile ? screenSize.width - 200 : '100%' }}
+      >
         <Canvas
           width={mapResult?.width || 1600}
           height={mapResult?.height || 900}

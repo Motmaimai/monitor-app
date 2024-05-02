@@ -2,6 +2,7 @@ backend/node_modules/
 frontend/node_modules/
 client-monitor/node_modules/
 server-monitor/v12/node_modules/
+server-monitor/v16/node_modules/
 server-monitor/v20/node_modules/
 client-monitor/dist/
 *.zip

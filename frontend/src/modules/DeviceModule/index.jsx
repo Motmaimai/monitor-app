@@ -38,16 +38,16 @@ export default function NetworkModule() {
       <DashboardLayout>
         <FullScreen handle={handle} onChange={reportChange}>
           <Row span={12}>
-            <Col span={6}>
+            <Col span={6} xs={24} sm={12} md={12} lg={6}>
               <DeviceItem type={'server'} title={translate('server_list')} />
             </Col>
-            <Col span={6}>
+            <Col span={6} xs={24} sm={12} md={12} lg={6}>
               <DeviceItem type={'nvr'} title={translate('nvr_list')} />
             </Col>
-            <Col span={6}>
+            <Col span={6} xs={24} sm={12} md={12} lg={6}>
               <DeviceItem type={'hub'} title={translate('hub_list')} />
             </Col>
-            <Col span={6}>
+            <Col span={6} xs={24} sm={12} md={12} lg={6}>
               <DeviceItem type={'ups'} title={translate('ups_list')} />
             </Col>
           </Row>

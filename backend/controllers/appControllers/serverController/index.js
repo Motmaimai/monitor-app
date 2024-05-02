@@ -6,6 +6,7 @@ const pingAllServer = require('./pingAll');
 const findIp = require('./findIp');
 const processAll = require('./processAll');
 const system = require('./monitor/system');
+const mobilePingAllServer = require('./mobile/pingAll');
 
 methods.countPart = countPart;
 methods.ping = pingServer;
@@ -13,5 +14,7 @@ methods.pingAllServer = pingAllServer;
 methods.findIp = findIp;
 methods.processAll = processAll;
 methods.system = system;
+
+methods.mobilePingAllServer = mobilePingAllServer;
 
 module.exports = methods;

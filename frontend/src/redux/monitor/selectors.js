@@ -30,3 +30,5 @@ export const selectCommonPingItem = createSelector(
 );
 
 export const selectSnmpItems = createSelector([selectMonitor], (monitor) => monitor.snmp);
+
+export const selectHistoryItems = createSelector([selectMonitor], (monitor) => monitor.history);

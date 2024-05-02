@@ -11,6 +11,8 @@ const pingAllUps = require('./pingAll');
 const countPart = require('./countPart');
 const findIp = require('./findIp');
 
+const mobilePingAllUps = require('./mobile/pingAll');
+
 methods.countPart = countPart;
 methods.ping = pingUps;
 methods.pingAllUps = pingAllUps;
@@ -23,5 +25,7 @@ methods.table = table;
 methods.login = login;
 
 methods.findIp = findIp;
+
+methods.mobilePingAllUps = mobilePingAllUps;
 
 module.exports = methods;

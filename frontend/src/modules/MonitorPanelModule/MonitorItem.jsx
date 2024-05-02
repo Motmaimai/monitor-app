@@ -27,6 +27,10 @@ export default function MonitorItem({ config, MonitorView }) {
 
   const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectCurrentItem);
 
+  useEffect(() => {
+    dispatch(monitor.resetState());
+  }, []);
+
   return (
     <>
       <PageHeader

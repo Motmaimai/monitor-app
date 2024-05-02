@@ -15,14 +15,18 @@ import {
 import { Excel } from 'antd-table-saveas-excel';
 import ChartLine from '@/modules/ChartModule/Line';
 import { ProTable } from '@ant-design/pro-components';
-import { selectListItems } from '@/redux/monitor/selectors';
+import { selectHistoryItems } from '@/redux/monitor/selectors';
 import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 
 export default function HistoryTable({ selectedItem }) {
   const translate = useLanguage();
   const entity = 'ups-history';
-  const { result: listResult, isLoading: listIsLoading, isSuccess } = useSelector(selectListItems);
+  const {
+    result: listResult,
+    isLoading: listIsLoading,
+    isSuccess,
+  } = useSelector(selectHistoryItems);
   const { pagination, items: dataSource } = listResult;
   const [options, setOptions] = useState({});
   const [chartData, setChartData] = useState([]);
@@ -236,19 +240,21 @@ export default function HistoryTable({ selectedItem }) {
   }, [dataSource]);
 
   useEffect(() => {
-    dispatch(monitor.list({ entity, options }));
+    if (options != undefined) {
+      dispatch(monitor.history({ entity, options }));
+    }
   }, [options]);
 
   return (
     <>
-      {/* <div>
+      <div>
         <ChartLine
           name={translate('chart_ups_history_battery_temperature')}
           data={chartData}
           xField="date"
           yField="value"
         />
-      </div> */}
+      </div>
       <ProTable
         toolbar={{
           search: <SearchForm onSearch={onSearch} />,

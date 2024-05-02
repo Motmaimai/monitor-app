@@ -286,3 +286,10 @@ export function stringSplitText(data, string) {
   }
   return parseFloat(`${last}`);
 }
+
+export function formatPercent(data) {
+  if (!isNaN(data) && data.toString().indexOf('.') != -1) {
+    return `${data.toFixed(2)} %`;
+  }
+  return null;
+}

@@ -18,22 +18,23 @@ const nvrController = require('@/controllers/appControllers/nvrController');
 const hubController = require('@/controllers/appControllers/hubController');
 
 // //_________________________________ API for server _____________________
-router.route('/server/pingAll').get(catchErrors(serverController.pingAllServer));
+router.route('/server/pingAll').get(catchErrors(serverController.mobilePingAllServer));
 router.route('/server/processAll').get(catchErrors(serverController.processAll));
 // //_________________________________ API for switch _____________________
-router.route('/switch/pingAll').get(catchErrors(switchController.pingAllSwitch));
+router.route('/switch/pingAll').get(catchErrors(switchController.mobilePingAllSwitch));
 // //_________________________________ API for ups _____________________
-router.route('/ups/pingAll').get(catchErrors(upsController.pingAllUps));
+router.route('/ups/pingAll').get(catchErrors(upsController.mobilePingAllUps));
 router.route('/ups/snmp/:id/:oid').get(catchErrors(upsController.getData));
 router.route('/ups/getInfo/:id').get(catchErrors(upsController.getInfo));
 // //_________________________________ API for nvr _____________________
-router.route('/nvr/pingAll').get(catchErrors(nvrController.pingAllNvr));
+router.route('/nvr/pingAll').get(catchErrors(nvrController.mobilePingAllNvr));
 // //_________________________________ API for hub _____________________
-router.route('/hub/pingAll').get(catchErrors(hubController.pingAllHub));
+router.route('/hub/pingAll').get(catchErrors(hubController.mobilePingAllHub));
 // //_________________________________ API for ups-event-log _____________________
 router.route('/ups-event-log/list').get(catchErrors(upsEventLogController.list));
 // //_________________________________ API common _____________________
 router.route('/common/pingIp/:ip4').get(catchErrors(commonController.pingIp));
+router.route('/common/countPingAll').get(catchErrors(commonController.mobileCountPingAll));
 // //_________________________________ API for device process _____________________
 router.route('/device-process/create').post(catchErrors(deviceProcessController.create));
 router.route('/device-process/read/:id').get(catchErrors(deviceProcessController.read));
