@@ -25,9 +25,12 @@ router.route('/switch/pingAll').get(catchErrors(switchController.mobilePingAllSw
 // //_________________________________ API for ups _____________________
 router.route('/ups/pingAll').get(catchErrors(upsController.mobilePingAllUps));
 router.route('/ups/snmp/:id/:oid').get(catchErrors(upsController.getData));
-router.route('/ups/getInfo/:id').get(catchErrors(upsController.getInfo));
+router.route('/ups/getInfo/:id').get(catchErrors(upsController.mobileGetInfo));
+router.route('/ups/findIp/:ip4').get(catchErrors(upsController.mobileFindIp));
 // //_________________________________ API for nvr _____________________
 router.route('/nvr/pingAll').get(catchErrors(nvrController.mobilePingAllNvr));
+router.route('/nvr/deviceInfo/:ip4').get(catchErrors(nvrController.mobileDeviceInfo));
+router.route('/nvr/channel/:ip4').get(catchErrors(nvrController.mobileChannel));
 // //_________________________________ API for hub _____________________
 router.route('/hub/pingAll').get(catchErrors(hubController.mobilePingAllHub));
 // //_________________________________ API for ups-event-log _____________________
@@ -60,10 +63,10 @@ router.route('/server-process/read/:id').get(catchErrors(serverProcessController
 router.route('/server-process/update/:id').patch(catchErrors(serverProcessController.update));
 router.route('/server-process/delete/:id').delete(catchErrors(serverProcessController.delete));
 router.route('/server-process/search').get(catchErrors(serverProcessController.search));
-router.route('/server-process/list').get(catchErrors(serverProcessController.list));
+router.route('/server-process/list').get(catchErrors(serverProcessController.mobilePaginatedList));
 router.route('/server-process/filter').get(catchErrors(serverProcessController.filter));
-router.route('/server-process/findIp/:ip4').get(catchErrors(serverProcessController.findIp));
-router.route('/app/server-process/findIp/:ip4').get(catchErrors(serverProcessController.findIpApp));
+router.route('/server-process/findIp/:ip4').get(catchErrors(serverProcessController.mobileFindIp));
+
 // //_________________________________ API for map _____________________
 router.route('/map/list').get(catchErrors(mapController.list));
 router.route('/map/findKey/:key').get(catchErrors(mapController.findKey));

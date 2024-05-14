@@ -192,7 +192,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
           </Col>
         </Row>
       </Card>
-      <Card title={translate('diagnostics')}>
+      {/* <Card title={translate('diagnostics')}>
         <Row gutter={[12, 0]}>
           <Col className="gutter-row" span={8}>
             <b>{translate('comms')}</b>
@@ -213,7 +213,7 @@ export default function UpsStatusView({ entity = 'ups', selectedItem }) {
             </p>
           </Col>
         </Row>
-      </Card>
+      </Card> */}
     </>
   );
 }

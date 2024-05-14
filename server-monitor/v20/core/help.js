@@ -14,7 +14,11 @@ const diskInfo = require('../module/disk-info');
 const Process = {
     uuid    : null,
     ip4     : null,
-    cpu     : null,
+    cpu     : {
+        currentLoad :    null,
+        cores       :    null,
+        sockets     :    null
+    },
     memory  : null,
     disk    : null,   
     network : null,
@@ -52,9 +56,12 @@ exports.process = () => {
         });
 
         await processes.currentLoad().then((data) => {
-            Process.cpu = {
-                currentLoad: data.currentLoad,
-            }
+            Process.cpu.currentLoad = data.currentLoad
+        });
+
+        await cpu.cpu().then((data) => {
+            Process.cpu.cores = data.physicalCores;
+            Process.cpu.sockets = data.processors;
         });
 
         await memory.mem().then((data) => {

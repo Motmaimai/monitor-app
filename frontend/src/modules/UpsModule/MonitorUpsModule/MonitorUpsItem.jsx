@@ -137,7 +137,7 @@ export default function MonitorUpsItem({ config, selectedItem }) {
             );
           })}
         <Col className="gutter-row" span={24}>
-          <HistoryTable selectedItem={selectedItem} />
+          {/* <HistoryTable selectedItem={selectedItem} /> */}
           {/* <EventLog selectedItem={selectedItem} /> */}
         </Col>
         {/* <Col className="gutter-row" span={24}>

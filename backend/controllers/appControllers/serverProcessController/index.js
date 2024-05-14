@@ -1,8 +1,10 @@
 const createCRUDController = require('@/controllers/middlewaresControllers/createCRUDController');
 const methods = createCRUDController('ServerProcess');
 const findIp = require('./findIp');
-const findIpApp = require('./mobile/findIp');
+const mobileFindIp = require('./mobile/findIp');
+const mobilePaginatedList = require('./mobile/list');
 
 methods.findIp = findIp;
-methods.findIpApp = findIpApp;
+methods.mobileFindIp = mobileFindIp;
+methods.mobilePaginatedList = mobilePaginatedList;
 module.exports = methods;
