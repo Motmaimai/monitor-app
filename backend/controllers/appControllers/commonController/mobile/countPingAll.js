@@ -58,14 +58,13 @@ const mobileCountPingAll = async (req, res) => {
 
     let server_connect = 0;
     let server_disconnect = 0;
-    servers.forEach(async (item) => {
-      await ping.promise.probe(item.ip4).then(function (data) {
-        if (data.alive) {
-          server_connect++;
-        } else {
-          server_disconnect++;
-        }
-      });
+
+    servers.forEach((item) => {
+      if (item.ping?.alive) {
+        server_connect++;
+      } else {
+        server_disconnect++;
+      }
       if (server_connect + server_disconnect == servers.length) {
         result.push({
           type: 'server',
@@ -77,14 +76,12 @@ const mobileCountPingAll = async (req, res) => {
     });
     let switch_connect = 0;
     let switch_disconnect = 0;
-    switchs.forEach(async (item) => {
-      await ping.promise.probe(item.ip4).then(function (data) {
-        if (data.alive) {
-          switch_connect++;
-        } else {
-          switch_disconnect++;
-        }
-      });
+    switchs.forEach((item) => {
+      if (item.ping?.alive) {
+        switch_connect++;
+      } else {
+        switch_disconnect++;
+      }
       if (switch_connect + switch_disconnect == switchs.length) {
         result.push({
           type: 'switch',
@@ -96,14 +93,12 @@ const mobileCountPingAll = async (req, res) => {
     });
     let ups_connect = 0;
     let ups_disconnect = 0;
-    upss.forEach(async (item) => {
-      await ping.promise.probe(item.ip4).then(function (data) {
-        if (data.alive) {
-          ups_connect++;
-        } else {
-          ups_disconnect++;
-        }
-      });
+    upss.forEach((item) => {
+      if (item.ping?.alive) {
+        ups_connect++;
+      } else {
+        ups_disconnect++;
+      }
       if (ups_connect + ups_disconnect == upss.length) {
         result.push({
           type: 'ups',
@@ -115,14 +110,12 @@ const mobileCountPingAll = async (req, res) => {
     });
     let hub_connect = 0;
     let hub_disconnect = 0;
-    hubs.forEach(async (item) => {
-      await ping.promise.probe(item.ip4).then(function (data) {
-        if (data.alive) {
-          hub_connect++;
-        } else {
-          hub_disconnect++;
-        }
-      });
+    hubs.forEach((item) => {
+      if (item.ping?.alive) {
+        hub_connect++;
+      } else {
+        hub_disconnect++;
+      }
       if (hub_connect + hub_disconnect == hubs.length) {
         result.push({
           type: 'hub',
@@ -134,14 +127,12 @@ const mobileCountPingAll = async (req, res) => {
     });
     let nvr_connect = 0;
     let nvr_disconnect = 0;
-    nvrs.forEach(async (item) => {
-      await ping.promise.probe(item.ip4).then(function (data) {
-        if (data.alive) {
-          nvr_connect++;
-        } else {
-          nvr_disconnect++;
-        }
-      });
+    nvrs.forEach((item) => {
+      if (item.ping?.alive) {
+        nvr_connect++;
+      } else {
+        nvr_disconnect++;
+      }
       if (nvr_connect + nvr_disconnect == nvrs.length) {
         result.push({
           type: 'nvr',
@@ -150,13 +141,11 @@ const mobileCountPingAll = async (req, res) => {
           total: nvrs.length,
         });
       }
-      if (result.length == 5) {
-        return res.status(200).json({
-          success: true,
-          result: result,
-          message: 'All document result ',
-        });
-      }
+    });
+    return res.status(200).json({
+      success: true,
+      result: result,
+      message: 'All document result ',
     });
   } catch (error) {
     // Server Error

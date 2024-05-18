@@ -141,7 +141,9 @@ export function bindValue(obj, parentElement) {
 }
 
 export function formatSizeUnits(bytes) {
-  if (bytes >= 1073741824) {
+  if (bytes >= 1099511627776) {
+    bytes = (bytes / 1099511627776).toFixed(2) + ' TB';
+  } else if (bytes >= 1073741824) {
     bytes = (bytes / 1073741824).toFixed(2) + ' GB';
   } else if (bytes >= 1048576) {
     bytes = (bytes / 1048576).toFixed(2) + ' MB';

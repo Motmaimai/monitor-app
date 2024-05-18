@@ -6,6 +6,9 @@ const switchSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  ping: {
+    type: Object,
+  },
   uuid: {
     type: String,
     trim: true,

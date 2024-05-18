@@ -11,26 +11,38 @@ const pingAllMap = async (req, res) => {
     let result = [];
 
     map.point.forEach(function (host) {
-      ping.promise.probe(host.ip4).then(function (data) {
-        result.push({
-          status: data.alive,
-          time: data.time,
-          title: host.title,
-          ip4: host.ip4,
-          x: host.x,
-          y: host.y,
-          type: host.type,
-        });
+      ping.promise.probe(host.ip4).then(async function (data) {
+        host.ping = data;
+        result.push(host);
         if (result.length == map.point.length) {
-          return res.status(200).json({
-            success: true,
-            result: result.sort((a, b) => {
-              return a.location >= b.location ? 1 : -1;
-            }),
-            message: 'All document result ',
-          });
+          const update = await Model.findOneAndUpdate(
+            { _id: map._id, removed: false },
+            {
+              point: result,
+            },
+            {
+              new: true, // return the new result instead of the old one
+              runValidators: true,
+            }
+          ).exec();
         }
       });
+    });
+
+    return res.status(200).json({
+      success: true,
+      result: map.point.map((data) => {
+        return {
+          status: data.ping?.alive,
+          time: data.ping?.time,
+          title: data.title,
+          ip4: data.ip4,
+          x: data.x,
+          y: data.y,
+          type: data.type,
+        };
+      }),
+      message: 'All document result ',
     });
   } catch (error) {
     // Server Error

@@ -44,6 +44,9 @@ const mapSchema = new mongoose.Schema({
         type: String,
         enum: ['ups', 'switch', 'server', 'device', 'hub', 'nvr'],
       },
+      ping: {
+        type: Object,
+      },
     },
   ],
   isMobile: {

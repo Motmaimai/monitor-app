@@ -6,6 +6,9 @@ const upsSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  ping: {
+    type: Object,
+  },
   ip4: {
     type: String,
     trim: true,
