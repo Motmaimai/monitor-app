@@ -61,6 +61,16 @@ const switchYesFail = (data) => {
   return data ? 'Yes' : 'Fail';
 };
 
+const switchTrueFalse = (data) => {
+  if (data == 1) {
+    return true;
+  }
+  if (data == 'true') {
+    return true;
+  }
+  return false;
+};
+
 module.exports = {
   formatSizeUnits,
   formatPercent,
@@ -68,4 +78,5 @@ module.exports = {
   timeToMinutes,
   switchReason,
   switchYesFail,
+  switchTrueFalse,
 };

@@ -3,6 +3,7 @@ const Model = mongoose.model('Nvr');
 const axios = require('axios');
 const AxiosDigestAuth = require('@mhoc/axios-digest-auth').default;
 const convert = require('xml-js');
+const { switchTrueFalse } = require('@/utils/helpers');
 
 const mobileChannel = async (req, res) => {
   try {
@@ -36,11 +37,16 @@ const mobileChannel = async (req, res) => {
         let object = {
           id: element.id?._text,
           name: element.name?._text,
+          ipAddress: element.sourceInputPortDescriptor.ipAddress?._text,
+          managePortNo: element.sourceInputPortDescriptor.managePortNo?._text,
           proxyProtocol: element.sourceInputPortDescriptor.proxyProtocol?._text,
-          certificateValidationEnabled: element.certificateValidationEnabled?._text,
-          defaultAdminPortEnabled: element.defaultAdminPortEnabled?._text,
-          enableAnr: element.enableAnr?._text,
-          enableTiming: element.enableTiming?._text,
+          srcInputPort: switchTrueFalse(element.sourceInputPortDescriptor.srcInputPort?._text),
+          certificateValidationEnabled: switchTrueFalse(
+            element.certificateValidationEnabled?._text
+          ),
+          defaultAdminPortEnabled: switchTrueFalse(element.defaultAdminPortEnabled?._text),
+          enableAnr: switchTrueFalse(element.enableAnr?._text),
+          enableTiming: switchTrueFalse(element.enableTiming?._text),
         };
         channels.push(object);
       });

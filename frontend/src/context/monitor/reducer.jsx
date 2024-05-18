@@ -77,21 +77,13 @@ export function contextReducer(state, action) {
         ...initialState,
       };
     case actionTypes.START_IS_AUTO:
-      return {
-        isAuto: true,
-      };
+      return { ...state, isAuto: true };
     case actionTypes.STOP_IS_AUTO:
-      return {
-        isAuto: false,
-      };
+      return { ...state, isAuto: false };
     case actionTypes.START_IS_FULL_SCREEN:
-      return {
-        isFullScreen: true,
-      };
+      return { ...state, isFullScreen: true };
     case actionTypes.STOP_IS_FULL_SCREEN:
-      return {
-        isFullScreen: false,
-      };
+      return { ...state, isFullScreen: false };
     default: {
       throw new Error(`Unhandled action type: ${action.type}`);
     }
