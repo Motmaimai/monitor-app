@@ -119,7 +119,6 @@ export function DeviceItem({ type, title }) {
 
   const handSelectTree = (selectedKeys, { node }) => {
     if (node.ip4 != undefined) {
-      dispatch(monitor.findIp({ entity: node.type, ip4: node.ip4 }));
       navigate(`/${type}/monitor/${node.ip4}`);
     }
   };
@@ -136,8 +135,8 @@ export function DeviceItem({ type, title }) {
             showLine={true}
             treeData={[
               {
-                title: 'Nvr',
-                type: 'nvr',
+                title: translate(type),
+                type: type,
                 key: '0',
                 children: data,
               },
