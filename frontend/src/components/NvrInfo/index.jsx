@@ -1,50 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Badge, Col, List, Row, Table, Tabs, Tag, Typography } from 'antd';
+import { Col, List, Row, Table, Tabs, Tag, Typography } from 'antd';
 import { request } from '@/request';
 import useLanguage from '@/locale/useLanguage';
 
 const NvrInfo = ({ ip4 }) => {
   const translate = useLanguage();
-
-  const items = [
-    {
-      key: '1',
-      label: 'Tab 1',
-      children: 'Content of Tab Pane 1',
-    },
-    {
-      key: '2',
-      label: 'Tab 2',
-      children: 'Content of Tab Pane 2',
-    },
-    {
-      key: '3',
-      label: 'Tab 3',
-      children: 'Content of Tab Pane 3',
-    },
-  ];
-
-  return (
-    <>
-      <Row>
-        <Col span={12}>
-          <Info ip4={ip4} />
-        </Col>
-        <Col span={12}>
-          <Channel ip4={ip4} />
-        </Col>
-        <Col span={12}>
-          <Tabs defaultActiveKey="1" items={items} />
-        </Col>
-      </Row>
-    </>
-  );
-};
-
-const Info = ({ ip4 }) => {
-  const translate = useLanguage();
   const [deviceInfo, setDeviceInfo] = useState([]);
+  const [channel, setChannel] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [channelDisconnect, setChannelDisconnect] = useState([]);
 
   const getDeviceInfo = () => {
     setLoading(true);
@@ -52,26 +16,85 @@ const Info = ({ ip4 }) => {
     request.get({ entity: url }).then((response) => {
       let object = response.result;
       let result = Object.keys(object).map(function (key) {
-        return [key, object[key]];
+        return [translate(key), object[key]];
       });
       setDeviceInfo(result);
       setLoading(false);
     });
   };
 
+  const getChannel = () => {
+    setLoading(true);
+    let url = `nvr/channel/${ip4}`;
+    request.get({ entity: url }).then((response) => {
+      setChannel(response.result);
+      setChannelDisconnect(response.result.filter((data) => !data.status.online));
+      setLoading(false);
+    });
+  };
+
   useEffect(() => {
     getDeviceInfo();
+    getChannel();
   }, [ip4]);
+
+  useEffect(() => {
+    console.log('channelDisconnect : ', channelDisconnect);
+  }, [channelDisconnect]);
+
+  const items = [
+    {
+      key: '1',
+      label: translate('info'),
+      children: <Info deviceInfo={deviceInfo} />,
+    },
+    {
+      key: '2',
+      label: translate('channel'),
+      children: <Channel channel={channel} />,
+    },
+  ];
+
+  return (
+    <>
+      <Row>
+        {channelDisconnect.length > 0 ? (
+          <Col span={12}>
+            <List
+              header={<div>{translate('port_off')}</div>}
+              dataSource={channelDisconnect}
+              renderItem={(item) => (
+                <List.Item>
+                  <Typography.Text mark>[{item.status.online ? 'ONLINE' : 'OFF'}]</Typography.Text>
+                  <Tag color="red">
+                    {item.info.name} - {item.info.sourceInputPortDescriptor.ipAddress}
+                  </Tag>
+                </List.Item>
+              )}
+            />
+          </Col>
+        ) : (
+          <></>
+        )}
+
+        <Col span={24}>
+          <Tabs loading={loading} defaultActiveKey="1" items={items} />
+        </Col>
+      </Row>
+    </>
+  );
+};
+
+const Info = ({ deviceInfo }) => {
+  const translate = useLanguage();
 
   return (
     <List
       size="small"
-      header={<div>{translate('nvr_info')}</div>}
-      loading={loading}
       dataSource={deviceInfo}
       renderItem={(item) => (
         <List.Item>
-          <Typography.Text mark>[{item[0].toUpperCase()}]</Typography.Text>
+          <Typography.Text mark>[{item[0]}]</Typography.Text>
           <Tag>{item[1]}</Tag>
         </List.Item>
       )}
@@ -79,14 +102,12 @@ const Info = ({ ip4 }) => {
   );
 };
 
-const Channel = ({ ip4 }) => {
+const Channel = ({ channel }) => {
   const translate = useLanguage();
-  const [channel, setChannel] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   const columns = [
     {
-      title: translate('id'),
+      title: translate('channel'),
       dataIndex: ['info', 'id'],
       key: 'id',
     },
@@ -100,46 +121,19 @@ const Channel = ({ ip4 }) => {
       dataIndex: ['info', 'sourceInputPortDescriptor', 'ipAddress'],
       key: 'ip_address',
     },
+    {
+      title: translate('status'),
+      dataIndex: ['status', 'online'],
+      key: 'status',
+      render: (text) => {
+        return <Tag color={text ? 'green' : 'red'}>{text ? 'Online' : 'Off'}</Tag>;
+      },
+    },
   ];
-
-  const getChannel = () => {
-    setLoading(true);
-    let url = `nvr/channel/${ip4}`;
-    request.get({ entity: url }).then((response) => {
-      setChannel(response.result);
-      console.log('Response : ', response.result);
-      setLoading(false);
-    });
-  };
-
-  useEffect(() => {
-    getChannel();
-  }, [ip4]);
 
   return (
     <div>
-      <Table dataSource={channel} columns={columns} />
-      {/* <Badge.Ribbon text="PORT NVR" color="blue">
-        <List
-          size="small"
-          header={<div>{translate('chanel')}</div>}
-          loading={loading}
-          dataSource={channel}
-          renderItem={(item) => (
-            <List.Item>
-              <Typography.Text mark>[{item.status ? 'ONLINE' : 'OFF'}]</Typography.Text>
-              <Tag color={item.status ? 'green' : 'red'}>{item.text}</Tag>
-            </List.Item>
-          )}
-          pagination={{
-            onChange: (page) => {
-              console.log(page);
-            },
-            pageSize: 10,
-            showSizeChanger: false,
-          }}
-        />
-      </Badge.Ribbon> */}
+      <Table size="small" dataSource={channel} columns={columns} />
     </div>
   );
 };

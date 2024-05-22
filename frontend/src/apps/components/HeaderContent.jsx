@@ -6,6 +6,7 @@ import { DashboardOutlined, SlidersOutlined, WindowsOutlined } from '@ant-design
 import useLanguage from '@/locale/useLanguage';
 import NoteHeader from './NoteHeader';
 import Navigation from './Navigation';
+import SelectLanguage from '@/components/SelectLanguage';
 
 export default function HeaderContent() {
   const { Header } = Layout;
@@ -47,6 +48,9 @@ export default function HeaderContent() {
         }}
       />
       <NoteHeader />
+      <div style={{ alignItems: 'center', marginRight: '10px' }}>
+        <SelectLanguage />
+      </div>
       <Navigation />
     </Header>
   );

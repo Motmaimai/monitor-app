@@ -107,9 +107,7 @@ const mobileChannel = async (req, res) => {
 
       return res.status(200).json({
         success: true,
-        result: channels.sort((a, b) => {
-          return a.online == b.online ? 1 : -1;
-        }),
+        result: channels,
         message: 'we found this document by this ip: ' + ip4,
       });
 

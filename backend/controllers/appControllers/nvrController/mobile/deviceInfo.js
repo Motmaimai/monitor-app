@@ -17,32 +17,57 @@ const mobileDeviceInfo = async (req, res) => {
         message: 'No document found by this ip: ' + ip4,
       });
     } else {
-      let url = `http://${ip4}/ISAPI/System/deviceInfo`;
+      let url_info = `http://${ip4}/ISAPI/System/deviceInfo`;
+      let url_storage = `http://${ip4}/ISAPI/ContentMgmt/Storage`;
+      let url_info_channel = `http://${ip4}/ISAPI/ContentMgmt/InputProxy/channels`;
 
       const digestAuth = new AxiosDigestAuth({
         username: result.login_username,
         password: result.login_password,
       });
 
-      const response = await digestAuth.request({
+      const response_info = await digestAuth.request({
         headers: { Accept: 'application/json' },
         method: 'GET',
-        url: url,
+        url: url_info,
       });
-      var json = convert.xml2js(response.data, { compact: true, spaces: 4 }).DeviceInfo;
+
+      const response_storage = await digestAuth.request({
+        headers: { Accept: 'application/json' },
+        method: 'GET',
+        url: url_storage,
+      });
+
+      const response_info_channel = await digestAuth.request({
+        headers: { Accept: 'application/json' },
+        method: 'GET',
+        url: url_info_channel,
+      });
+
+      var json_info = convert.xml2js(response_info.data, { compact: true, spaces: 4 }).DeviceInfo;
+      var json_storage = convert.xml2js(response_storage.data, {
+        compact: true,
+        spaces: 4,
+      }).storage.hddList.hdd;
+      var json_info_channel = convert.xml2js(response_info_channel.data, {
+        compact: true,
+        spaces: 4,
+      }).InputProxyChannelList.InputProxyChannel;
 
       const deviceInfo = {
-        deviceName: json.deviceName._text,
-        deviceID: json.deviceID._text,
-        model: json.model._text,
-        serialNumber: json.serialNumber._text,
-        macAddress: json.macAddress._text,
-        firmwareVersion: json.firmwareVersion._text,
-        firmwareReleasedDate: json.firmwareReleasedDate._text,
-        encoderVersion: json.encoderVersion._text,
-        encoderReleasedDate: json.encoderReleasedDate._text,
-        deviceType: json.deviceType._text,
-        telecontrolID: json.telecontrolID._text,
+        deviceName: json_info.deviceName._text,
+        deviceID: json_info.deviceID._text,
+        model: json_info.model._text,
+        serialNumber: json_info.serialNumber._text,
+        macAddress: json_info.macAddress._text,
+        firmwareVersion: json_info.firmwareVersion._text,
+        firmwareReleasedDate: json_info.firmwareReleasedDate._text,
+        encoderVersion: json_info.encoderVersion._text,
+        encoderReleasedDate: json_info.encoderReleasedDate._text,
+        deviceType: json_info.deviceType._text,
+        telecontrolID: json_info.telecontrolID._text,
+        storageNumber: json_storage.length,
+        channelNumber: json_info_channel.length,
       };
 
       return res.status(200).json({

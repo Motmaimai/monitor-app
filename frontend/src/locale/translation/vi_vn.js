@@ -383,6 +383,19 @@ const lang = {
   click_my_download_monitor_app_client: 'Nhấn vào để tải ứng dụng giám sát thiết bị máy khách !',
   username: 'Tên tài khoản',
   it_room: 'Phòng IT',
+  devicename: 'Tên thiết bị',
+  deviceid: 'Số thiết bị',
+  serialnumber: 'Số Seri',
+  macaddress: 'Địa chỉ MAC',
+  firmwareversion: 'Phiên bản tường lửa',
+  firmwarereleaseddate: 'Ngày phát hành tường lửa',
+  encoderversion: 'Phiên bản mã hóa',
+  encoderreleaseddate: 'Ngày phát hành phiên bản mã hóa',
+  devicetype: 'Loại thiết bị',
+  telecontrolid: 'ID điều khiển từ xa',
+  storagenumber: 'Số ổ cứng',
+  channelnumber: 'Số kênh',
+  channel: 'Kênh',
 };
 
 export default lang;
