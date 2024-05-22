@@ -3,9 +3,10 @@ import useLanguage from '@/locale/useLanguage';
 import { useEffect, useState } from 'react';
 import { generate as uniqueId } from 'shortid';
 import { request } from '@/request';
-import { Tag, Switch } from 'antd';
+import { Tag, Switch, Button } from 'antd';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
+import { LoginOutlined } from '@ant-design/icons';
 
 export default function Nvr() {
   const translate = useLanguage();
@@ -15,6 +16,7 @@ export default function Nvr() {
     searchFields: 'ip4',
   };
   const entityDisplayLabels = ['ip4'];
+
   const dataTableColumns = [
     {
       title: translate('ip4'),
@@ -66,6 +68,7 @@ export default function Nvr() {
     entity,
     ...Labels,
   };
+
   const config = {
     ...configPage,
     dataTableColumns,

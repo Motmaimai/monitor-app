@@ -1,34 +1,42 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Tabs, Tag } from 'antd';
+import { Badge, Col, List, Row, Table, Tabs, Tag, Typography } from 'antd';
 import { request } from '@/request';
 import useLanguage from '@/locale/useLanguage';
 
 const NvrInfo = ({ ip4 }) => {
   const translate = useLanguage();
-  const [items, setItems] = useState([]);
-  const onChange = (key) => {
-    console.log(key);
-  };
 
-  useEffect(() => {
-    const items = [
-      {
-        key: '1',
-        label: translate('info'),
-        children: <Info ip4={ip4} />,
-      },
-      {
-        key: '2',
-        label: translate('channel'),
-        children: <Channel ip4={ip4} />,
-      },
-    ];
-    setItems(items);
-  }, [ip4]);
+  const items = [
+    {
+      key: '1',
+      label: 'Tab 1',
+      children: 'Content of Tab Pane 1',
+    },
+    {
+      key: '2',
+      label: 'Tab 2',
+      children: 'Content of Tab Pane 2',
+    },
+    {
+      key: '3',
+      label: 'Tab 3',
+      children: 'Content of Tab Pane 3',
+    },
+  ];
 
   return (
     <>
-      <Tabs defaultActiveKey="1" items={items} onChange={onChange} />
+      <Row>
+        <Col span={12}>
+          <Info ip4={ip4} />
+        </Col>
+        <Col span={12}>
+          <Channel ip4={ip4} />
+        </Col>
+        <Col span={12}>
+          <Tabs defaultActiveKey="1" items={items} />
+        </Col>
+      </Row>
     </>
   );
 };
@@ -42,7 +50,11 @@ const Info = ({ ip4 }) => {
     setLoading(true);
     let url = `nvr/deviceInfo/${ip4}`;
     request.get({ entity: url }).then((response) => {
-      setDeviceInfo([response.result]);
+      let object = response.result;
+      let result = Object.keys(object).map(function (key) {
+        return [key, object[key]];
+      });
+      setDeviceInfo(result);
       setLoading(false);
     });
   };
@@ -52,50 +64,18 @@ const Info = ({ ip4 }) => {
   }, [ip4]);
 
   return (
-    <Table
-      bordered={true}
+    <List
       size="small"
-      dataSource={deviceInfo}
-      pagination={false}
-      scroll={{ x: 400 }}
+      header={<div>{translate('nvr_info')}</div>}
       loading={loading}
-    >
-      <Table.Column key="deviceName" title={translate('device_name')} dataIndex="deviceName" />
-      <Table.Column key="deviceID" title={translate('device_id')} dataIndex="deviceID" />
-      <Table.Column key="model" title={translate('model')} dataIndex="model" />
-      <Table.Column
-        key="serialNumber"
-        title={translate('serial_number')}
-        dataIndex="serialNumber"
-      />
-      <Table.Column key="macAddress" title={translate('mac_address')} dataIndex="macAddress" />
-      <Table.Column
-        key="firmwareVersion"
-        title={translate('firmware_version')}
-        dataIndex="firmwareVersion"
-      />
-      <Table.Column
-        key="firmwareReleasedDate"
-        title={translate('firmware_released_date')}
-        dataIndex="firmwareReleasedDate"
-      />
-      <Table.Column
-        key="encoderVersion"
-        title={translate('encoder_version')}
-        dataIndex="encoderVersion"
-      />
-      <Table.Column
-        key="encoderReleasedDate"
-        title={translate('encoder_released_date')}
-        dataIndex="encoderReleasedDate"
-      />
-      <Table.Column key="deviceType" title={translate('device_type')} dataIndex="deviceType" />
-      <Table.Column
-        key="telecontrolID"
-        title={translate('telecontrol_id')}
-        dataIndex="telecontrolID"
-      />
-    </Table>
+      dataSource={deviceInfo}
+      renderItem={(item) => (
+        <List.Item>
+          <Typography.Text mark>[{item[0].toUpperCase()}]</Typography.Text>
+          <Tag>{item[1]}</Tag>
+        </List.Item>
+      )}
+    />
   );
 };
 
@@ -103,33 +83,22 @@ const Channel = ({ ip4 }) => {
   const translate = useLanguage();
   const [channel, setChannel] = useState([]);
   const [loading, setLoading] = useState(true);
-  const columnChannel = [
+
+  const columns = [
     {
       title: translate('id'),
-      dataIndex: 'id',
+      dataIndex: ['info', 'id'],
+      key: 'id',
     },
     {
-      title: translate('name'),
-      dataIndex: 'name',
+      title: translate('nvr_name'),
+      dataIndex: ['info', 'name'],
+      key: 'name',
     },
     {
       title: translate('ip_address'),
-      dataIndex: ['sourceInputPortDescriptor', 'ipAddress'],
-    },
-    {
-      title: translate('manage_port_no'),
-      dataIndex: ['sourceInputPortDescriptor', 'managePortNo'],
-    },
-    {
-      title: translate('proxy_protocol'),
-      dataIndex: ['sourceInputPortDescriptor', 'proxyProtocol'],
-    },
-    {
-      title: translate('src_input_port'),
-      dataIndex: ['sourceInputPortDescriptor', 'srcInputPort'],
-      render: (text) => {
-        return text ? <Tag color="green">Online</Tag> : <Tag color="red">Off</Tag>;
-      },
+      dataIndex: ['info', 'sourceInputPortDescriptor', 'ipAddress'],
+      key: 'ip_address',
     },
   ];
 
@@ -138,6 +107,7 @@ const Channel = ({ ip4 }) => {
     let url = `nvr/channel/${ip4}`;
     request.get({ entity: url }).then((response) => {
       setChannel(response.result);
+      console.log('Response : ', response.result);
       setLoading(false);
     });
   };
@@ -147,13 +117,30 @@ const Channel = ({ ip4 }) => {
   }, [ip4]);
 
   return (
-    <Table
-      loading={loading}
-      size="small"
-      bordered={true}
-      dataSource={channel}
-      columns={columnChannel}
-    />
+    <div>
+      <Table dataSource={channel} columns={columns} />
+      {/* <Badge.Ribbon text="PORT NVR" color="blue">
+        <List
+          size="small"
+          header={<div>{translate('chanel')}</div>}
+          loading={loading}
+          dataSource={channel}
+          renderItem={(item) => (
+            <List.Item>
+              <Typography.Text mark>[{item.status ? 'ONLINE' : 'OFF'}]</Typography.Text>
+              <Tag color={item.status ? 'green' : 'red'}>{item.text}</Tag>
+            </List.Item>
+          )}
+          pagination={{
+            onChange: (page) => {
+              console.log(page);
+            },
+            pageSize: 10,
+            showSizeChanger: false,
+          }}
+        />
+      </Badge.Ribbon> */}
+    </div>
   );
 };
 export default NvrInfo;

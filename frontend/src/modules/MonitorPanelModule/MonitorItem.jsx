@@ -3,7 +3,7 @@ import { Divider } from 'antd';
 
 import { Button } from 'antd';
 import { PageHeader } from '@ant-design/pro-layout';
-import { CloseCircleOutlined } from '@ant-design/icons';
+import { CloseCircleOutlined, LoginOutlined } from '@ant-design/icons';
 
 import { useSelector, useDispatch } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
@@ -20,12 +20,49 @@ export default function MonitorItem({ config, MonitorView }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { ip4 } = useParams();
+  const [extra, setExtra] = useState([]);
 
   useLayoutEffect(() => {
     dispatch(monitor.findIp({ entity: config.entity, ip4 }));
   }, [ip4]);
 
   const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectCurrentItem);
+
+  const handLogin = () => {
+    console.log(entity == 'nvr', entity);
+    switch (entity) {
+      case 'nvr':
+        // eslint-disable-next-line no-case-declarations
+        let url = `http://${ip4}/doc/page/login.asp`;
+        window.open(url, '_blank', 'noreferrer,width=1200,height=800');
+        break;
+      default:
+        break;
+    }
+  };
+
+  useEffect(() => {
+    let action = [];
+    if (entity == 'nvr') {
+      action.push(
+        <Button key={`${uniqueId()}`} onClick={handLogin} icon={<LoginOutlined />}>
+          {translate('login')}
+        </Button>
+      );
+    }
+    action.push(
+      <Button
+        key={`${uniqueId()}`}
+        onClick={() => {
+          navigate(`/${entity.toLowerCase()}`);
+        }}
+        icon={<CloseCircleOutlined />}
+      >
+        {translate('clone')}
+      </Button>
+    );
+    setExtra(action);
+  }, [entity]);
 
   useEffect(() => {
     dispatch(monitor.resetState());
@@ -39,17 +76,7 @@ export default function MonitorItem({ config, MonitorView }) {
         }}
         title={`${ENTITY_NAME}`}
         // subTitle="This is cuurent erp page"
-        extra={[
-          <Button
-            key={`${uniqueId()}`}
-            onClick={() => {
-              navigate(`/${entity.toLowerCase()}`);
-            }}
-            icon={<CloseCircleOutlined />}
-          >
-            {translate('Close')}
-          </Button>,
-        ]}
+        extra={extra}
         style={{
           padding: '20px 0px',
         }}

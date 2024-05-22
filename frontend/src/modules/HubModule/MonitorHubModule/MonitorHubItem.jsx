@@ -28,29 +28,35 @@ export default function MonitorHubItem({ config, selectedItem }) {
     >
       <Row gutter={[12, 0]}>
         <Col className="gutter-row" span={12}>
-          <Image width={300} src={image} />
-          <p>
-            {translate('hub_title')} : {selectedItem?.title}
-          </p>
-          <p>
-            {translate('hub_ip4')} : {selectedItem?.ip4}
-          </p>
-          <p>
-            {translate('part')} : {selectedItem?.part?.name}
-          </p>
-          <p>
-            {translate('is_report')} :{' '}
-            <Switch
-              checkedChildren={translate('is_report')}
-              unCheckedChildren={translate('not_report')}
-              defaultChecked={selectedItem?.isReport}
-              onChange={(checked) => {
-                dispatch(
-                  monitor.update({ entity, id: selectedItem?._id, jsonData: { isReport: checked } })
-                );
-              }}
-            />
-          </p>
+          <Image width="100%" src={image} />
+          <div className="hub-info">
+            <p>
+              {translate('hub_title')} : {selectedItem?.title}
+            </p>
+            <p>
+              {translate('hub_ip4')} : {selectedItem?.ip4}
+            </p>
+            <p>
+              {translate('part')} : {selectedItem?.part?.name}
+            </p>
+            <p>
+              {translate('is_report')} :{' '}
+              <Switch
+                checkedChildren={translate('is_report')}
+                unCheckedChildren={translate('not_report')}
+                defaultChecked={selectedItem?.isReport}
+                onChange={(checked) => {
+                  dispatch(
+                    monitor.update({
+                      entity,
+                      id: selectedItem?._id,
+                      jsonData: { isReport: checked },
+                    })
+                  );
+                }}
+              />
+            </p>
+          </div>
         </Col>
         <Col className="gutter-row" span={12}>
           <CardPing ip4={selectedItem.ip4} />

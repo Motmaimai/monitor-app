@@ -3,6 +3,7 @@ const Model = mongoose.model('Nvr');
 const axios = require('axios');
 const AxiosDigestAuth = require('@mhoc/axios-digest-auth').default;
 const convert = require('xml-js');
+const { switchTrueFalse } = require('@/utils/helpers');
 
 const channel = async (req, res) => {
   try {
@@ -17,22 +18,37 @@ const channel = async (req, res) => {
         message: 'No document found by this ip: ' + ip4,
       });
     } else {
-      let url = `http://${ip4}/ISAPI/ContentMgmt/InputProxy/channels`;
+      let url_info_channel = `http://${ip4}/ISAPI/ContentMgmt/InputProxy/channels`; // info channel
+      let url_status_channel = `http://${ip4}/ISAPI/ContentMgmt/InputProxy/channels/status`; // status channel
 
       const digestAuth = new AxiosDigestAuth({
         username: result.login_username,
         password: result.login_password,
       });
 
-      const response = await digestAuth.request({
+      const response_info_channel = await digestAuth.request({
         headers: { Accept: 'application/json' },
         method: 'GET',
-        url: url,
+        url: url_info_channel,
       });
-      var json = convert.xml2js(response.data, { compact: true, spaces: 4 }).InputProxyChannelList
-        .InputProxyChannel;
-      let channels = [];
-      json.forEach((element) => {
+      var json_info_channel = convert.xml2js(response_info_channel.data, {
+        compact: true,
+        spaces: 4,
+      }).InputProxyChannelList.InputProxyChannel;
+
+      const response_status_channel = await digestAuth.request({
+        headers: { Accept: 'application/json' },
+        method: 'GET',
+        url: url_status_channel,
+      });
+      var json_status_channel = convert.xml2js(response_status_channel.data, {
+        compact: true,
+        spaces: 4,
+      }).InputProxyChannelStatusList.InputProxyChannelStatus;
+
+      let info_channels = [];
+
+      json_info_channel.forEach((element) => {
         let object = {
           id: element.id?._text,
           name: element.name?._text,
@@ -44,17 +60,60 @@ const channel = async (req, res) => {
             srcInputPort: element.sourceInputPortDescriptor.srcInputPort?._text,
             userName: element.sourceInputPortDescriptor.userName?._text,
             streamType: element.sourceInputPortDescriptor.streamType?._text,
+            deviceID: element.sourceInputPortDescriptor.deviceID?._text,
           },
           certificateValidationEnabled: element.certificateValidationEnabled?._text,
           defaultAdminPortEnabled: element.defaultAdminPortEnabled?._text,
           enableAnr: element.enableAnr?._text,
           enableTiming: element.enableTiming?._text,
         };
-        channels.push(object);
+        info_channels.push(object);
       });
+
+      let status_channels = [];
+
+      json_status_channel.forEach((element) => {
+        let object = {
+          id: element.id?._text,
+          sourceInputPortDescriptor: {
+            proxyProtocol: element.sourceInputPortDescriptor.proxyProtocol?._text,
+            addressingFormatType: element.sourceInputPortDescriptor.addressingFormatType?._text,
+            ipAddress: element.sourceInputPortDescriptor.ipAddress?._text,
+            managePortNo: element.sourceInputPortDescriptor.managePortNo?._text,
+            srcInputPort: element.sourceInputPortDescriptor.srcInputPort?._text,
+            userName: element.sourceInputPortDescriptor.userName?._text,
+            streamType: element.sourceInputPortDescriptor.streamType?._text,
+            deviceID: element.sourceInputPortDescriptor.deviceID?._text,
+          },
+          online: switchTrueFalse(element.online?._text),
+          streamingProxyChannelIdList: {
+            streamingProxyChannelId:
+              element.streamingProxyChannelIdList.streamingProxyChannelId?._text,
+          },
+          relatedIOProxy: {
+            inputProxyPortIdList: element.relatedIOProxy.inputProxyPortIdList?._text,
+            outputProxyPortIdList: element.relatedIOProxy.outputProxyPortIdList?._text,
+          },
+          chanDetectResult: element.chanDetectResult?._text,
+        };
+        status_channels.push(object);
+      });
+
+      const channels = info_channels.map((data) => {
+        let status = status_channels.find((element) => {
+          return element.id == data.id;
+        });
+        return {
+          info: data,
+          status: status,
+        };
+      });
+
       return res.status(200).json({
         success: true,
-        result: channels,
+        result: channels.sort((a, b) => {
+          return a.status.online == b.status.online ? 1 : -1;
+        }),
         message: 'we found this document by this ip: ' + ip4,
       });
 

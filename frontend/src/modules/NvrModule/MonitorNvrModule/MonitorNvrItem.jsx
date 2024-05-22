@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Card, Col, Image, Row, Switch } from 'antd';
+import { Badge, Card, Col, Image, List, Row, Switch, Typography } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import './style.css';
@@ -28,29 +28,35 @@ export default function MonitorNvrItem({ config, selectedItem }) {
     >
       <Row gutter={[12, 0]}>
         <Col className="gutter-row" span={12}>
-          <Image width={300} src={image} />
-          <p>
-            {translate('nvr_title')} : {selectedItem?.title}
-          </p>
-          <p>
-            {translate('nvr_ip4')} : {selectedItem?.ip4}
-          </p>
-          <p>
-            {translate('part')} : {selectedItem?.part?.name}
-          </p>
-          <p>
-            {translate('is_report')} :{' '}
-            <Switch
-              checkedChildren={translate('is_report')}
-              unCheckedChildren={translate('not_report')}
-              defaultChecked={selectedItem?.isReport}
-              onChange={(checked) => {
-                dispatch(
-                  monitor.update({ entity, id: selectedItem?._id, jsonData: { isReport: checked } })
-                );
-              }}
-            />
-          </p>
+          <Image width="100%" src={image} />
+          <div className="nvr-info">
+            <p>
+              {translate('nvr_title')} : {selectedItem?.title}
+            </p>
+            <p>
+              {translate('nvr_ip4')} : {selectedItem?.ip4}
+            </p>
+            <p>
+              {translate('part')} : {selectedItem?.part?.name}
+            </p>
+            <p>
+              {translate('is_report')} :{' '}
+              <Switch
+                checkedChildren={translate('is_report')}
+                unCheckedChildren={translate('not_report')}
+                defaultChecked={selectedItem?.isReport}
+                onChange={(checked) => {
+                  dispatch(
+                    monitor.update({
+                      entity,
+                      id: selectedItem?._id,
+                      jsonData: { isReport: checked },
+                    })
+                  );
+                }}
+              />
+            </p>
+          </div>
         </Col>
         <Col className="gutter-row" span={12}>
           <CardPing ip4={selectedItem.ip4} />
