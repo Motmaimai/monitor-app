@@ -455,7 +455,8 @@ export function TopServerDisk() {
                   <div key={`${uniqueId()}-${i}`} className="disk-used">
                     <div className="info-disk">
                       <p>
-                        {translate('disk')} : {item._mounted}
+                        {translate('disk')} : {item._mounted} (
+                        {((item._used / item._blocks) * 100).toFixed(1)} %)
                       </p>
                       <p>
                         {formatSizeUnits(item._used)} / {formatSizeUnits(item._blocks)}

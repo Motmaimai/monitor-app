@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { Form, Input, Row, Col, Card, Switch } from 'antd';
+import { Form, Input, Row, Col, Switch } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
+import { useSelector } from 'react-redux';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import rolesDef from '@/utils/rolesDef';
 
 export default function NvrForm({ current = null }) {
   return <LoadNvrForm current={current} />;
@@ -10,7 +13,8 @@ export default function NvrForm({ current = null }) {
 
 function LoadNvrForm({ current = null }) {
   const translate = useLanguage();
-
+  const currentAdmin = useSelector(selectCurrentAdmin);
+  const { role } = currentAdmin;
   useEffect(() => {}, []);
 
   useEffect(() => {
@@ -98,7 +102,7 @@ function LoadNvrForm({ current = null }) {
               },
             ]}
           >
-            <Input />
+            <Input type={role == rolesDef.ADMIN ? 'text' : 'password'} />
           </Form.Item>
         </Col>
         <Col className="gutter-row" span={12}>

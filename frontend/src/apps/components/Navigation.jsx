@@ -16,10 +16,12 @@ import {
   HeatMapOutlined,
   VideoCameraOutlined,
   BorderOuterOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { selectCurrentAdmin } from '@/redux/auth/selectors';
 import { FILE_BASE_URL } from '@/config/serverApiConfig';
+import rolesDef from '@/utils/rolesDef';
 
 const { Sider } = Layout;
 
@@ -36,10 +38,50 @@ export default function Navigation() {
 function Sidebar({ collapsible }) {
   let location = useLocation();
   const currentAdmin = useSelector(selectCurrentAdmin);
+  const { role } = currentAdmin;
   const translate = useLanguage();
   const navigate = useNavigate();
 
-  const items = [
+  const navDefalut = [
+    {
+      type: 'divider',
+    },
+    {
+      icon: <UserOutlined />,
+      key: 'profile',
+      label: <Link to={'/profile'}>{translate('profile')}</Link>,
+    },
+    {
+      icon: <LogoutOutlined />,
+      key: 'logout',
+      label: <Link to={'/logout'}>{translate('logout')}</Link>,
+    },
+  ];
+
+  const navAdmin = [
+    {
+      key: 'admin',
+      icon: <TeamOutlined />,
+      label: <Link to={'/admin'}>{translate('admin')}</Link>,
+    },
+    {
+      label: translate('Settings'),
+      key: 'settings',
+      icon: <SettingOutlined />,
+      children: [
+        {
+          key: 'generalSettings',
+          label: <Link to={'/settings'}>{translate('general_settings')}</Link>,
+        },
+        {
+          key: 'emailTemplates',
+          label: <Link to={'/email'}>{translate('email_templates')}</Link>,
+        },
+      ],
+    },
+  ];
+
+  const navCreate = [
     {
       key: 'server',
       icon: <CloudServerOutlined />,
@@ -94,35 +136,22 @@ function Sidebar({ collapsible }) {
       icon: <HeatMapOutlined />,
       label: <Link to={'/map'}>{translate('map')}</Link>,
     },
-    {
-      key: 'admin',
-      icon: <TeamOutlined />,
-      label: <Link to={'/admin'}>{translate('admin')}</Link>,
-    },
-    {
-      label: translate('Settings'),
-      key: 'settings',
-      icon: <SettingOutlined />,
-      children: [
-        {
-          key: 'generalSettings',
-          label: <Link to={'/settings'}>{translate('general_settings')}</Link>,
-        },
-        {
-          key: 'emailTemplates',
-          label: <Link to={'/email'}>{translate('email_templates')}</Link>,
-        },
-      ],
-    },
-    {
-      type: 'divider',
-    },
-    {
-      icon: <LogoutOutlined />,
-      key: 'logout',
-      label: <Link to={'/logout'}>{translate('logout')}</Link>,
-    },
   ];
+
+  let items = navDefalut;
+
+  switch (role) {
+    case rolesDef.ADMIN:
+      // eslint-disable-next-line no-const-assign
+      items = [...navAdmin, ...navCreate, ...items];
+      break;
+    case rolesDef.CREATE_ONLY:
+      // eslint-disable-next-line no-const-assign
+      items = [...navCreate, ...items];
+      break;
+    default:
+      break;
+  }
 
   return (
     <Dropdown

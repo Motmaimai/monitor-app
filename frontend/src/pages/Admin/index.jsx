@@ -9,24 +9,38 @@ export default function Admin() {
   const entity = 'admin';
   const searchConfig = {
     displayLabels: ['name', 'surname'],
-    searchFields: 'email,name,surname',
+    searchFields: 'username,email,name,surname',
     outputValue: '_id',
   };
 
   const entityDisplayLabels = ['email'];
 
   const readColumns = [
+    { title: translate('username'), dataIndex: 'username' },
     { title: translate('first name'), dataIndex: 'name' },
     { title: translate('last name'), dataIndex: 'surname' },
     { title: translate('Email'), dataIndex: 'email' },
-    { title: translate('role'), dataIndex: 'role' },
+    {
+      title: translate('role'),
+      dataIndex: 'role',
+      render: (text) => {
+        return translate(text?.toLowerCase());
+      },
+    },
   ];
 
   const dataTableColumns = [
+    { title: translate('username'), dataIndex: 'username' },
     { title: translate('first name'), dataIndex: 'name' },
     { title: translate('last name'), dataIndex: 'surname' },
     { title: translate('Email'), dataIndex: 'email' },
-    { title: translate('role'), dataIndex: 'role' },
+    {
+      title: translate('role'),
+      dataIndex: 'role',
+      render: (text) => {
+        return translate(text?.toLowerCase());
+      },
+    },
   ];
 
   const Labels = {

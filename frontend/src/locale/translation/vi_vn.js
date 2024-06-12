@@ -396,6 +396,8 @@ const lang = {
   storagenumber: 'Số ổ cứng',
   channelnumber: 'Số kênh',
   channel: 'Kênh',
+  createonly: 'Chỉ tạo',
+  readonly: 'Chỉ đọc',
 };
 
 export default lang;

@@ -21,6 +21,17 @@ export default function AdminForm({ isUpdateForm = false }) {
   return (
     <>
       <Form.Item
+        label={translate('username')}
+        name="username"
+        rules={[
+          {
+            required: true,
+          },
+        ]}
+      >
+        <Input autoComplete="off" />
+      </Form.Item>
+      <Form.Item
         label={translate('first Name')}
         name="name"
         rules={[
@@ -81,8 +92,8 @@ export default function AdminForm({ isUpdateForm = false }) {
       >
         <Select>
           <Select.Option value="admin">{translate('admin_super_admin')}</Select.Option>
-          <Select.Option value="staffAdmin">{translate('staff_admin_crud')}</Select.Option>
-          <Select.Option value="staff">{translate('staff_cru')}</Select.Option>
+          {/* <Select.Option value="staffAdmin">{translate('staff_admin_crud')}</Select.Option> */}
+          {/* <Select.Option value="staff">{translate('staff_cru')}</Select.Option> */}
           <Select.Option value="createOnly">{translate('create_and_read_only')}</Select.Option>
           <Select.Option value="readOnly">{translate('read_only')}</Select.Option>
         </Select>

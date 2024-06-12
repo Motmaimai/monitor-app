@@ -36,7 +36,7 @@ const adminSchema = new Schema({
   },
   role: {
     type: String,
-    default: 'staff',
+    default: 'admin',
     enum: ['admin', 'staffAdmin', 'staff', 'createOnly', 'readOnly'],
   },
   isLoggedIn: { type: Number },

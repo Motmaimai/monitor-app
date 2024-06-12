@@ -35,6 +35,14 @@ const AdminInfo = ({ config }) => {
         extra={[
           <Button
             key={`${uniqueId()}`}
+            icon={<LogoutOutlined />}
+            className="right"
+            onClick={() => navigate('/logout')}
+          >
+            {translate('Logout')}
+          </Button>,
+          <Button
+            key={`${uniqueId()}`}
             onClick={() => {
               updatePanel.open();
             }}
@@ -71,6 +79,9 @@ const AdminInfo = ({ config }) => {
         </Col>
         <Col xs={{ span: 24 }} sm={{ span: 18 }}>
           <Descriptions column={1} size="middle">
+            <Descriptions.Item label={translate('username')}>
+              {currentAdmin?.username}
+            </Descriptions.Item>
             <Descriptions.Item label={translate('first name')}>
               {currentAdmin?.name}
             </Descriptions.Item>
@@ -78,19 +89,12 @@ const AdminInfo = ({ config }) => {
               {currentAdmin?.surname}
             </Descriptions.Item>
             <Descriptions.Item label={translate('email')}>{currentAdmin?.email}</Descriptions.Item>
-            <Descriptions.Item label={translate('role')}>{currentAdmin?.role}</Descriptions.Item>
+            <Descriptions.Item label={translate('role')}>
+              {translate(currentAdmin?.role?.toLowerCase())}
+            </Descriptions.Item>
           </Descriptions>
         </Col>
       </Row>
-      <Divider />
-      <Button
-        key={`${uniqueId()}`}
-        icon={<LogoutOutlined />}
-        className="right"
-        onClick={() => navigate('/logout')}
-      >
-        {translate('Logout')}
-      </Button>
     </>
   );
 };

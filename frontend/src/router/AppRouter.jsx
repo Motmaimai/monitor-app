@@ -2,6 +2,9 @@ import { lazy } from 'react';
 
 import { useRoutes } from 'react-router-dom';
 import PublicRoute from './PublicRoute';
+import { useSelector } from 'react-redux';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import rolesDef from '@/utils/rolesDef';
 
 const Logout = lazy(() => import('@/pages/Logout.jsx'));
 const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
@@ -50,7 +53,10 @@ const Map = lazy(() => import('@/pages/Map'));
 const SoftwareCheck = lazy(() => import('@/pages/SoftwareCheck'));
 
 export default function AppRouter() {
-  let element = useRoutes([
+  const currentAdmin = useSelector(selectCurrentAdmin);
+  const { role } = currentAdmin;
+
+  const routeDefault = [
     {
       path: '/login',
       element: <PublicRoute />,
@@ -59,6 +65,16 @@ export default function AppRouter() {
       path: '/logout',
       element: <Logout />,
     },
+    {
+      path: '/profile',
+      element: <Profile />,
+    },
+    {
+      path: '*',
+      element: <NotFound />,
+    },
+  ];
+  const routeReadOnly = [
     {
       path: '/',
       element: <Dashboard />,
@@ -71,34 +87,8 @@ export default function AppRouter() {
       path: '/device',
       element: <Device />,
     },
-    {
-      path: '/admin',
-      element: <Admin />,
-    },
-    {
-      path: '/settings',
-      element: <Settings />,
-    },
-    {
-      path: '/email',
-      element: <Email />,
-    },
-    {
-      path: '/email/read/:id',
-      element: <EmailRead />,
-    },
-    {
-      path: '/email/update/:id',
-      element: <EmailUpdate />,
-    },
-    {
-      path: '/settings/advanced',
-      element: <AdvancedSettings />,
-    },
-    {
-      path: '/profile',
-      element: <Profile />,
-    },
+  ];
+  const routeCreateOnly = [
     // Switch
     {
       path: '/switch',
@@ -175,7 +165,7 @@ export default function AppRouter() {
       path: '/nvr/monitor/:ip4',
       element: <NvrMonitor />,
     },
-    // hub
+    // HUB
     {
       path: '/hub',
       element: <Hub />,
@@ -210,7 +200,53 @@ export default function AppRouter() {
       path: '*',
       element: <NotFound />,
     },
-  ]);
+  ];
+  const routeADmin = [
+    {
+      path: '/admin',
+      element: <Admin />,
+    },
+    {
+      path: '/settings',
+      element: <Settings />,
+    },
+    {
+      path: '/email',
+      element: <Email />,
+    },
+    {
+      path: '/email/read/:id',
+      element: <EmailRead />,
+    },
+    {
+      path: '/email/update/:id',
+      element: <EmailUpdate />,
+    },
+    {
+      path: '/settings/advanced',
+      element: <AdvancedSettings />,
+    },
+  ];
+  let routes = routeDefault;
+
+  switch (role) {
+    case rolesDef.ADMIN:
+      // eslint-disable-next-line no-const-assign
+      routes = [...routes, ...routeReadOnly, ...routeCreateOnly, ...routeADmin];
+      break;
+    case rolesDef.CREATE_ONLY:
+      // eslint-disable-next-line no-const-assign
+      routes = [...routes, ...routeCreateOnly, ...routeReadOnly];
+      break;
+    case rolesDef.READ_ONLY:
+      // eslint-disable-next-line no-const-assign
+      routes = [...routes, ...routeReadOnly];
+      break;
+    default:
+      break;
+  }
+
+  let element = useRoutes(routes);
 
   return element;
 }
