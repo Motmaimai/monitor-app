@@ -3,7 +3,15 @@ import { Tabs, Row, Col } from 'antd';
 const SettingsLayout = ({ children }) => {
   return (
     <Col className="gutter-row" order={0}>
-      <div className="whiteBox shadow" style={{ minHeight: '480px' }}>
+      <div
+        className="whiteBox shadow layoutPadding"
+        style={{
+          margin: '30px auto',
+          width: '100%',
+          maxWidth: '100%',
+          flex: 'none',
+        }}
+      >
         <div className="pad40">{children}</div>
       </div>
     </Col>
@@ -13,13 +21,12 @@ const SettingsLayout = ({ children }) => {
 const TopCard = ({ pageTitle }) => {
   return (
     <div
-      className="whiteBox shadow"
+      className="whiteBox shadow layoutPadding"
       style={{
-        color: '#595959',
-        fontSize: 13,
-        height: '70px',
-        minHeight: 'auto',
-        marginBottom: '24px',
+        margin: '30px auto',
+        width: '100%',
+        maxWidth: '100%',
+        flex: 'none',
       }}
     >
       <div className="pad20 strong" style={{ textAlign: 'center', justifyContent: 'center' }}>
@@ -40,7 +47,7 @@ const RightMenu = ({ children, pageTitle }) => {
       order={1}
     >
       <TopCard pageTitle={pageTitle} />
-      <div className="whiteBox shadow">
+      <div className="whiteBox shadow layoutPadding">
         <div className="pad25" style={{ width: '100%', paddingBottom: 0 }}>
           {children}
         </div>

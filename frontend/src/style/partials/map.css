@@ -56,6 +56,9 @@ main > .container {
   background-color: red;
 }
 /* map image */
+.break-spaces .ant-alert-description {
+  white-space: break-spaces;
+}
 .bg-layout .room {
   position: relative;
   display: flex;
@@ -135,6 +138,7 @@ main > .container {
 .disk-used .info-disk p {
   margin: 0px;
   margin-right: 10px;
+  font-size: 10px;
 }
 .disk-group {
   display: flex;

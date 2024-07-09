@@ -48,8 +48,6 @@ const hostSchema = new mongoose.Schema({
     ref: 'Part',
     autopopulate: true,
   },
-  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
-
   updated: {
     type: Date,
     default: Date.now,

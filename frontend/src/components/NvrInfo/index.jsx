@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Col, List, Row, Table, Tabs, Tag, Typography } from 'antd';
+import { Alert, Col, List, Row, Table, Tabs, Tag, Typography } from 'antd';
 import { request } from '@/request';
 import useLanguage from '@/locale/useLanguage';
 
@@ -9,6 +9,7 @@ const NvrInfo = ({ ip4 }) => {
   const [channel, setChannel] = useState([]);
   const [loading, setLoading] = useState(true);
   const [channelDisconnect, setChannelDisconnect] = useState([]);
+  const [logs, setLogs] = useState([]);
 
   const getDeviceInfo = () => {
     setLoading(true);
@@ -33,9 +34,18 @@ const NvrInfo = ({ ip4 }) => {
     });
   };
 
+  const getLog = () => {
+    setLoading(true);
+    let url = `alert/findIp/${ip4}`;
+    request.get({ entity: url }).then((response) => {
+      setLogs(response.result || []);
+      setLoading(false);
+    });
+  };
   useEffect(() => {
     getDeviceInfo();
     getChannel();
+    getLog();
   }, [ip4]);
 
   useEffect(() => {
@@ -52,6 +62,11 @@ const NvrInfo = ({ ip4 }) => {
       key: '2',
       label: translate('channel'),
       children: <Channel channel={channel} />,
+    },
+    {
+      key: '3',
+      label: translate('log'),
+      children: <Log logs={logs} />,
     },
   ];
 
@@ -137,4 +152,21 @@ const Channel = ({ channel }) => {
     </div>
   );
 };
+
+const Log = ({ logs }) => {
+  const translate = useLanguage();
+  const html = [];
+  logs.forEach((log) => {
+    html.push(
+      <Alert
+        message={log.status.toUpperCase()}
+        description={log.ping.output}
+        type={log.status}
+        showIcon
+      />
+    );
+  });
+  return <>{html}</>;
+};
+
 export default NvrInfo;

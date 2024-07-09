@@ -70,6 +70,10 @@ function Sidebar({ collapsible }) {
       icon: <SettingOutlined />,
       children: [
         {
+          key: 'alter',
+          label: <Link to={'/alter'}>{translate('alter')}</Link>,
+        },
+        {
           key: 'generalSettings',
           label: <Link to={'/settings'}>{translate('general_settings')}</Link>,
         },

@@ -6,10 +6,7 @@ const system = async (req, res) => {
     const { uuid, ip4 } = req.body;
     let body = req.body;
 
-    const server = await Model.findOne({ uuid: uuid, ip4: ip4, removed: false }).populate(
-      'createdBy',
-      'name'
-    );
+    const server = await Model.findOne({ uuid: uuid, ip4: ip4, removed: false });
     let result;
 
     if (!server) {

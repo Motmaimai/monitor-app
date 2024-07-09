@@ -24,11 +24,7 @@ const mobilePingAllNvr = async (req, res) => {
   try {
     const sort = 'asc';
     // Find document by id
-    const nvrs = await Model.find(search)
-      .where('removed', false)
-      .sort({ location: sort })
-      .populate('createdBy', 'name');
-
+    const nvrs = await Model.find(search).where('removed', false).sort({ location: sort });
     let result = [];
 
     nvrs.forEach(async (item) => {

@@ -8,10 +8,7 @@ const snmp = require('net-snmp');
 // Use the SNMP GET operation to retrieve system information
 const mobileGetInfo = async (req, res) => {
   try {
-    const element = await Model.findOne({ _id: req.params.id, removed: false }).populate(
-      'createdBy',
-      'name'
-    );
+    const element = await Model.findOne({ _id: req.params.id, removed: false });
     if (!element) {
       return res.status(404).json({
         success: false,

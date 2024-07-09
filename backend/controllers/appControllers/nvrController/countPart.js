@@ -8,7 +8,7 @@ const countPart = async (req, res) => {
     const resultsPromise = await Model.find({
       part: new ObjectID(req.params.part),
       removed: false,
-    }).populate('createdBy', 'name');
+    });
     const countPromise = Model.countDocuments({
       part: new ObjectID(req.params.part),
       removed: false,

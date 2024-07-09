@@ -89,7 +89,6 @@ export function ProcessCard({ data }) {
       <Col span={12}>
         <div className="process-card">
           <p>
-            {' '}
             <Tag color="green">{connected}</Tag>
             {translate('device_connected')}
           </p>

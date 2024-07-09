@@ -1,4 +1,4 @@
-import { Button, Card, Col, Form, Row, Table } from 'antd';
+import { Button, Card, Col, DatePicker, Form, Row, Table } from 'antd';
 import React, { useEffect, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
@@ -10,6 +10,7 @@ import { monitor } from '@/redux/monitor/actions';
 import { ProTable } from '@ant-design/pro-components';
 import { selectListItems } from '@/redux/monitor/selectors';
 import AutoCompleteAsync from '@/components/AutoCompleteAsync';
+import { FileExcelOutlined } from '@ant-design/icons';
 
 export default function ProcessTable({ config }) {
   const translate = useLanguage();
@@ -22,6 +23,11 @@ export default function ProcessTable({ config }) {
   const [chartData, setChartData] = useState([]);
 
   const columns = [
+    {
+      title: translate('ip4'),
+      dataIndex: 'ip4',
+      key: 'ip4',
+    },
     {
       title: translate('created'),
       dataIndex: 'created',
@@ -208,6 +214,11 @@ export default function ProcessTable({ config }) {
         filter={false}
         search={false}
         loading={listIsLoading}
+        toolBarRender={() => [
+          <Button onClick={handelExportExcel} key="excel" icon={<FileExcelOutlined />}>
+            {translate('export_excel')}
+          </Button>,
+        ]}
       />
     </Card>
   );
@@ -215,20 +226,25 @@ export default function ProcessTable({ config }) {
 
 const SearchForm = ({ onSearch }) => {
   const translate = useLanguage();
+  const { RangePicker } = DatePicker;
   const onSubmit = (value) => {
     onSearch(value);
   };
   return (
     <Form layout="inline" onFinish={onSubmit}>
       <Form.Item
-        name="ip4"
-        label={translate('server')}
+        label={translate('date')}
+        name="created"
         rules={[
           {
             required: true,
+            message: 'Please input!',
           },
         ]}
       >
+        <RangePicker />
+      </Form.Item>
+      <Form.Item name="ip4" label={translate('server')}>
         <AutoCompleteAsync
           entity={'server'}
           outputValue="ip4"

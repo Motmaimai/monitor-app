@@ -24,11 +24,7 @@ const pingAllHub = async (req, res) => {
   try {
     const sort = 'asc';
     // Find document by id
-    const hubs = await Model.find(search)
-      .where('removed', false)
-      .sort({ location: sort })
-      .populate('createdBy', 'name');
-
+    const hubs = await Model.find(search).where('removed', false).sort({ location: sort });
     let result = [];
 
     hubs.forEach(async (item) => {

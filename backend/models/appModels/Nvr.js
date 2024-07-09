@@ -43,8 +43,6 @@ const nvrSchema = new mongoose.Schema({
     type: String,
     required: false,
   },
-  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
-
   updated: {
     type: Date,
     default: Date.now,

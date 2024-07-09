@@ -29,31 +29,11 @@ const mobileCountPingAll = async (req, res) => {
   try {
     const sort = 'asc';
     // Find document by id
-    const servers = await Server.find(search)
-      .where('removed', false)
-      .sort({ location: sort })
-      .populate('createdBy', 'name');
-
-    const switchs = await Switch.find(search)
-      .where('removed', false)
-      .sort({ location: sort })
-      .populate('createdBy', 'name');
-
-    const hubs = await Hub.find(search)
-      .where('removed', false)
-      .sort({ location: sort })
-      .populate('createdBy', 'name');
-
-    const upss = await Ups.find(search)
-      .where('removed', false)
-      .sort({ location: sort })
-      .populate('createdBy', 'name');
-
-    const nvrs = await Nvr.find(search)
-      .where('removed', false)
-      .sort({ location: sort })
-      .populate('createdBy', 'name');
-
+    const servers = await Server.find(search).where('removed', false).sort({ location: sort });
+    const switchs = await Switch.find(search).where('removed', false).sort({ location: sort });
+    const hubs = await Hub.find(search).where('removed', false).sort({ location: sort });
+    const upss = await Ups.find(search).where('removed', false).sort({ location: sort });
+    const nvrs = await Nvr.find(search).where('removed', false).sort({ location: sort });
     let result = [];
 
     let server_connect = 0;

@@ -28,8 +28,6 @@ const upsEventLogSchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
-  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
-
   updated: {
     type: Date,
     default: Date.now,

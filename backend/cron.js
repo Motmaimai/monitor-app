@@ -1,9 +1,12 @@
 const mongoose = require('mongoose');
 const UpsHistory = mongoose.model('UpsHistory');
 const Ups = mongoose.model('Ups');
+const Device = mongoose.model('Device');
+const Alert = mongoose.model('Alert');
 
 const cron = require('node-cron');
 const snmp = require('net-snmp');
+const ping = require('ping');
 
 exports.taskMonitorUps = cron.schedule(
   '0 8 * * *',
@@ -16,7 +19,17 @@ exports.taskMonitorUps = cron.schedule(
     scheduled: false,
   }
 );
-
+exports.taskAlert = cron.schedule(
+  '* * * * *',
+  () => {
+    console.log('Start Job');
+    alertSchema();
+    console.log('End Start Job');
+  },
+  {
+    scheduled: false,
+  }
+);
 const upsHistorySchema = async () => {
   const sort = 'desc';
   const result = await Ups.find({ removed: false }).sort({ created: sort }).populate();
@@ -77,5 +90,59 @@ const upsHistorySchema = async () => {
       // Close the SNMP session
       session.close();
     });
+  });
+};
+
+const alertSchema = async () => {
+  const sort = 'desc';
+  const devices = await Device.find({ removed: false, isAlert: true })
+    .sort({ created: sort })
+    .populate();
+
+  devices.forEach(async (item) => {
+    ping.promise
+      .probe(item.ip4, {
+        timeout: 10,
+      })
+      .then(async function (data) {
+        let status = item.status;
+        if (!data.alive && status) {
+          await Alert({
+            ip4: item.ip4,
+            type: item.type,
+            ping: data,
+            status: data.alive ? 'success' : 'error',
+            device: item._id,
+          }).save();
+
+          await Device.findOneAndUpdate(
+            { _id: item._id, removed: false },
+            { status: false },
+            {
+              new: true, // return the new result instead of the old one
+              runValidators: true,
+            }
+          ).exec();
+        } else {
+          if (data.alive && !status) {
+            await Alert({
+              ip4: item.ip4,
+              type: item.type,
+              ping: data,
+              status: data.alive ? 'success' : 'error',
+              device: item._id,
+            }).save();
+
+            await Device.findOneAndUpdate(
+              { _id: item._id, removed: false },
+              { status: true },
+              {
+                new: true, // return the new result instead of the old one
+                runValidators: true,
+              }
+            ).exec();
+          }
+        }
+      });
   });
 };

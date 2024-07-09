@@ -10,6 +10,7 @@ import { settingsAction } from '@/redux/settings/actions';
 import AppRouter from '@/router/AppRouter';
 
 import { MonitorContextProvider } from '@/context/monitor';
+import Notification from '@/apps/components/Notification';
 
 export default function ErpCrmApp() {
   const { Content, Footer } = Layout;
@@ -30,6 +31,7 @@ export default function ErpCrmApp() {
         >
           <AppRouter />
         </Content>
+        <Notification />
         <Footer
           style={{
             textAlign: 'center',

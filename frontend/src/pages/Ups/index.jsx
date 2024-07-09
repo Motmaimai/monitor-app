@@ -79,15 +79,16 @@ export default function Ups() {
 }
 
 export function PingUps({ config, id }) {
+  const translate = useLanguage();
   const [pingServer, setPingServer] = useState(null);
 
   const dispatcher = () => {
     let url = `${config.entity}/ping/${id}`;
     request.get({ entity: url }).then((response) => {
       if (response.result) {
-        setPingServer(<Tag color="green">Is alive</Tag>);
+        setPingServer(<Tag color="green">{translate('is_alive')}</Tag>);
       } else {
-        setPingServer(<Tag color="red">Is dead</Tag>);
+        setPingServer(<Tag color="red">{translate('is_dead')}</Tag>);
       }
     });
   };

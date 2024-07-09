@@ -14,8 +14,6 @@ const upsNotificationSchema = new mongoose.Schema({
     type: Object,
     default: false,
   },
-  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
-
   updated: {
     type: Date,
     default: Date.now,

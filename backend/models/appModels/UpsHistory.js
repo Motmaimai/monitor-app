@@ -80,8 +80,6 @@ const upsHistorySchema = new mongoose.Schema({
       required: true,
     },
   },
-  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
-
   updated: {
     type: Date,
     default: Date.now,

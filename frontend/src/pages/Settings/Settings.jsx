@@ -15,6 +15,7 @@ import InvoiceSettings from './InvoiceSettings';
 import MoneyFormatSettings from './MoneyFormatSettings';
 
 import useLanguage from '@/locale/useLanguage';
+import { MonitorLayout } from '@/layout';
 
 export default function Settings() {
   const translate = useLanguage();

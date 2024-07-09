@@ -24,11 +24,7 @@ const mobilePingAllSwitch = async (req, res) => {
   try {
     const sort = 'asc';
     // Find document by id
-    const switchs = await Model.find(search)
-      .where('removed', false)
-      .sort({ location: sort })
-      .populate('createdBy', 'name');
-
+    const switchs = await Model.find(search).where('removed', false).sort({ location: sort });
     let result = [];
 
     switchs.forEach(async (item) => {

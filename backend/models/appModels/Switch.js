@@ -77,8 +77,6 @@ const switchSchema = new mongoose.Schema({
     type: Boolean,
     trim: true,
   },
-  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
-
   updated: {
     type: Date,
     default: Date.now,

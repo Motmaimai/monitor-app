@@ -6,10 +6,7 @@ const { parse } = require('node-html-parser');
 
 const login = async (req, res) => {
   try {
-    const model = await Model.findOne({ _id: req.params.id, removed: false }).populate(
-      'createdBy',
-      'name'
-    );
+    const model = await Model.findOne({ _id: req.params.id, removed: false });
 
     let data = qs.stringify({
       prefLanguage: model.pref_language,

@@ -16,6 +16,7 @@ const Device = lazy(() => import('@/pages/Device'));
 const Admin = lazy(() => import('@/pages/Admin'));
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
 const Email = lazy(() => import('@/pages/Email/index'));
+const Alert = lazy(() => import('@/pages/Alert/index'));
 const EmailRead = lazy(() => import('@/pages/Email/EmailRead'));
 const EmailUpdate = lazy(() => import('@/pages/Email/EmailUpdate'));
 const AdvancedSettings = lazy(() => import('@/pages/AdvancedSettings'));
@@ -225,6 +226,10 @@ export default function AppRouter() {
     {
       path: '/settings/advanced',
       element: <AdvancedSettings />,
+    },
+    {
+      path: '/alter',
+      element: <Alert />,
     },
   ];
   let routes = routeDefault;

@@ -10,9 +10,19 @@ const paginatedList = async (Model, req, res) => {
       param != 'items' &&
       param != 'created' &&
       param != 'ups' &&
-      param != 'isMobile'
+      param != 'isMobile' &&
+      param != 'isView'
     ) {
-      search.$and.push({ [param]: { $regex: new RegExp(params[param], 'i') } });
+      let value = params[param];
+      if (
+        value != null &&
+        value != undefined &&
+        value != 'undefined' &&
+        value != 'null' &&
+        value != ''
+      ) {
+        search.$and.push({ [param]: { $regex: new RegExp(value, 'i') } });
+      }
     }
     if (param == 'created') {
       if (Array.isArray(params[param])) {
@@ -32,6 +42,11 @@ const paginatedList = async (Model, req, res) => {
         isMobile: params[param],
       });
     }
+    if (param == 'isView') {
+      search.$and.push({
+        isView: params[param],
+      });
+    }
     if (param == 'ups') {
       search.$and.push({
         ups: new ObjectID(params[param]),
@@ -46,7 +61,6 @@ const paginatedList = async (Model, req, res) => {
   const page = req.query.page || 1;
   const limit = parseInt(req.query.items) || 10;
   const skip = page * limit - limit;
-
   try {
     //  Query the database for a list of all results
     const resultsPromise = Model.find(search)

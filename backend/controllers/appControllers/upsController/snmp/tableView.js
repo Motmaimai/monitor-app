@@ -6,10 +6,7 @@ const snmp = require('net-snmp');
 // Function to get and display a table view
 const tableView = async (req, res) => {
   try {
-    const model = await Model.findOne({ _id: req.params.id, removed: false }).populate(
-      'createdBy',
-      'name'
-    );
+    const model = await Model.findOne({ _id: req.params.id, removed: false });
 
     const target = model.ip4; // Replace with the IP address of your ups
     const oid = req.params.oid; // Replace with the IP address of your ups

@@ -9,7 +9,7 @@ const ObjectID = require('mongodb').ObjectId;
 const table = async (req, res) => {
   try {
     // const model = await Model.findOne({ _id: req.params.id, removed: false }).populate(
-    //   'createdBy',
+    //
     //   'name'
     // );
     const { url } = req.body;
@@ -57,7 +57,7 @@ const table = async (req, res) => {
                 time: row[1],
                 user: row[2],
                 event: row[3],
-              }).populate('createdBy', 'name');
+              });
               if (event == null) {
                 let data = {
                   ups: req.params.id,

@@ -82,7 +82,7 @@ export default function AdminForm({ isUpdateForm = false }) {
         </Form.Item>
       )}
       <Form.Item
-        label={translate('Role')}
+        label={translate('role')}
         name="role"
         rules={[
           {

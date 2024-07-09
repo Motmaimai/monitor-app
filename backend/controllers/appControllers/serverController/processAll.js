@@ -49,7 +49,7 @@ const processAll = async (req, res) => {
     return res.status(200).json({
       success: true,
       result: data,
-      message: 'ss',
+      message: 'success',
     });
   } catch (error) {
     // Server Error

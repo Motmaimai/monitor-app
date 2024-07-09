@@ -10,7 +10,10 @@ export default function ErpLayout({ children }) {
       <Content
         className="whiteBox shadow layoutPadding"
         style={{
-          padding: '0 48px',
+          margin: '30px auto',
+          width: '100%',
+          maxWidth: '100%',
+          flex: 'none',
         }}
       >
         {children}

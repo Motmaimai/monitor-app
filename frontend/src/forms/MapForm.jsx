@@ -4,7 +4,7 @@ import { Button, Card, Col, Divider, Form, Input, Row, Select, Switch, Upload } 
 import useLanguage from '@/locale/useLanguage';
 import { DeleteOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
 
-export default function PartForm({ current = null }) {
+export default function MapForm({ current = null }) {
   const translate = useLanguage();
   const addField = useRef(false);
 

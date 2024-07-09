@@ -24,6 +24,7 @@ const partController = require('@/controllers/appControllers/partController');
 const mapController = require('@/controllers/appControllers/mapController');
 const softwareCheckController = require('@/controllers/appControllers/softwareCheckController');
 const commonController = require('@/controllers/appControllers/commonController');
+const alertController = require('@/controllers/appControllers/alertController');
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -401,6 +402,20 @@ router.route('/map/filter').get(hasPermission('read'), catchErrors(mapController
 router.route('/map/listAll').get(hasPermission('read'), catchErrors(mapController.listAll));
 router.route('/map/findKey/:key').get(hasPermission('read'), catchErrors(mapController.findKey));
 router.route('/map/pingAll/:key').get(hasPermission('read'), catchErrors(mapController.pingAll));
+// //_________________________________ API for alert _____________________
+router.route('/alert/create').post(hasPermission('create'), catchErrors(alertController.create));
+router.route('/alert/read/:id').get(hasPermission('read'), catchErrors(alertController.read));
+router
+  .route('/alert/update/:id')
+  .patch(hasPermission('update'), catchErrors(alertController.update));
+router
+  .route('/alert/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(alertController.delete));
+router.route('/alert/search').get(hasPermission('read'), catchErrors(alertController.search));
+router.route('/alert/list').get(hasPermission('read'), catchErrors(alertController.list));
+router.route('/alert/filter').get(hasPermission('read'), catchErrors(alertController.filter));
+router.route('/alert/listAll').get(hasPermission('read'), catchErrors(alertController.listAll));
+router.route('/alert/findIp/:ip4').get(hasPermission('read'), catchErrors(alertController.findIp));
 // //_________________________________ API for common _____________________
 router
   .route('/common/pingIp/:ip4')

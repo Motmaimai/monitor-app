@@ -35,6 +35,7 @@ glob.sync('./models/**/*.js').forEach(function (file) {
 const cronJob = require('./cron');
 if (process.env.NODE_ENV == 'production') {
   cronJob.taskMonitorUps.start();
+  cronJob.taskAlert.start();
 }
 
 // Trap Receiver

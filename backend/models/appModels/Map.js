@@ -53,7 +53,6 @@ const mapSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
-  createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin' },
   updated: {
     type: Date,
     default: Date.now,

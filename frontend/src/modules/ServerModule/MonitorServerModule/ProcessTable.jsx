@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 import { ProTable } from '@ant-design/pro-components';
 import { selectHistoryItems } from '@/redux/monitor/selectors';
+import ChartColumnPercent from '@/modules/ChartModule/ColumnPercent';
 
 export default function ProcessTable({ selectedItem }) {
   const translate = useLanguage();
@@ -21,6 +22,7 @@ export default function ProcessTable({ selectedItem }) {
   const { pagination, items: dataSource } = listResult;
   const [options, setOptions] = useState();
   const [chartData, setChartData] = useState([]);
+  const [chartPercentData, setChartPercentData] = useState([]);
 
   const columns = [
     {
@@ -127,20 +129,35 @@ export default function ProcessTable({ selectedItem }) {
 
   const mappingChar = (data) => {
     let array = [];
+    let arrayPercent = [];
     data.forEach((element) => {
       array.push(
         {
           name: 'cpu',
           date: formatDatetime(element.created),
-          value: formatPercent(element.cpu?.currentLoad),
+          value: parseInt(element.cpu?.currentLoad),
         },
         {
           name: 'memory',
           date: formatDatetime(element.created),
-          value: formatPercent((element.memory?.usage / element.memory?.total) * 100),
+          value: parseInt((element.memory?.usage / element.memory?.total) * 100),
+        }
+      );
+
+      arrayPercent.push(
+        {
+          name: 'DISK C',
+          date: formatDatetime(element.created),
+          value: parseInt(element.disk[0]._capacity.replace('%')),
+        },
+        {
+          name: 'DISK D',
+          date: formatDatetime(element.created),
+          value: parseInt(element.disk[1]._capacity.replace('%')),
         }
       );
     });
+    setChartPercentData(arrayPercent);
     setChartData(array);
   };
 
@@ -191,6 +208,13 @@ export default function ProcessTable({ selectedItem }) {
         yField="value"
         name={translate('char_column_process_server')}
       />
+      <ChartColumnPercent
+        data={chartPercentData}
+        xField="date"
+        yField="value"
+        colorField="name"
+        name={translate('char_column_process_server')}
+      />
       <ProTable
         bordered={true}
         columns={columns}
@@ -204,6 +228,11 @@ export default function ProcessTable({ selectedItem }) {
         filter={false}
         search={false}
         loading={listIsLoading}
+        toolBarRender={() => [
+          <Button onClick={handelExportExcel} key="excel" icon={<FileExcelOutlined />}>
+            {translate('export_excel')}
+          </Button>,
+        ]}
       />
     </Card>
   );

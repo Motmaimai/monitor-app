@@ -10,10 +10,10 @@ import image_nvr from '../../style/images/device/nvr.png';
 import image_switch from '../../style/images/device/switch.png';
 import image_server from '../../style/images/device/server.png';
 import image_ups from '../../style/images/device/ups.png';
+import NvrInfo from '../NvrInfo';
+import AlertHistory from '../AlertHistory';
 
 import './style.css';
-import { request } from '@/request';
-import NvrInfo from '../NvrInfo';
 
 export default function PingModal() {
   const translate = useLanguage();
@@ -35,19 +35,27 @@ export default function PingModal() {
     switch (pingModal?.element?.type) {
       case 'ups':
         setImage(image_ups);
-        setHtml();
+        setHtml(() => {
+          return <AlertHistory ip4={pingModal?.element?.ip4} />;
+        });
         break;
       case 'hub':
         setImage(image_hub);
-        setHtml();
+        setHtml(() => {
+          return <AlertHistory ip4={pingModal?.element?.ip4} />;
+        });
         break;
       case 'server':
         setImage(image_server);
-        setHtml();
+        setHtml(() => {
+          return <AlertHistory ip4={pingModal?.element?.ip4} />;
+        });
         break;
       case 'switch':
         setImage(image_switch);
-        setHtml();
+        setHtml(() => {
+          return <AlertHistory ip4={pingModal?.element?.ip4} />;
+        });
         break;
       case 'nvr':
         setImage(image_nvr);
