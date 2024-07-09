@@ -7,22 +7,24 @@ import { monitor } from '@/redux/monitor/actions';
 import { selectListItems } from '@/redux/monitor/selectors';
 import { formatDatetime } from '@/utils/helpers';
 import { useMonitorContext } from '@/context/monitor';
+import { request } from '@/request';
 
 export default function Notification() {
   const translate = useLanguage();
   const dispatch = useDispatch();
   const [isOpen, setIsOpen] = useState(false);
   const [count, setCount] = useState(0);
+  const [items, setItems] = useState(0);
   const { state, monitorContextAction } = useMonitorContext();
   const { isAuto, isFullScreen } = state;
-  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
-  const { pagination, items } = listResult;
   const [html, setHtml] = useState();
   const entity = 'alert';
 
   const getAlert = () => {
-    let options = { isView: false };
-    dispatch(monitor.list({ entity, options }));
+    let url = `alert/list?isView=false`;
+    request.get({ entity: url }).then((response) => {
+      setItems(response.result || []);
+    });
   };
 
   const handClick = () => {
@@ -47,29 +49,31 @@ export default function Notification() {
 
   useEffect(() => {
     let html = [];
-    items.forEach((log) => {
-      let message = `${log.status.toUpperCase()} : ${formatDatetime(log.created)} IP : ${
-        log.ping.host
-      } ${log.ping.alive ? 'connect' : 'disconnect'}`;
+    if (items.length > 0) {
+      items.forEach((log) => {
+        let message = `${log?.status?.toUpperCase()} : ${formatDatetime(log.created)} IP : ${
+          log.ping.host
+        } ${log.ping.alive ? 'connect' : 'disconnect'}`;
 
-      html.push(
-        <>
-          <Alert
-            className="break-spaces"
-            message={message}
-            type={log.status}
-            closable
-            onClose={(e) => {
-              handClose(log);
-            }}
-          />
-          <Divider />
-        </>
-      );
-    });
-    setHtml(html);
-    setCount(items.length);
-  }, [listResult]);
+        html.push(
+          <>
+            <Alert
+              className="break-spaces"
+              message={message}
+              type={log.status}
+              closable
+              onClose={(e) => {
+                handClose(log);
+              }}
+            />
+            <Divider />
+          </>
+        );
+      });
+      setHtml(html);
+      setCount(items.length);
+    }
+  }, [items]);
 
   useEffect(() => {
     if (isAuto) {
