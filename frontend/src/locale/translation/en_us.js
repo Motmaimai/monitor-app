@@ -295,6 +295,10 @@ const lang = {
   click_my_download_monitor_app_client: 'Click my download monitor app client !',
   username: 'Username',
   it_room: 'IT Room',
+  c: 'Disk C',
+  d: 'Disk D',
+  e: 'Disk E',
+  f: 'Disk F',
 };
 
 export default lang;

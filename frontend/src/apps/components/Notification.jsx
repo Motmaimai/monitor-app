@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Divider, FloatButton, Modal } from 'antd';
+import { Alert, Button, Divider, FloatButton, Modal } from 'antd';
 import useLanguage from '@/locale/useLanguage';
-import { QuestionCircleOutlined } from '@ant-design/icons';
+import { QuestionCircleOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 import { selectListItems } from '@/redux/monitor/selectors';
@@ -24,6 +24,7 @@ export default function Notification() {
     let url = `alert/list?isView=false`;
     request.get({ entity: url }).then((response) => {
       setItems(response.result || []);
+      setCount(response.pagination.count);
     });
   };
 
@@ -71,7 +72,6 @@ export default function Notification() {
         );
       });
       setHtml(html);
-      setCount(items.length);
     }
   }, [items]);
 
@@ -104,7 +104,21 @@ export default function Notification() {
           setIsOpen(false);
         }}
         okText={translate('confirm_all')}
-        title={translate('notification')}
+        title={translate('top_10_notification')}
+        footer={(_, { OkBtn, CancelBtn }) => (
+          <>
+            <CancelBtn />
+            <Button
+              onClick={() => {
+                getAlert();
+              }}
+              icon={<ReloadOutlined />}
+            >
+              {translate('load')}
+            </Button>
+            <OkBtn />
+          </>
+        )}
       >
         {html}
       </Modal>

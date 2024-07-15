@@ -398,6 +398,10 @@ const lang = {
   channel: 'Kênh',
   createonly: 'Chỉ tạo',
   readonly: 'Chỉ đọc',
+  c: 'Ổ C',
+  d: 'Ổ D',
+  e: 'Ổ E',
+  f: 'Ổ F',
 };
 
 export default lang;

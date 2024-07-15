@@ -23,8 +23,10 @@ export default function ProcessTable({ selectedItem }) {
   const [options, setOptions] = useState();
   const [chartData, setChartData] = useState([]);
   const [chartPercentData, setChartPercentData] = useState([]);
+  const [disks, setDisks] = useState([]);
+  const [columns, setColumns] = useState([]);
 
-  const columns = [
+  const defaultColumns = [
     {
       title: translate('created'),
       dataIndex: 'created',
@@ -48,82 +50,6 @@ export default function ProcessTable({ selectedItem }) {
       render: (text) => {
         return formatPercent((text.usage / text.total) * 100);
       },
-    },
-    {
-      title: translate('disk_c'),
-      children: [
-        {
-          title: translate('capacity'),
-          dataIndex: ['disk', '0', '_blocks'],
-          key: ['disk', '0', '_blocks'],
-          width: 100,
-          render: (text) => {
-            return formatSizeUnits(text);
-          },
-        },
-        {
-          title: translate('usage'),
-          dataIndex: ['disk', '0', '_used'],
-          key: ['disk', '0', '_used'],
-          width: 100,
-          render: (text) => {
-            return formatSizeUnits(text);
-          },
-        },
-        {
-          title: translate('free'),
-          dataIndex: ['disk', '0', '_available'],
-          key: ['disk', '0', '_available'],
-          width: 100,
-          render: (text) => {
-            return formatSizeUnits(text);
-          },
-        },
-        {
-          title: translate('rate_usage'),
-          dataIndex: ['disk', '0', '_capacity'],
-          key: ['disk', '0', '_capacity'],
-          width: 100,
-        },
-      ],
-    },
-    {
-      title: translate('disk_d'),
-      children: [
-        {
-          title: translate('capacity'),
-          dataIndex: ['disk', '1', '_blocks'],
-          key: ['disk', '1', '_blocks'],
-          width: 100,
-          render: (text) => {
-            return formatSizeUnits(text);
-          },
-        },
-        {
-          title: translate('usage'),
-          dataIndex: ['disk', '1', '_used'],
-          key: ['disk', '1', '_used'],
-          width: 100,
-          render: (text) => {
-            return formatSizeUnits(text);
-          },
-        },
-        {
-          title: translate('free'),
-          dataIndex: ['disk', '1', '_available'],
-          key: ['disk', '1', '_available'],
-          width: 100,
-          render: (text) => {
-            return formatSizeUnits(text);
-          },
-        },
-        {
-          title: translate('rate_usage'),
-          dataIndex: ['disk', '1', '_capacity'],
-          key: ['disk', '1', '_capacity'],
-          width: 100,
-        },
-      ],
     },
   ];
 
@@ -187,8 +113,72 @@ export default function ProcessTable({ selectedItem }) {
   }, [selectedItem]);
 
   useEffect(() => {
+    let disks = [];
+
+    dataSource.forEach((x) => {
+      let a = 0;
+      let b = 0;
+      x.disk?.forEach((o) => {
+        if (o._filesystem === 'Local Fixed Disk') {
+          a = a + 1;
+        }
+      });
+      if (a > b) {
+        b = a;
+        disks = x.disk;
+      }
+    });
+
+    let array = [];
+    disks.forEach((o, index) => {
+      array.push({
+        title: translate(o._mounted.toLowerCase().replace(':', '')),
+        children: [
+          {
+            title: translate('capacity'),
+            dataIndex: ['disk', `${index}`, '_blocks'],
+            key: ['disk', `${index}`, '_blocks'],
+            width: 100,
+            render: (text) => {
+              return formatSizeUnits(text);
+            },
+          },
+          {
+            title: translate('usage'),
+            dataIndex: ['disk', `${index}`, '_used'],
+            key: ['disk', `${index}`, '_used'],
+            width: 100,
+            render: (text) => {
+              return formatSizeUnits(text);
+            },
+          },
+          {
+            title: translate('free'),
+            dataIndex: ['disk', `${index}`, '_available'],
+            key: ['disk', `${index}`, '_available'],
+            width: 100,
+            render: (text) => {
+              return formatSizeUnits(text);
+            },
+          },
+          {
+            title: translate('rate_usage'),
+            dataIndex: ['disk', `${index}`, '_capacity'],
+            key: ['disk', `${index}`, '_capacity'],
+            width: 100,
+          },
+        ],
+      });
+    });
+    setDisks(array);
     mappingChar(dataSource);
   }, [dataSource]);
+
+  useEffect(() => {
+    if (disks.length > 0) {
+      setColumns([...defaultColumns, ...disks]);
+    }
+  }, [disks]);
 
   useEffect(() => {
     if (options != undefined) {

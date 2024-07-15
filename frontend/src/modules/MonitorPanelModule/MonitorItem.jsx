@@ -29,7 +29,6 @@ export default function MonitorItem({ config, MonitorView }) {
   const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectCurrentItem);
 
   const handLogin = () => {
-    console.log(entity == 'nvr', entity);
     switch (entity) {
       case 'nvr':
         // eslint-disable-next-line no-case-declarations

@@ -51,7 +51,7 @@ const Log = ({ logs }) => {
     `;
     html.push(
       <Alert
-        className="break-spaces"
+        className="break-spaces alert-history"
         message={message}
         description={description}
         type={log.status}
@@ -59,7 +59,7 @@ const Log = ({ logs }) => {
       />
     );
   });
-  return <>{html}</>;
+  return <div className="list-alert-history">{html}</div>;
 };
 
 export default AlertHistory;

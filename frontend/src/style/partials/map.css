@@ -56,6 +56,13 @@ main > .container {
   background-color: red;
 }
 /* map image */
+.list-alert-history {
+  overflow-y: scroll;
+  height: 500px;
+}
+.alert-history .ant-alert-description {
+  font-size: 10px;
+}
 .break-spaces .ant-alert-description {
   white-space: break-spaces;
 }

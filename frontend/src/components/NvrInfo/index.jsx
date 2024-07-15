@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Alert, Col, List, Row, Table, Tabs, Tag, Typography } from 'antd';
 import { request } from '@/request';
 import useLanguage from '@/locale/useLanguage';
+import { formatDatetime } from '@/utils/helpers';
 
 const NvrInfo = ({ ip4 }) => {
   const translate = useLanguage();
@@ -157,16 +158,21 @@ const Log = ({ logs }) => {
   const translate = useLanguage();
   const html = [];
   logs.forEach((log) => {
+    let message = `${log.status.toUpperCase()} : ${formatDatetime(log.created)}`;
+    let description = `Status : ${log.status}
+     ${log.ping.output} 
+    `;
     html.push(
       <Alert
-        message={log.status.toUpperCase()}
-        description={log.ping.output}
+        className="break-spaces alert-history"
+        message={message}
+        description={description}
         type={log.status}
         showIcon
       />
     );
   });
-  return <>{html}</>;
+  return <div className="list-alert-history">{html}</div>;
 };
 
 export default NvrInfo;
