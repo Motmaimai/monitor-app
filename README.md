@@ -54,3 +54,8 @@ Run frontend server
 	go
 	run file frontend\StartFontEnd.bat
 ```
+
+# Screenshots
+![1](./doc/images/screencapture-100-100-155-1-3000-2024-07-15-10_50_55.png)
+![2](./doc/images/screencapture-100-100-155-1-3000-network-2024-07-15-10_51_24.png)
+![3](./doc/images/screencapture-100-100-155-1-3000-device-2024-07-15-10_51_35.png)
