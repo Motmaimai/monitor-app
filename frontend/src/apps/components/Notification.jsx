@@ -1,13 +1,36 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Button, Divider, FloatButton, Modal } from 'antd';
+import {
+  Alert,
+  Button,
+  Divider,
+  FloatButton,
+  Input,
+  Modal,
+  Table,
+  Col,
+  DatePicker,
+  Form,
+  Row,
+} from 'antd';
 import useLanguage from '@/locale/useLanguage';
-import { QuestionCircleOutlined, ReloadOutlined } from '@ant-design/icons';
+import { QuestionCircleOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
-import { selectListItems } from '@/redux/monitor/selectors';
 import { formatDatetime } from '@/utils/helpers';
 import { useMonitorContext } from '@/context/monitor';
 import { request } from '@/request';
+
+const { RangePicker } = DatePicker;
+
+const rangeConfig = {
+  rules: [
+    {
+      type: 'array',
+      required: false,
+      message: 'Please select time!',
+    },
+  ],
+};
 
 export default function Notification() {
   const translate = useLanguage();
@@ -17,24 +40,40 @@ export default function Notification() {
   const [items, setItems] = useState(0);
   const { state, monitorContextAction } = useMonitorContext();
   const { isAuto, isFullScreen } = state;
-  const [html, setHtml] = useState();
+  const [option, setOption] = useState({});
+
+  const [form] = Form.useForm();
+
   const entity = 'alert';
 
-  const getAlert = () => {
-    let url = `alert/list?isView=false`;
-    request.get({ entity: url }).then((response) => {
-      setItems(response.result || []);
-      setCount(response.pagination.count);
-    });
-  };
+  const columns = [
+    {
+      title: translate('translate'),
+      dataIndex: 'ip4',
+      key: 'ip4',
+    },
+    {
+      title: translate('type'),
+      dataIndex: 'type',
+      key: 'type',
+    },
+    {
+      title: translate('status'),
+      dataIndex: 'status',
+      key: 'status',
+    },
+    {
+      title: translate('created'),
+      dataIndex: 'created',
+      key: 'created',
+      render: (text) => {
+        return formatDatetime(text);
+      },
+    },
+  ];
 
   const handClick = () => {
     setIsOpen(true);
-  };
-
-  const handClose = (log) => {
-    setCount(count - 1);
-    dispatch(monitor.update({ entity, id: log._id, jsonData: { isView: true } }));
   };
 
   const handConfirmAll = (logs) => {
@@ -44,45 +83,33 @@ export default function Notification() {
     setCount(0);
   };
 
+  const onSubmit = (fieldsValue) => {
+    let jsonData = {};
+    if (fieldsValue.ip4 != undefined) {
+      jsonData.ip4 = fieldsValue.ip4;
+    }
+    if (fieldsValue.range_picker !== undefined) {
+      jsonData.start_date = fieldsValue?.range_picker[0];
+      jsonData.end_date = fieldsValue?.range_picker[1];
+    }
+    setOption({ ...option, ...jsonData });
+  };
+
+  const onRefresh = () => {
+    form.resetFields();
+  };
+
   useEffect(() => {
-    getAlert();
+    let url = `alert/list`;
+    request.get({ entity: url, options: option }).then((response) => {
+      setItems(response.result || []);
+      setCount(response.pagination.count);
+    });
+  }, [option]);
+
+  useEffect(() => {
+    setOption({ isView: false });
   }, []);
-
-  useEffect(() => {
-    let html = [];
-    if (items.length > 0) {
-      items.forEach((log) => {
-        let message = `${log?.status?.toUpperCase()} : ${formatDatetime(log.created)} IP : ${
-          log.ping.host
-        } ${log.ping.alive ? 'connect' : 'disconnect'}`;
-
-        html.push(
-          <>
-            <Alert
-              className="break-spaces"
-              message={message}
-              type={log.status}
-              closable
-              onClose={(e) => {
-                handClose(log);
-              }}
-            />
-            <Divider />
-          </>
-        );
-      });
-      setHtml(html);
-    }
-  }, [items]);
-
-  useEffect(() => {
-    if (isAuto) {
-      const intervalId = setInterval(() => {
-        getAlert();
-      }, 1000 * 5); // in milliseconds
-      return () => clearInterval(intervalId);
-    }
-  }, [isAuto]);
 
   return (
     <>
@@ -108,19 +135,70 @@ export default function Notification() {
         footer={(_, { OkBtn, CancelBtn }) => (
           <>
             <CancelBtn />
-            <Button
-              onClick={() => {
-                getAlert();
-              }}
-              icon={<ReloadOutlined />}
-            >
-              {translate('load')}
-            </Button>
             <OkBtn />
           </>
         )}
       >
-        {html}
+        <Form form={form} layout="vertical" onFinish={onSubmit}>
+          <Row gutter={[12, 0]}>
+            <Col className="gutter-row" span={12}>
+              <Form.Item
+                name="ip4"
+                label={translate('ip4')}
+                rules={[
+                  {
+                    required: false,
+                    message: 'Please input your ip4!',
+                  },
+                ]}
+              >
+                <Input />
+              </Form.Item>
+            </Col>
+
+            <Col className="gutter-row" span={12}>
+              <Form.Item
+                style={{
+                  display: 'inline-block',
+                }}
+                name="range_picker"
+                label={translate('range_picker')}
+                {...rangeConfig}
+                rules={[
+                  {
+                    required: false,
+                    message: 'Please input range picker!',
+                  },
+                ]}
+              >
+                <RangePicker
+                  style={{
+                    width: '100%',
+                  }}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item>
+            <Button
+              type="primary"
+              htmlType="submit"
+              style={{ float: 'right' }}
+              icon={<SearchOutlined />}
+            >
+              Search
+            </Button>
+            <Button
+              onClick={onRefresh}
+              style={{ float: 'right', marginRight: '10px' }}
+              icon={<ReloadOutlined />}
+            >
+              Refresh
+            </Button>
+          </Form.Item>
+        </Form>
+        <Table dataSource={items} columns={columns} />
+        {/* {html} */}
       </Modal>
     </>
   );

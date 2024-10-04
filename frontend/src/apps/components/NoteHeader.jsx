@@ -49,6 +49,7 @@ export default function NoteHeader() {
               checkedChildren={translate('auto')}
               unCheckedChildren={translate('not_auto')}
               onChange={handIsAuto}
+              defaultChecked={isAuto}
             />
             <Button
               type="dashed"

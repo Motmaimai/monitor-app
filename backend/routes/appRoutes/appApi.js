@@ -25,6 +25,8 @@ const mapController = require('@/controllers/appControllers/mapController');
 const softwareCheckController = require('@/controllers/appControllers/softwareCheckController');
 const commonController = require('@/controllers/appControllers/commonController');
 const alertController = require('@/controllers/appControllers/alertController');
+const tableHistoryController = require('@/controllers/appControllers/tableHistoryController');
+const databaseHistoryController = require('@/controllers/appControllers/databaseHistoryController');
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -416,8 +418,65 @@ router.route('/alert/list').get(hasPermission('read'), catchErrors(alertControll
 router.route('/alert/filter').get(hasPermission('read'), catchErrors(alertController.filter));
 router.route('/alert/listAll').get(hasPermission('read'), catchErrors(alertController.listAll));
 router.route('/alert/findIp/:ip4').get(hasPermission('read'), catchErrors(alertController.findIp));
+// //_________________________________ API for table history _____________________
+router
+  .route('/table-history/create')
+  .post(hasPermission('create'), catchErrors(tableHistoryController.create));
+router
+  .route('/table-history/read/:id')
+  .get(hasPermission('read'), catchErrors(tableHistoryController.read));
+router
+  .route('/table-history/update/:id')
+  .patch(hasPermission('update'), catchErrors(tableHistoryController.update));
+router
+  .route('/table-history/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(tableHistoryController.delete));
+router
+  .route('/table-history/search')
+  .get(hasPermission('read'), catchErrors(tableHistoryController.search));
+router
+  .route('/table-history/list')
+  .get(hasPermission('read'), catchErrors(tableHistoryController.list));
+router
+  .route('/table-history/filter')
+  .get(hasPermission('read'), catchErrors(tableHistoryController.filter));
+router
+  .route('/table-history/listAll')
+  .get(hasPermission('read'), catchErrors(tableHistoryController.listAll));
+router
+  .route('/table-history/capacity-check')
+  .post(hasPermission('read'), catchErrors(tableHistoryController.checkCapacity));
+router
+  .route('/table-history/capacity-check-multi')
+  .post(hasPermission('read'), catchErrors(tableHistoryController.checkCapacityMulti));
+// //_________________________________ API for database history _____________________
+router
+  .route('/database-history/create')
+  .post(hasPermission('create'), catchErrors(databaseHistoryController.create));
+router
+  .route('/database-history/read/:id')
+  .get(hasPermission('read'), catchErrors(databaseHistoryController.read));
+router
+  .route('/database-history/update/:id')
+  .patch(hasPermission('update'), catchErrors(databaseHistoryController.update));
+router
+  .route('/database-history/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(databaseHistoryController.delete));
+router
+  .route('/database-history/search')
+  .get(hasPermission('read'), catchErrors(databaseHistoryController.search));
+router
+  .route('/database-history/list')
+  .get(hasPermission('read'), catchErrors(databaseHistoryController.list));
+router
+  .route('/database-history/filter')
+  .get(hasPermission('read'), catchErrors(databaseHistoryController.filter));
+router
+  .route('/database-history/findIp/:ip4')
+  .get(hasPermission('read'), catchErrors(databaseHistoryController.findIp));
 // //_________________________________ API for common _____________________
 router
   .route('/common/pingIp/:ip4')
   .get(hasPermission('read'), catchErrors(commonController.pingIp));
+
 module.exports = router;

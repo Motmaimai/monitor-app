@@ -14,6 +14,7 @@ const upsEventLogController = require('@/controllers/appControllers/upsEventLogC
 const switchController = require('@/controllers/appControllers/switchController');
 const nvrController = require('@/controllers/appControllers/nvrController');
 const commonController = require('@/controllers/appControllers/commonController');
+const tableHistoryController = require('@/controllers/appControllers/tableHistoryController');
 // //_________________________________ API for server _____________________
 router.route('/server/pingAll').get(catchErrors(serverController.pingAllServer));
 router.route('/server/processAll').get(catchErrors(serverController.processAll));
@@ -60,4 +61,14 @@ router.route('/server-process/list').get(catchErrors(serverProcessController.lis
 router.route('/server-process/filter').get(catchErrors(serverProcessController.filter));
 router.route('/server-process/findIp/:ip4').get(catchErrors(serverProcessController.findIp));
 router.route('/app/server-process/findIp/:ip4').get(catchErrors(serverProcessController.findIpApp));
+// //_________________________________ API for table history _____________________
+router.route('/table-history/create').post(catchErrors(tableHistoryController.create));
+// //_________________________________ API for table history _____________________
+router
+  .route('/table-history/capacity-check')
+  .post(catchErrors(tableHistoryController.checkCapacity));
+router
+  .route('/table-history/capacity-check-multi')
+  .post(catchErrors(tableHistoryController.checkCapacityMulti));
+
 module.exports = router;

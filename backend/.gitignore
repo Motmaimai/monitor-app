@@ -1,5 +1,6 @@
 node_modules/
 frontend/node_modules/
+backend/public/uploads/
 *.zip
 .DS_Store
 .idea

@@ -49,6 +49,9 @@ const HubCreate = lazy(() => import('@/pages/Hub/HubCreate'));
 const HubUpdate = lazy(() => import('@/pages/Hub/HubUpdate'));
 const HubMonitor = lazy(() => import('@/pages/Hub/HubMonitor'));
 
+const TableHistory = lazy(() => import('@/pages/TableHistory/index'));
+const DatabaseHistory = lazy(() => import('@/pages/DatabaseHistory/index'));
+
 const Part = lazy(() => import('@/pages/Part'));
 const Map = lazy(() => import('@/pages/Map'));
 const SoftwareCheck = lazy(() => import('@/pages/SoftwareCheck'));
@@ -188,6 +191,7 @@ export default function AppRouter() {
       path: '/part',
       element: <Part />,
     },
+
     // Map
     {
       path: '/map',
@@ -197,6 +201,21 @@ export default function AppRouter() {
       path: '/software-check',
       element: <SoftwareCheck />,
     },
+    {
+      path: '*',
+      element: <NotFound />,
+    },
+    // Table history
+    {
+      path: '/table-history',
+      element: <TableHistory />,
+    },
+    // Database History
+    {
+      path: '/database-history',
+      element: <DatabaseHistory />,
+    },
+    // NotFound
     {
       path: '*',
       element: <NotFound />,

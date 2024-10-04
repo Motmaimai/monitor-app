@@ -20,6 +20,14 @@ export const initialState = {
     isOpen: false,
     element: null,
   },
+  capacityModal: {
+    isOpen: false,
+    element: null,
+  },
+  capacityMultiModal: {
+    isOpen: false,
+    element: null,
+  },
   fullScreenModal: {
     isOpen: false,
   },
@@ -27,7 +35,7 @@ export const initialState = {
     isOpen: true,
   },
   last: null,
-  isAuto: false,
+  isAuto: true,
   isFullScreen: false,
 };
 
@@ -63,6 +71,26 @@ export function contextReducer(state, action) {
       return {
         ...state,
         pingModal: { isOpen: false, element: action?.element },
+      };
+    case actionTypes.OPEN_MODAL_CAPACITY:
+      return {
+        ...state,
+        capacityModal: { isOpen: true, element: action?.element },
+      };
+    case actionTypes.CLOSE_MODAL_CAPACITY:
+      return {
+        ...state,
+        capacityModal: { isOpen: false, element: action?.element },
+      };
+    case actionTypes.OPEN_MODAL_CAPACITY_MULTI:
+      return {
+        ...state,
+        capacityMultiModal: { isOpen: true, element: action?.element },
+      };
+    case actionTypes.CLOSE_MODAL_CAPACITY_MULTI:
+      return {
+        ...state,
+        capacityMultiModal: { isOpen: false, element: action?.element },
       };
     case actionTypes.OPEN_PANEL:
       return {

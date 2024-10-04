@@ -1,6 +1,5 @@
-import { Component, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  EyeOutlined,
   EditOutlined,
   DeleteOutlined,
   FilePdfOutlined,
@@ -8,24 +7,22 @@ import {
   PlusOutlined,
   EllipsisOutlined,
   FileExcelOutlined,
+  ClearOutlined,
+  SearchOutlined,
 } from '@ant-design/icons';
-import { Descriptions, Dropdown, Table, Button, message, Flex, Progress } from 'antd';
+import { Descriptions, Dropdown, Table, Button, Card, Form, Space } from 'antd';
 import { PageHeader } from '@ant-design/pro-layout';
 
 import { useSelector, useDispatch } from 'react-redux';
 import useLanguage from '@/locale/useLanguage';
 import { monitor } from '@/redux/monitor/actions';
-import { selectListAllItem, selectListItems } from '@/redux/monitor/selectors';
+import { selectListItems } from '@/redux/monitor/selectors';
 import { useMonitorContext } from '@/context/monitor';
 import { generate as uniqueId } from 'shortid';
 import { useNavigate } from 'react-router-dom';
 
 import useResponsiveTable from '@/hooks/useResponsiveTable';
 import { Excel } from 'antd-table-saveas-excel';
-import useWebSocket, { ReadyState } from 'react-use-websocket';
-import serviceMessage from '@/utils/serviceMessage';
-import columnsCheckLicenses from '@/utils/columnCheckLicense';
-import SearchTable from './SearchTable';
 
 function AddNewItem({ config, hasCreate = true }) {
   const navigate = useNavigate();
@@ -46,24 +43,19 @@ function AddNewItem({ config, hasCreate = true }) {
 
 export default function DataTable({ config, extra = [], headerAction = [], SearchForm }) {
   const translate = useLanguage();
+  const [form] = Form.useForm();
   let { entity, dataTableColumns, create = true } = config;
   const { DATATABLE_TITLE } = config;
 
   const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
-  const { result: listAll } = useSelector(selectListAllItem);
-
   const { pagination, items: dataSource } = listResult;
-
   const { monitorContextAction } = useMonitorContext();
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [selectedRowItems, setSelectedRowItems] = useState([]);
-  const [loadProcess, setLoadProcess] = useState(null);
-  const [dataCheckSheet, setDataCheckSheet] = useState([]);
-  const [columnCheckSheet, setColumnCheckSheet] = useState([]);
+  const [searchValue, setSearchValue] = useState({});
 
-  const { modal } = monitorContextAction;
-
+  const { modal, modalCapacity, modalCapacityMulti } = monitorContextAction;
   const items = [
     {
       label: translate('edit'),
@@ -126,103 +118,21 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
       case 'export_excel':
         handelExportExcel();
         break;
-      case 'check_license':
-        handleCheckLicense();
+      case 'check_capacity':
+        handleCheckCapacity();
+        break;
+      case 'check_capacity_multi':
+        handleCheckCapacityMulti();
         break;
     }
   };
 
-  const handleCheckLicense = () => {
-    setLoadProcess(0);
-    let count = 0;
-    const DEVICE_INFO = 'DEVICE_INFO';
-    const check_license_data = [];
-    selectedRowItems.forEach((element) => {
-      let url = `ws://${element.ip4}:8000`;
-      let socket = new WebSocket(url);
-      socket.onopen = () => {
-        if (socket.readyState === ReadyState.OPEN) {
-          serviceMessage.type = DEVICE_INFO;
-          socket.send(JSON.stringify(serviceMessage));
-          socket.onmessage = (message) => {
-            let data = JSON.parse(message.data);
-
-            check_license_data.push(data.data);
-            socket.close();
-          };
-        }
-      };
-      socket.onclose = () => {
-        count++;
-        if (count == selectedRowItems.length) {
-          console.log(check_license_data);
-          setDataCheckSheet(check_license_data);
-          softwareCheck();
-        }
-      };
-    });
+  const handleCheckCapacity = () => {
+    modalCapacity.open();
   };
 
-  const softwareCheck = () => {
-    let entity = 'software-check';
-    dispatch(monitor.softwareCheck({ entity }));
-  };
-
-  useEffect(() => {
-    let software = [];
-    if (Array.isArray(listAll)) {
-      listAll.forEach((element) => {
-        software.push({
-          title: element.identify,
-          dataIndex: element.identify,
-          key: element.identify,
-        });
-      });
-      let softwareColumns = {
-        title: 'Software',
-        children: [
-          {
-            title: 'Window',
-            dataIndex: ['os', 'distro'],
-            key: ['os', 'distro'],
-          },
-          {
-            title: 'Office',
-            dataIndex: 'office',
-            key: 'office',
-          },
-          ...software,
-        ],
-      };
-      columnsCheckLicenses.push(softwareColumns);
-      mapProgramCheckLicense(listAll, columnsCheckLicenses, dataCheckSheet);
-    }
-  }, [listAll]);
-
-  const mapProgramCheckLicense = (softwareColumns, columns, dataSource) => {
-    if (Array.isArray(dataSource) && Array.isArray(softwareColumns)) {
-      dataSource.forEach((device, index) => {
-        device.program.forEach((program) => {
-          softwareColumns.forEach((checked) => {
-            if (program.appIdentifier == checked.identify) {
-              dataSource[index][
-                checked.identify
-              ] = `${program.appIdentifier} | ${program.appVersion}`;
-            }
-          });
-        });
-        let process = (index + 1 / dataSource.length) * 100;
-        setLoadProcess(process);
-      });
-      const excel = new Excel();
-      excel
-        .addSheet(`Check License`)
-        .addColumns(columns)
-        .addDataSource(dataSource, {
-          str2Percent: true,
-        })
-        .saveAs(`Check_License.xlsx`);
-    }
+  const handleCheckCapacityMulti = () => {
+    modalCapacityMulti.open();
   };
 
   const handleEdit = (record) => {
@@ -302,7 +212,11 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   const dispatch = useDispatch();
 
   const handelDataTableLoad = (pagination) => {
-    const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
+    const options = {
+      page: pagination.current || 1,
+      items: pagination.pageSize || 10,
+      ...searchValue,
+    };
     dispatch(monitor.list({ entity, options }));
   };
 
@@ -311,10 +225,14 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   };
 
   const onSelectChange = (newSelectedRowKeys, selectedRows) => {
-    console.log('selectedRowKeys changed: ', newSelectedRowKeys);
-    console.log('selectedRows changed: ', selectedRows);
     setSelectedRowItems(selectedRows);
     setSelectedRowKeys(newSelectedRowKeys);
+  };
+
+  const onSearch = (fieldsValue) => {
+    const options = { page: 1, items: 10, ...fieldsValue, ...searchValue };
+    setSearchValue(fieldsValue);
+    dispatch(monitor.list({ entity, options }));
   };
 
   const rowSelection = {
@@ -350,17 +268,26 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
             padding: '20px 0px',
           }}
         >
-          {(() => {
-            if (loadProcess != null) {
-              return (
-                <Flex gap="small" vertical style={{ padding: '0px 0px 10px 0px' }}>
-                  <Progress percent={loadProcess} />
-                </Flex>
-              );
-            }
-            return null;
-          })()}
-          <SearchTable config={config} SearchForm={SearchForm} />
+          <Card title={translate('search_form')} bordered={true}>
+            <Form form={form} layout="vertical" onFinish={onSearch}>
+              <SearchForm />
+              <div style={{ textAlign: 'right' }}>
+                <Space size="small">
+                  <Button
+                    onClick={() => {
+                      form.resetFields();
+                    }}
+                    icon={<ClearOutlined />}
+                  >
+                    {translate('clear')}
+                  </Button>
+                  <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>
+                    {translate('search')}
+                  </Button>
+                </Space>
+              </div>
+            </Form>
+          </Card>
         </PageHeader>
       </div>
       <Table

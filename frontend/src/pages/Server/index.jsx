@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import ServerDataTableModule from '@/modules/ServerModule/ServerDataTableModule';
+import ServerDataTableModule from '@/modules/ServerModule/TableHistoryDataTableModule';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import { useEffect, useState } from 'react';

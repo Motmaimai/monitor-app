@@ -6,38 +6,33 @@ const databaseHistorySchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
-  file: {
-    type: String,
-    trim: true,
-  },
   dateCheck: {
     type: String,
     trim: true,
   },
-  tableName: {
+  table: {
     type: String,
     trim: true,
   },
-  info: [
-    {
-      row: {
-        type: Number,
-        trim: true,
-      },
-      usedSpace: {
-        type: Number,
-        trim: true,
-      },
-      unusedSpace: {
-        type: Number,
-        trim: true,
-      },
-    },
-  ],
+  tableBefore: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'TableHistory',
+    autopopulate: true,
+  },
+  tableAfter: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'TableHistory',
+    autopopulate: true,
+  },
+  updated: {
+    type: Date,
+    default: Date.now,
+  },
   created: {
     type: Date,
     default: Date.now,
   },
 });
 
+databaseHistorySchema.plugin(require('mongoose-autopopulate'));
 module.exports = mongoose.model('DatabaseHistory', databaseHistorySchema);

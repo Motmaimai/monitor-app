@@ -26,6 +26,22 @@ const contextActions = (dispatch) => {
         dispatch({ type: actionTypes.CLOSE_MODAL_PING, element: element });
       },
     },
+    modalCapacity: {
+      open: (element = null) => {
+        dispatch({ type: actionTypes.OPEN_MODAL_CAPACITY, element: element });
+      },
+      close: (element = null) => {
+        dispatch({ type: actionTypes.CLOSE_MODAL_CAPACITY, element: element });
+      },
+    },
+    modalCapacityMulti: {
+      open: (element = null) => {
+        dispatch({ type: actionTypes.OPEN_MODAL_CAPACITY_MULTI, element: element });
+      },
+      close: (element = null) => {
+        dispatch({ type: actionTypes.CLOSE_MODAL_CAPACITY_MULTI, element: element });
+      },
+    },
     readPanel: {
       open: () => {
         dispatch({ type: actionTypes.OPEN_PANEL, keyState: 'read' });

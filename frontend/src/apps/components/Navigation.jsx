@@ -17,6 +17,8 @@ import {
   VideoCameraOutlined,
   BorderOuterOutlined,
   UserOutlined,
+  TableOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { selectCurrentAdmin } from '@/redux/auth/selectors';
@@ -139,6 +141,23 @@ function Sidebar({ collapsible }) {
       key: 'map',
       icon: <HeatMapOutlined />,
       label: <Link to={'/map'}>{translate('map')}</Link>,
+    },
+    {
+      key: 'database',
+      icon: <DatabaseOutlined />,
+      label: translate('database'),
+      children: [
+        {
+          key: 'table-history',
+          icon: <TableOutlined />,
+          label: <Link to={'/table-history'}>{translate('table-history')}</Link>,
+        },
+        {
+          key: 'database-history',
+          label: <Link to={'/database-history'}>{translate('database-history')}</Link>,
+          icon: <DatabaseOutlined />,
+        },
+      ],
     },
   ];
 

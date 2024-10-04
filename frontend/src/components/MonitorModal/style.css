@@ -1,0 +1,7 @@
+.ant-checkbox-group {
+  column-gap: 0px !important;
+}
+.ant-checkbox-wrapper {
+  width: 25% !important;
+  box-sizing: border-box !important;
+}

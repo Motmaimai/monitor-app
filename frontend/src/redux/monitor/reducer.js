@@ -88,6 +88,11 @@ const INITIAL_STATE = {
     isLoading: false,
     isSuccess: false,
   },
+  listCapacity: {
+    result: null,
+    isLoading: false,
+    isSuccess: false,
+  },
   snmp: {
     result: null,
     isLoading: false,
@@ -153,6 +158,15 @@ const erpReducer = (state = INITIAL_STATE, action) => {
         },
       };
     case actionTypes.LIST_ALL_ACTION:
+      return {
+        ...state,
+        [keyState]: {
+          result: payload,
+          isLoading: false,
+          isSuccess: true,
+        },
+      };
+    case actionTypes.LIST_CAPACITY_ACTION:
       return {
         ...state,
         [keyState]: {

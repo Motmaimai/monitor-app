@@ -191,6 +191,30 @@ const request = {
       return errorHandler(error);
     }
   },
+  capacityCheck: async ({ entity, jsonData }) => {
+    try {
+      const response = await axios.post(entity + '/capacity-check', jsonData);
+      successHandler(response, {
+        notifyOnSuccess: true,
+        notifyOnFailed: true,
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error);
+    }
+  },
+  capacityCheckMulti: async ({ entity, jsonData }) => {
+    try {
+      const response = await axios.post(entity + '/capacity-check-multi', jsonData);
+      successHandler(response, {
+        notifyOnSuccess: true,
+        notifyOnFailed: true,
+      });
+      return response.data;
+    } catch (error) {
+      return errorHandler(error);
+    }
+  },
   post: async ({ entity, jsonData, options = {} }) => {
     try {
       const response = await axios.post(entity, jsonData);

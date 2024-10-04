@@ -1,5 +1,5 @@
 import useLanguage from '@/locale/useLanguage';
-import UpdateServerModule from '@/modules/ServerModule/UpdateServerModule';
+import UpdateServerModule from '@/modules/ServerModule/UpdateTableHistoryModule';
 
 export default function ServerUpdate() {
   const translate = useLanguage();
