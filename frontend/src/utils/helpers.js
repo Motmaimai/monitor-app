@@ -93,6 +93,11 @@ export function formatDate(param) {
   return fullDate;
 }
 
+export function formatTime(param) {
+  let time = new Date(param).toLocaleTimeString();
+  return time;
+}
+
 export const isDate = function ({ date, format = 'YYYY-MM-DD' }) {
   if (typeof date == 'boolean') return false;
   if (typeof date == 'number') return false;
@@ -142,7 +147,7 @@ export function bindValue(obj, parentElement) {
 
 export function formatSizeUnits(bytes) {
   if (bytes >= 1099511627776) {
-    bytes = (bytes / 1099511627776).toFixed(2) + ' TB';
+    bytes = (bytes / 1099511627776).toFixed(3) + ' TB';
   } else if (bytes >= 1073741824) {
     bytes = (bytes / 1073741824).toFixed(2) + ' GB';
   } else if (bytes >= 1048576) {

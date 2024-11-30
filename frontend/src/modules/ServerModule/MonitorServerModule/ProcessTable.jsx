@@ -1,9 +1,14 @@
-import { Button, Card, Col, Row, Table } from 'antd';
+import { Button, Card, Col, DatePicker, Form, Row, Select, Table } from 'antd';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
-import { request } from '@/request';
-import { formatDatetime, formatPercent, formatSizeUnits } from '@/utils/helpers';
+import {
+  formatDate,
+  formatDatetime,
+  formatPercent,
+  formatSizeUnits,
+  formatTime,
+} from '@/utils/helpers';
 import ChartColumn from '@/modules/ChartModule/Column';
 import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
@@ -11,7 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 import { ProTable } from '@ant-design/pro-components';
 import { selectHistoryItems } from '@/redux/monitor/selectors';
-import ChartColumnPercent from '@/modules/ChartModule/ColumnPercent';
+import ChartLine from '@/modules/ChartModule/Line';
 
 export default function ProcessTable({ selectedItem }) {
   const translate = useLanguage();
@@ -22,17 +27,26 @@ export default function ProcessTable({ selectedItem }) {
   const { pagination, items: dataSource } = listResult;
   const [options, setOptions] = useState();
   const [chartData, setChartData] = useState([]);
-  const [chartPercentData, setChartPercentData] = useState([]);
+  const [chartDiskD, setChartDiskD] = useState([]);
+  const [chartDiskC, setChartDiskC] = useState([]);
   const [disks, setDisks] = useState([]);
   const [columns, setColumns] = useState([]);
 
   const defaultColumns = [
     {
-      title: translate('created'),
+      title: translate('date'),
       dataIndex: 'created',
       key: 'created',
       render: (text) => {
-        return formatDatetime(text);
+        return formatDate(text);
+      },
+    },
+    {
+      title: translate('time'),
+      dataIndex: 'created',
+      key: 'created',
+      render: (text) => {
+        return formatTime(text);
       },
     },
     {
@@ -55,7 +69,8 @@ export default function ProcessTable({ selectedItem }) {
 
   const mappingChar = (data) => {
     let array = [];
-    let arrayPercent = [];
+    let arrayDiskD = [];
+    let arrayDiskC = [];
     data.forEach((element) => {
       array.push(
         {
@@ -70,20 +85,17 @@ export default function ProcessTable({ selectedItem }) {
         }
       );
 
-      arrayPercent.push(
-        {
-          name: 'DISK C',
-          date: formatDatetime(element.created),
-          value: parseInt(element.disk[0]._capacity.replace('%')),
-        },
-        {
-          name: 'DISK D',
-          date: formatDatetime(element.created),
-          value: parseInt(element.disk[1]._capacity.replace('%')),
-        }
-      );
+      arrayDiskC.push({
+        date: formatDatetime(element.created),
+        value: parseInt(element.disk[0]._capacity.replace('%')),
+      });
+      arrayDiskD.push({
+        date: formatDatetime(element.created),
+        value: parseInt(element.disk[1]._capacity.replace('%')),
+      });
     });
-    setChartPercentData(arrayPercent);
+    setChartDiskD(arrayDiskD);
+    setChartDiskC(arrayDiskC);
     setChartData(array);
   };
 
@@ -99,7 +111,12 @@ export default function ProcessTable({ selectedItem }) {
   };
 
   const handelDataTableLoad = (pagination) => {
-    const option = { ...options, page: pagination.current || 1, items: pagination.pageSize || 10 };
+    const option = {
+      ...options,
+      page: pagination.current || 1,
+      items: pagination.pageSize || 10,
+      ip4: selectedItem.ip4,
+    };
     setOptions(option);
   };
 
@@ -131,48 +148,60 @@ export default function ProcessTable({ selectedItem }) {
 
     let array = [];
     disks.forEach((o, index) => {
-      array.push({
-        title: translate(o._mounted.toLowerCase().replace(':', '')),
-        children: [
-          {
-            title: translate('capacity'),
-            dataIndex: ['disk', `${index}`, '_blocks'],
-            key: ['disk', `${index}`, '_blocks'],
-            width: 100,
-            render: (text) => {
-              return formatSizeUnits(text);
+      if (o._filesystem == 'Local Fixed Disk') {
+        array.push({
+          title: translate(o._mounted.toLowerCase().replace(':', '')),
+          children: [
+            {
+              title: translate('capacity'),
+              dataIndex: ['disk', `${index}`, '_blocks'],
+              key: ['disk', `${index}`, '_blocks'],
+              width: 100,
+              render: (text) => {
+                return formatSizeUnits(text);
+              },
             },
-          },
-          {
-            title: translate('usage'),
-            dataIndex: ['disk', `${index}`, '_used'],
-            key: ['disk', `${index}`, '_used'],
-            width: 100,
-            render: (text) => {
-              return formatSizeUnits(text);
+            {
+              title: translate('usage'),
+              dataIndex: ['disk', `${index}`, '_used'],
+              key: ['disk', `${index}`, '_used'],
+              width: 100,
+              render: (text) => {
+                return formatSizeUnits(text);
+              },
             },
-          },
-          {
-            title: translate('free'),
-            dataIndex: ['disk', `${index}`, '_available'],
-            key: ['disk', `${index}`, '_available'],
-            width: 100,
-            render: (text) => {
-              return formatSizeUnits(text);
+            {
+              title: translate('free'),
+              dataIndex: ['disk', `${index}`, '_available'],
+              key: ['disk', `${index}`, '_available'],
+              width: 100,
+              render: (text) => {
+                return formatSizeUnits(text);
+              },
             },
-          },
-          {
-            title: translate('rate_usage'),
-            dataIndex: ['disk', `${index}`, '_capacity'],
-            key: ['disk', `${index}`, '_capacity'],
-            width: 100,
-          },
-        ],
-      });
+            {
+              title: translate('rate_usage'),
+              dataIndex: ['disk', `${index}`, '_capacity'],
+              key: ['disk', `${index}`, '_capacity'],
+              width: 100,
+            },
+          ],
+        });
+      }
     });
     setDisks(array);
     mappingChar(dataSource);
   }, [dataSource]);
+
+  const onSearch = (value) => {
+    const option = {
+      page: pagination.current || 1,
+      items: pagination.pageSize || 10,
+      ...value,
+      ip4: selectedItem.ip4,
+    };
+    setOptions(option);
+  };
 
   useEffect(() => {
     if (disks.length > 0) {
@@ -198,13 +227,9 @@ export default function ProcessTable({ selectedItem }) {
         yField="value"
         name={translate('char_column_process_server')}
       />
-      <ChartColumnPercent
-        data={chartPercentData}
-        xField="date"
-        yField="value"
-        colorField="name"
-        name={translate('char_column_process_server')}
-      />
+      <ChartLine name={translate('char_disk_c')} data={chartDiskC} xField="date" yField="value" />
+      <ChartLine name={translate('char_disk_d')} data={chartDiskD} xField="date" yField="value" />
+      <SearchForm onSearch={onSearch} />
       <ProTable
         bordered={true}
         columns={columns}
@@ -213,6 +238,7 @@ export default function ProcessTable({ selectedItem }) {
         rowKey="key"
         pagination={{
           ...pagination,
+          pageSizeOptions: ['10', '50', '100', '1000'],
           showSizeChanger: true,
         }}
         filter={false}
@@ -227,3 +253,100 @@ export default function ProcessTable({ selectedItem }) {
     </Card>
   );
 }
+
+const SearchForm = ({ onSearch }) => {
+  const translate = useLanguage();
+  const { RangePicker } = DatePicker;
+  const onSubmit = (value) => {
+    onSearch(value);
+  };
+
+  return (
+    <Card title={translate('search_form')} bordered={false} style={{ width: '100%' }}>
+      <Form layout="inline" onFinish={onSubmit}>
+        <Form.Item label={translate('date')} name="created">
+          <RangePicker />
+        </Form.Item>
+        <Form.Item label={translate('time')} name="time" defaultValue="8">
+          <Select
+            defaultValue="8"
+            style={{
+              width: 120,
+            }}
+            onChange={() => {}}
+            options={time}
+          />
+        </Form.Item>
+        <Button type="primary" htmlType="submit">
+          {translate('search')}
+        </Button>
+      </Form>
+    </Card>
+  );
+};
+const time = [
+  {
+    value: '8',
+    label: '08h00',
+  },
+  {
+    value: '9',
+    label: '09h00',
+  },
+  {
+    value: '10',
+    label: '10h00',
+  },
+  {
+    value: '11',
+    label: '11h00',
+  },
+  {
+    value: '12',
+    label: '12h00',
+  },
+  {
+    value: '13',
+    label: '13h00',
+  },
+  {
+    value: '14',
+    label: '14h00',
+  },
+  {
+    value: '15',
+    label: '15h00',
+  },
+  {
+    value: '16',
+    label: '16h00',
+  },
+  {
+    value: '17',
+    label: '17h00',
+  },
+  {
+    value: '18',
+    label: '18h00',
+  },
+  {
+    value: '19',
+    label: '19h00',
+  },
+  {
+    value: '20',
+    label: '20h00',
+  },
+  {
+    value: '21',
+    label: '21h00',
+  },
+  {
+    value: '22',
+    label: '22h00',
+  },
+  {
+    value: '23',
+    label: '23h00',
+  },
+];

@@ -11,6 +11,7 @@ import {
   DatePicker,
   Form,
   Row,
+  Tag,
 } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 import { QuestionCircleOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
@@ -37,7 +38,7 @@ export default function Notification() {
   const dispatch = useDispatch();
   const [isOpen, setIsOpen] = useState(false);
   const [count, setCount] = useState(0);
-  const [items, setItems] = useState(0);
+  const [items, setItems] = useState([]);
   const { state, monitorContextAction } = useMonitorContext();
   const { isAuto, isFullScreen } = state;
   const [option, setOption] = useState({});
@@ -61,6 +62,9 @@ export default function Notification() {
       title: translate('status'),
       dataIndex: 'status',
       key: 'status',
+      render: (text) => {
+        return text == 'error' ? <Tag color="red">{text}</Tag> : <Tag color="green">{text}</Tag>;
+      },
     },
     {
       title: translate('created'),
@@ -102,7 +106,15 @@ export default function Notification() {
   useEffect(() => {
     let url = `alert/list`;
     request.get({ entity: url, options: option }).then((response) => {
-      setItems(response.result || []);
+      if (Array.isArray(response.result)) {
+        let data = response.result.map((x, index) => {
+          return {
+            key: index,
+            ...x,
+          };
+        });
+        setItems(data);
+      }
       setCount(response.pagination.count);
     });
   }, [option]);
@@ -197,7 +209,27 @@ export default function Notification() {
             </Button>
           </Form.Item>
         </Form>
-        <Table dataSource={items} columns={columns} />
+        <Table
+          dataSource={items}
+          expandable={{
+            expandedRowRender: (record) => (
+              <p
+                style={{
+                  margin: 0,
+                  padding: 10,
+                  boxSizing: 'border-box',
+                  whiteSpace: 'pre-line',
+                  backgroundColor: 'black',
+                  color: 'white',
+                }}
+              >
+                {record.ping.output}
+              </p>
+            ),
+            rowExpandable: (record) => record.status !== 'success',
+          }}
+          columns={columns}
+        />
         {/* {html} */}
       </Modal>
     </>

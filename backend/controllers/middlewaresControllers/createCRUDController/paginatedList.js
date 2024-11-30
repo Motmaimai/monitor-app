@@ -11,7 +11,8 @@ const paginatedList = async (Model, req, res) => {
       param != 'created' &&
       param != 'ups' &&
       param != 'isMobile' &&
-      param != 'isView'
+      param != 'isView' &&
+      param != 'time'
     ) {
       let value = params[param];
       if (
@@ -33,6 +34,16 @@ const paginatedList = async (Model, req, res) => {
           created: {
             $gte: startDate.toISOString(),
             $lte: endDate.toISOString(),
+          },
+        });
+      }
+    }
+    if (param == 'time') {
+      let time = params[param];
+      if (time != undefined && time != 'undefined') {
+        search.$and.push({
+          $expr: {
+            $eq: [{ $hour: '$created' }, parseInt(time) - 7], // - timezone 7
           },
         });
       }

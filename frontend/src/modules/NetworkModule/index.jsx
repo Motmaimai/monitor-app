@@ -376,7 +376,7 @@ export function TopServerMemory() {
                 <div className="item">{formatSizeUnits(data.usage)}</div>
                 <div className="item">
                   <Progress
-                    percent={(data.usage / data.total).toFixed(0)}
+                    percent={((data.usage / data.total) * 100).toFixed(0)}
                     size="small"
                     showInfo={false}
                     strokeColor={{
