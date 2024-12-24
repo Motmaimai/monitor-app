@@ -12,7 +12,8 @@ const paginatedList = async (Model, req, res) => {
       param != 'ups' &&
       param != 'isMobile' &&
       param != 'isView' &&
-      param != 'time'
+      param != 'time' &&
+      param != 'name'
     ) {
       let value = params[param];
       if (
@@ -24,6 +25,10 @@ const paginatedList = async (Model, req, res) => {
       ) {
         search.$and.push({ [param]: { $regex: new RegExp(value, 'i') } });
       }
+    }
+    if (param == 'name') {
+      let value = params[param];
+      search.$and.push({ name: value });
     }
     if (param == 'created') {
       if (Array.isArray(params[param])) {
