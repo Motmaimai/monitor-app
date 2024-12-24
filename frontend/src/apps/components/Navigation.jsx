@@ -19,6 +19,7 @@ import {
   UserOutlined,
   TableOutlined,
   DatabaseOutlined,
+  InfoOutlined,
 } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { selectCurrentAdmin } from '@/redux/auth/selectors';
@@ -156,6 +157,11 @@ function Sidebar({ collapsible }) {
           key: 'database-history',
           label: <Link to={'/database-history'}>{translate('database-history')}</Link>,
           icon: <DatabaseOutlined />,
+        },
+        {
+          key: 'database-info',
+          label: <Link to={'/database-info'}>{translate('database-info')}</Link>,
+          icon: <InfoOutlined />,
         },
       ],
     },

@@ -27,6 +27,7 @@ const commonController = require('@/controllers/appControllers/commonController'
 const alertController = require('@/controllers/appControllers/alertController');
 const tableHistoryController = require('@/controllers/appControllers/tableHistoryController');
 const databaseHistoryController = require('@/controllers/appControllers/databaseHistoryController');
+const databaseInfoController = require('@/controllers/appControllers/databaseInfoController');
 // //_________________________________ API for employees_____________________
 router
   .route('/employee/create')
@@ -474,6 +475,28 @@ router
 router
   .route('/database-history/findIp/:ip4')
   .get(hasPermission('read'), catchErrors(databaseHistoryController.findIp));
+// //_________________________________ API for database info _____________________
+router
+  .route('/database-info/create')
+  .post(hasPermission('create'), catchErrors(databaseInfoController.create));
+router
+  .route('/database-info/read/:id')
+  .get(hasPermission('read'), catchErrors(databaseInfoController.read));
+router
+  .route('/database-info/update/:id')
+  .patch(hasPermission('update'), catchErrors(databaseInfoController.update));
+router
+  .route('/database-info/delete/:id')
+  .delete(hasPermission('delete'), catchErrors(databaseInfoController.delete));
+router
+  .route('/database-info/search')
+  .get(hasPermission('read'), catchErrors(databaseInfoController.search));
+router
+  .route('/database-info/list')
+  .get(hasPermission('read'), catchErrors(databaseInfoController.list));
+router
+  .route('/database-info/filter')
+  .get(hasPermission('read'), catchErrors(databaseInfoController.filter));
 // //_________________________________ API for common _____________________
 router
   .route('/common/pingIp/:ip4')

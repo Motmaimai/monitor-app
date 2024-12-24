@@ -66,9 +66,9 @@ function SidePanelTopContent({ config, formElements }) {
   return (
     <>
       <Row style={show}>
-        {/* <Col span={13}>
+        <Col span={13}>
           <p style={{ marginBottom: "10px" }}>{labels}</p>
-        </Col> */}
+        </Col>
         <Col span={24}>
           <Button
             onClick={removeItem}

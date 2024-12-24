@@ -15,6 +15,7 @@ const switchController = require('@/controllers/appControllers/switchController'
 const nvrController = require('@/controllers/appControllers/nvrController');
 const commonController = require('@/controllers/appControllers/commonController');
 const tableHistoryController = require('@/controllers/appControllers/tableHistoryController');
+const databaseInfoController = require('@/controllers/appControllers/databaseInfoController');
 // //_________________________________ API for server _____________________
 router.route('/server/pingAll').get(catchErrors(serverController.pingAllServer));
 router.route('/server/processAll').get(catchErrors(serverController.processAll));
@@ -70,5 +71,9 @@ router
 router
   .route('/table-history/capacity-check-multi')
   .post(catchErrors(tableHistoryController.checkCapacityMulti));
+// //_________________________________ API for database info _____________________
+router
+  .route('/database-info/upsert')
+  .post(catchErrors(databaseInfoController.upsert)); 
 
 module.exports = router;

@@ -51,6 +51,7 @@ const HubMonitor = lazy(() => import('@/pages/Hub/HubMonitor'));
 
 const TableHistory = lazy(() => import('@/pages/TableHistory/index'));
 const DatabaseHistory = lazy(() => import('@/pages/DatabaseHistory/index'));
+const DatabaseInfo = lazy(() => import('@/pages/DatabaseInfo/index'));
 
 const Part = lazy(() => import('@/pages/Part'));
 const Map = lazy(() => import('@/pages/Map'));
@@ -214,6 +215,11 @@ export default function AppRouter() {
     {
       path: '/database-history',
       element: <DatabaseHistory />,
+    },
+    // Database History
+    {
+      path: '/database-info',
+      element: <DatabaseInfo />,
     },
     // NotFound
     {
