@@ -56,7 +56,6 @@ const DatabaseInfo = lazy(() => import('@/pages/DatabaseInfo/index'));
 
 const Part = lazy(() => import('@/pages/Part'));
 const Map = lazy(() => import('@/pages/Map'));
-const SoftwareCheck = lazy(() => import('@/pages/SoftwareCheck'));
 
 export default function AppRouter() {
   const currentAdmin = useSelector(selectCurrentAdmin);
@@ -200,10 +199,6 @@ export default function AppRouter() {
       element: <Map />,
     },
     {
-      path: '/software-check',
-      element: <SoftwareCheck />,
-    },
-    {
       path: '*',
       element: <NotFound />,
     },
@@ -211,10 +206,6 @@ export default function AppRouter() {
     {
       path: '/table-history',
       element: <TableHistory />,
-    },
-    {
-      path: '/table-history/by-name/:tableName',
-      element: <TableHistoryDetail />,
     },
     // Database History
     {
@@ -225,6 +216,10 @@ export default function AppRouter() {
     {
       path: '/database-info',
       element: <DatabaseInfo />,
+    },
+    {
+      path: '/database-info/table-name/:tableName',
+      element: <TableHistoryDetail />,
     },
     // NotFound
     {

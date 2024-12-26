@@ -8,6 +8,7 @@ import { generate as uniqueId } from 'shortid';
 import { Switch, Tag } from 'antd';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
+import { DeleteOutlined, EditOutlined, FilePdfOutlined } from '@ant-design/icons';
 
 export default function Ups() {
   const translate = useLanguage();
@@ -68,13 +69,35 @@ export default function Ups() {
     entity,
     ...Labels,
   };
+
   const config = {
     ...configPage,
     dataTableColumns,
     searchConfig,
     entityDisplayLabels,
   };
-  const extra = [];
+
+  const extra = [
+    {
+      label: translate('edit'),
+      key: 'edit',
+      icon: <EditOutlined />,
+    },
+    {
+      label: translate('monitor'),
+      key: 'monitor',
+      icon: <FilePdfOutlined />,
+    },
+    {
+      type: 'divider',
+    },
+    {
+      label: translate('delete'),
+      key: 'delete',
+      icon: <DeleteOutlined />,
+    },
+  ];
+
   return <UpsDataTableModule config={config} extra={extra} />;
 }
 

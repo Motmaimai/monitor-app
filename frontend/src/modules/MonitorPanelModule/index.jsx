@@ -1,12 +1,8 @@
-import { useLayoutEffect } from 'react';
-
+import { useEffect, useLayoutEffect } from 'react';
 import DataTable from './DataTable';
-
 import Delete from './DeleteItem';
-
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
-
 import { useMonitorContext } from '@/context/monitor';
 
 export default function MonitorPanel({ config, extra, headerAction, SearchForm }) {

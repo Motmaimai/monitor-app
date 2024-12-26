@@ -56,27 +56,7 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   const [searchValue, setSearchValue] = useState({});
 
   const { modal, modalCapacity, modalCapacityMulti } = monitorContextAction;
-  const items = [
-    {
-      label: translate('edit'),
-      key: 'edit',
-      icon: <EditOutlined />,
-    },
-    {
-      label: translate('monitor'),
-      key: 'monitor',
-      icon: <FilePdfOutlined />,
-    },
-    ...extra,
-    {
-      type: 'divider',
-    },
-    {
-      label: translate('delete'),
-      key: 'delete',
-      icon: <DeleteOutlined />,
-    },
-  ];
+  const items = extra;
 
   const buttons = [
     {
@@ -155,6 +135,12 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
     modal.open();
   };
 
+  const handleTableName = (record) => {
+    dispatch(monitor.currentItem({ data: record }));
+    console.log(`/${entity}/table-name/${record.tableName}`);
+    navigate(`/${entity}/table-name/${record.tableName}`);
+  };
+
   const handelExportExcel = () => {
     let columns = tableColumns.filter(function (element) {
       return element.key != 'hide' && element.key != 'action';
@@ -192,6 +178,9 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
                   break;
                 case 'history':
                   handleHistory(record);
+                  break;
+                case 'table-name':
+                  handleTableName(record);
                   break;
                 default:
                   break;

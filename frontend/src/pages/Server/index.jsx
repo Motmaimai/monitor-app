@@ -1,5 +1,4 @@
-import dayjs from 'dayjs';
-import ServerDataTableModule from '@/modules/ServerModule/TableHistoryDataTableModule';
+import ServerDataTableModule from '@/modules/ServerModule/ServerDataTableModule';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
 import { useEffect, useState } from 'react';
@@ -7,6 +6,7 @@ import { request } from '@/request';
 import { Switch, Tag } from 'antd';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
+import { DeleteOutlined, EditOutlined, FilePdfOutlined } from '@ant-design/icons';
 export default function Server() {
   const translate = useLanguage();
   const dispatch = useDispatch();
@@ -89,7 +89,29 @@ export default function Server() {
     searchConfig,
     entityDisplayLabels,
   };
-  return <ServerDataTableModule config={config} />;
+
+  const extra = [
+    {
+      label: translate('edit'),
+      key: 'edit',
+      icon: <EditOutlined />,
+    },
+    {
+      label: translate('monitor'),
+      key: 'monitor',
+      icon: <FilePdfOutlined />,
+    },
+    {
+      type: 'divider',
+    },
+    {
+      label: translate('delete'),
+      key: 'delete',
+      icon: <DeleteOutlined />,
+    },
+  ];
+
+  return <ServerDataTableModule config={config} extra={extra} />;
 }
 
 export function PingServer({ config, id }) {

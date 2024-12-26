@@ -41,9 +41,6 @@ export default function DatabaseHistory() {
           title: translate('number_row'),
           dataIndex: ['tableBefore', 'numberRow'],
           key: ['tableBefore', 'numberRow'],
-          render: (text) => {
-            return text.toFixed(0);
-          },
         },
         {
           title: translate('total_space'),
@@ -62,9 +59,6 @@ export default function DatabaseHistory() {
           title: translate('number_row'),
           dataIndex: ['tableAfter', 'numberRow'],
           key: ['tableAfter', 'numberRow'],
-          render: (text) => {
-            return text.toFixed(0);
-          },
         },
         {
           title: translate('total_space'),

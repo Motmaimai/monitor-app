@@ -295,31 +295,6 @@ export const monitor = {
         });
       }
     },
-  softwareCheck:
-    ({ entity, options }) =>
-    async (dispatch) => {
-      dispatch({
-        type: actionTypes.REQUEST_LOADING,
-        keyState: 'listAll',
-        payload: null,
-      });
-
-      let data = await request.softwareCheck({ entity, options });
-
-      if (data.success === true) {
-        dispatch({
-          type: actionTypes.LIST_ALL_ACTION,
-          keyState: 'listAll',
-          payload: data.result,
-        });
-      } else {
-        dispatch({
-          type: actionTypes.REQUEST_FAILED,
-          keyState: 'listAll',
-          payload: null,
-        });
-      }
-    },
   capacityCheck:
     ({ entity, jsonData }) =>
     async (dispatch) => {

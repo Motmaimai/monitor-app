@@ -6,6 +6,7 @@ import { request } from '@/request';
 import { Tag, Switch } from 'antd';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
+import { DeleteOutlined, EditOutlined, FilePdfOutlined } from '@ant-design/icons';
 
 export default function Hub() {
   const translate = useLanguage();
@@ -72,7 +73,29 @@ export default function Hub() {
     searchConfig,
     entityDisplayLabels,
   };
-  return <HubDataTableModule config={config} />;
+
+  const extra = [
+    {
+      label: translate('edit'),
+      key: 'edit',
+      icon: <EditOutlined />,
+    },
+    {
+      label: translate('monitor'),
+      key: 'monitor',
+      icon: <FilePdfOutlined />,
+    },
+    {
+      type: 'divider',
+    },
+    {
+      label: translate('delete'),
+      key: 'delete',
+      icon: <DeleteOutlined />,
+    },
+  ];
+
+  return <HubDataTableModule config={config} extra={extra} />;
 }
 
 export function PingSwitch({ config, id }) {

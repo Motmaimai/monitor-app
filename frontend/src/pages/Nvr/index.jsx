@@ -6,7 +6,7 @@ import { request } from '@/request';
 import { Tag, Switch, Button } from 'antd';
 import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
-import { LoginOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, FilePdfOutlined, LoginOutlined } from '@ant-design/icons';
 
 export default function Nvr() {
   const translate = useLanguage();
@@ -75,7 +75,29 @@ export default function Nvr() {
     searchConfig,
     entityDisplayLabels,
   };
-  return <NvrDataTableModule config={config} />;
+
+  const extra = [
+    {
+      label: translate('edit'),
+      key: 'edit',
+      icon: <EditOutlined />,
+    },
+    {
+      label: translate('monitor'),
+      key: 'monitor',
+      icon: <FilePdfOutlined />,
+    },
+    {
+      type: 'divider',
+    },
+    {
+      label: translate('delete'),
+      key: 'delete',
+      icon: <DeleteOutlined />,
+    },
+  ];
+
+  return <NvrDataTableModule config={config} extra={extra} />;
 }
 
 export function PingSwitch({ config, id }) {

@@ -1,6 +1,13 @@
 import TableHistoryDataTableModule from '@/modules/TableHistoryModule/TableHistoryDataTableModule';
 import useLanguage from '@/locale/useLanguage';
-import { CheckSquareOutlined, FileExcelOutlined, HistoryOutlined } from '@ant-design/icons';
+import {
+  CheckSquareOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  FileExcelOutlined,
+  FilePdfOutlined,
+  HistoryOutlined,
+} from '@ant-design/icons';
 import { formatSizeUnits } from '@/utils/helpers';
 export default function TableHistory() {
   const translate = useLanguage();
@@ -75,11 +82,33 @@ export default function TableHistory() {
     entity,
     ...Labels,
   };
+
   const config = {
     ...configPage,
     dataTableColumns,
     searchConfig,
     entityDisplayLabels,
   };
-  return <TableHistoryDataTableModule config={config} headerAction={headerAction} />;
+
+  const extra = [
+    {
+      label: translate('edit'),
+      key: 'edit',
+      icon: <EditOutlined />,
+    },
+    {
+      label: translate('monitor'),
+      key: 'monitor',
+      icon: <FilePdfOutlined />,
+    },
+    {
+      type: 'divider',
+    },
+    {
+      label: translate('delete'),
+      key: 'delete',
+      icon: <DeleteOutlined />,
+    },
+  ];
+  return <TableHistoryDataTableModule config={config} headerAction={headerAction} extra={extra} />;
 }

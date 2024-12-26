@@ -73,7 +73,6 @@ export default function DetailTableHistoryModule({ config }) {
         value: parseInt(element.numberRow),
       });
     });
-    console.log('array : ', array);
 
     setChartData(array);
   };

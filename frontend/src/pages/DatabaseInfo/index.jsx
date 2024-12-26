@@ -1,9 +1,9 @@
 import React from 'react';
 
 import useLanguage from '@/locale/useLanguage';
-import CrudModule from '@/modules/CrudModule/CrudModule';
-import DatabaseInfoForm from '@/forms/DatabaseInfoForm';
 import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
+import DatabaseInfoDataTableModule from '@/modules/DatabaseInfoModule/DatabaseInfoDataTableModule';
+import { HistoryOutlined } from '@ant-design/icons';
 export default function DatabaseInfo() {
   const translate = useLanguage();
   const entity = 'database-info';
@@ -33,9 +33,6 @@ export default function DatabaseInfo() {
       title: translate('numberRow'),
       dataIndex: 'numberRow',
       key: 'numberRow',
-      render: (text) => {
-        return text.toFixed(0);
-      },
     },
     {
       title: translate('totalSpace'),
@@ -70,7 +67,7 @@ export default function DatabaseInfo() {
     CREATE_ENTITY: translate('save'),
     UPDATE_ENTITY: translate('update'),
   };
-
+  const headerAction = [];
   const configPage = {
     entity,
     ...Labels,
@@ -82,11 +79,14 @@ export default function DatabaseInfo() {
     searchConfig,
     entityDisplayLabels,
   };
-  return (
-    <CrudModule
-      createForm={<DatabaseInfoForm />}
-      updateForm={<DatabaseInfoForm isUpdateForm={true} />}
-      config={config}
-    />
-  );
+
+  const extra = [
+    {
+      label: translate('history'),
+      key: 'table-name',
+      icon: <HistoryOutlined />,
+    },
+  ];
+
+  return <DatabaseInfoDataTableModule config={config} extra={extra} headerAction={headerAction} />;
 }

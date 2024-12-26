@@ -178,19 +178,6 @@ const request = {
       return errorHandler(error);
     }
   },
-  softwareCheck: async ({ entity }) => {
-    try {
-      const response = await axios.get(entity + '/listAll');
-
-      successHandler(response, {
-        notifyOnSuccess: false,
-        notifyOnFailed: false,
-      });
-      return response.data;
-    } catch (error) {
-      return errorHandler(error);
-    }
-  },
   capacityCheck: async ({ entity, jsonData }) => {
     try {
       const response = await axios.post(entity + '/capacity-check', jsonData);
