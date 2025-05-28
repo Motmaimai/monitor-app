@@ -114,7 +114,7 @@ export default function Server() {
   return <ServerDataTableModule config={config} extra={extra} />;
 }
 
-export function PingServer({ config, id }) {
+function PingServer({ config, id }) {
   const translate = useLanguage();
   const [pingServer, setPingServer] = useState(null);
 

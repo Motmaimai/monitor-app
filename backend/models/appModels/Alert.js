@@ -27,6 +27,16 @@ const alertSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  expiry: {
+    type: Date,
+    default: Date.now,
+    expires: 60 * 60 * 24 * 30, // 30 days
+  },
 });
+
+alertSchema.index(
+  { expiry: 1 },
+  { expireAfterSeconds: 60 * 60 * 24 * 30 } // TTL in seconds, adjust as necessary
+);
 
 module.exports = mongoose.model('Alert', alertSchema);

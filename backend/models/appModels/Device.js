@@ -18,10 +18,6 @@ const deviceSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
-  status: {
-    type: Boolean,
-    default: true,
-  },
   updated: {
     type: Date,
     default: Date.now,
