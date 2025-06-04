@@ -1,14 +1,24 @@
+
+.whiteBox {
+  background: #001529;
+  border-radius: 6px;
+  width: 100%;
+  min-height: 100px;
+  overflow: hidden;
+  transition: all 0.3s ease-in-out;
+}
+
 .ant-layout {
-  background: #f9fafc !important;
+  background: #001529 !important;
 }
 .site-layout .site-layout-background {
-  background: #fff;
+  background: #001529;
 }
 [data-theme='dark'] .site-layout .site-layout-background {
-  background: #141414;
+  background: #001529;
 }
 .ant-layout-sider-trigger {
-  background: #fff;
+  background: #001529;
   border-top: 1px solid #edf0f5;
   border-right: 1px solid #edf0f5;
   color: #4f5d75;
@@ -106,4 +116,35 @@ h6 {
   .App-logo {
     animation: App-logo-spin infinite 20s linear;
   }
+}
+
+.ant-table-container,
+.ant-tree ,
+.ant-card ,
+.ant-layout-footer{
+  background: #001529;
+  color: #fff;
+}
+
+
+.ant-table-wrapper .ant-table-thead >tr>th, .ant-table-wrapper .ant-table-thead >tr>td{  
+  background: #4d4d4d;
+  color: #fff;
+}
+td:hover{
+  background-color: #1b1b1b;
+  color: #fff;
+}
+
+.ant-card-head-title{  
+  color: #fff;
+}
+
+.ant-switch.ant-switch-checked,
+.ant-menu-dark.ant-menu-horizontal >.ant-menu-item-selected, .ant-menu-dark>.ant-menu.ant-menu-horizontal >.ant-menu-item-selected, .ant-menu-dark.ant-menu-horizontal >.ant-menu-submenu-selected, .ant-menu-dark>.ant-menu.ant-menu-horizontal >.ant-menu-submenu-selected {
+  background: #4d4d4d;
+  color: #fff;
+}
+.ant-progress.ant-progress-circle .ant-progress-text {  
+  color: #fff;
 }

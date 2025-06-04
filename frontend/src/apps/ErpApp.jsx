@@ -37,7 +37,7 @@ export default function ErpCrmApp() {
             textAlign: 'center',
           }}
         >
-          Monitor System ©{new Date().getFullYear()} Created by IT TEAM MCNext
+          Monitor System ©{new Date().getFullYear()} Created by IT TEAM MCNEX
         </Footer>
       </Layout>
     </MonitorContextProvider>
