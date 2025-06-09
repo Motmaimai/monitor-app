@@ -8,7 +8,6 @@ import { useDispatch } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 
 import image from '../../../style/images/device/hub.png';
-import AlertHistory from '@/components/AlertHistory';
 
 export default function MonitorHubItem({ config, selectedItem }) {
   const translate = useLanguage();
@@ -27,7 +26,7 @@ export default function MonitorHubItem({ config, selectedItem }) {
       bordered={false}
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >
-      <Row>
+      <Row gutter={[12, 0]}>
         <Col className="gutter-row" span={12}>
           <Image width="100%" src={image} />
           <div className="hub-info">
@@ -61,9 +60,6 @@ export default function MonitorHubItem({ config, selectedItem }) {
         </Col>
         <Col className="gutter-row" span={12}>
           <CardPing ip4={selectedItem.ip4} />
-        </Col>
-        <Col span={24}>
-          <AlertHistory ip4={selectedItem.ip4} />;
         </Col>
       </Row>
     </Card>

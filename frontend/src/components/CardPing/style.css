@@ -8,6 +8,7 @@
   display: flex;
   flex-wrap: wrap;
 }
+
 .time-group .w-50 {
   width: 50%;
 }

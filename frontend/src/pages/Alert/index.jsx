@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import useLanguage from '@/locale/useLanguage';
 import CrudModule from '@/modules/CrudModule/CrudModule';
@@ -6,10 +6,6 @@ import AlertForm from '@/forms/AlertForm';
 import { Switch, Tag } from 'antd';
 import { monitor } from '@/redux/monitor/actions';
 import { useDispatch } from 'react-redux';
-import { Area, Column } from '@ant-design/plots';
-import { request } from '@/request';
-import { formatDatetime } from '@/utils/helpers';
-import { generate as uniqueId } from 'shortid';
 
 export default function Alert() {
   const translate = useLanguage();
@@ -29,13 +25,6 @@ export default function Alert() {
       dataIndex: 'ip4',
     },
     {
-      title: translate('status'),
-      key: 'hide',
-      render: (_, record) => {
-        return <PingDevice key={uniqueId()} config={config} id={record._id} />;
-      },
-    },
-    {
       title: translate('type'),
       dataIndex: 'type',
       render: (text) => {
@@ -43,10 +32,14 @@ export default function Alert() {
       },
     },
     {
-      title: translate('response_time'),
-      dataIndex: 'response_time',
-      render: (_, record) => {
-        return <PingChart ip4={record.ip4} />;
+      title: translate('status'),
+      dataIndex: 'status',
+      render: (text) => {
+        return text ? (
+          <Tag color="green">{translate('is_alive')}</Tag>
+        ) : (
+          <Tag color="red">{translate('is_dead')}</Tag>
+        );
       },
     },
     {
@@ -100,53 +93,4 @@ export default function Alert() {
       config={config}
     />
   );
-}
-
-function PingChart({ ip4 }) {
-  const [chart, setChart] = useState([]);
-
-  let url = `alert/list?ip4=${ip4}&items=100`;
-  request.get({ entity: url }).then((response) => {
-    setChart(
-      response.result.map((v, i) => {
-        return {
-          date: formatDatetime(v.created),
-          time: v.ping.time === 'unknown' ? null : v.ping.time,
-        };
-      })
-    );
-  });
-  const config = {
-    data: chart,
-    xField: 'date',
-    yField: 'time',
-    height: 200,
-    width: 800,
-    title: {
-      visible: true,
-    },
-  };
-
-  return <Area {...config} />;
-}
-
-function PingDevice({ id }) {
-  const translate = useLanguage();
-  const [pingDevice, setPingDevice] = useState(null);
-
-  const dispatcher = () => {
-    let url = `device/ping/${id}`;
-    request.get({ entity: url }).then((response) => {
-      if (response.result) {
-        setPingDevice(<Tag color="green">{translate('is_alive')}</Tag>);
-      } else {
-        setPingDevice(<Tag color="red">{translate('is_dead')}</Tag>);
-      }
-    });
-  };
-  useEffect(() => {
-    dispatcher();
-  }, [id]);
-
-  return <div>{pingDevice}</div>;
 }
