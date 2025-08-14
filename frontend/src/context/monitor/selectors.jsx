@@ -12,6 +12,9 @@ const contextSelectors = (state) => {
     isAuto: () => {
       return state.isAuto;
     },
+    isLight: () => {
+      return state.isLight;
+    },
     isFullScreen: () => {
       return state.isFullScreen;
     },

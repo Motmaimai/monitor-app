@@ -7,7 +7,7 @@ import { FullscreenOutlined } from '@ant-design/icons';
 export default function NoteHeader() {
   const translate = useLanguage();
   const { monitorContextAction } = useMonitorContext();
-  const { isAuto, isFullScreen } = monitorContextAction;
+  const { isAuto, isFullScreen, isLight } = monitorContextAction;
   const handIsAuto = (checked) => {
     if (checked) {
       isAuto.start();
@@ -16,6 +16,13 @@ export default function NoteHeader() {
     }
   };
 
+  const handSwitchTheme = (checked) => {
+    if (checked) {
+      isLight.start();
+    } else {
+      isLight.stop();
+    }
+  };
   const handIsFullScreen = () => {
     isFullScreen.start();
   };
@@ -50,6 +57,12 @@ export default function NoteHeader() {
               unCheckedChildren={translate('not_auto')}
               onChange={handIsAuto}
               defaultChecked={isAuto}
+            />
+            <Switch
+              checkedChildren={translate('light')}
+              unCheckedChildren={translate('dark')}
+              onChange={handSwitchTheme}
+              defaultChecked={isLight}
             />
             <Button
               type="dashed"

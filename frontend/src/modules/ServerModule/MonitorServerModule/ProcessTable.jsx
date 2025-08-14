@@ -1,4 +1,4 @@
-import { Button, Card, Col, DatePicker, Form, Row, Select, Table } from 'antd';
+import { Button, Card, Col, DatePicker, Form, Row, Select, Table, Tag } from 'antd';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { generate as uniqueId } from 'shortid';
@@ -17,6 +17,7 @@ import { monitor } from '@/redux/monitor/actions';
 import { ProTable } from '@ant-design/pro-components';
 import { selectHistoryItems } from '@/redux/monitor/selectors';
 import ChartLine from '@/modules/ChartModule/Line';
+import { isArray } from '@ant-design/plots/es/core/utils';
 
 export default function ProcessTable({ selectedItem }) {
   const translate = useLanguage();
@@ -29,6 +30,9 @@ export default function ProcessTable({ selectedItem }) {
   const [chartData, setChartData] = useState([]);
   const [chartDiskD, setChartDiskD] = useState([]);
   const [chartDiskC, setChartDiskC] = useState([]);
+  const [chartLineHtml, setChartLineHtml] = useState([]);
+  const [chartLineData, setChartLineData] = useState([]);
+
   const [disks, setDisks] = useState([]);
   const [columns, setColumns] = useState([]);
 
@@ -69,9 +73,10 @@ export default function ProcessTable({ selectedItem }) {
 
   const mappingChar = (data) => {
     let array = [];
+    let arrayDisk = [];
     let arrayDiskD = [];
     let arrayDiskC = [];
-    data.forEach((element) => {
+    data.forEach((element, index) => {
       array.push(
         {
           name: 'cpu',
@@ -85,6 +90,20 @@ export default function ProcessTable({ selectedItem }) {
         }
       );
 
+      if (isArray(element.disk)) {
+        let disks = element.disk;
+
+        disks.forEach((disk, i) => {
+          if (index === 0) {
+            arrayDisk[i] = [];
+          }
+          arrayDisk[i].push({
+            date: formatDatetime(element.created),
+            value: parseInt(disk._capacity.replace('%')),
+          });
+        });
+      }
+
       arrayDiskC.push({
         date: formatDatetime(element.created),
         value: parseInt(element.disk[0]._capacity.replace('%')),
@@ -94,6 +113,8 @@ export default function ProcessTable({ selectedItem }) {
         value: parseInt(element.disk[1]._capacity.replace('%')),
       });
     });
+    setChartLineData(arrayDisk);
+
     setChartDiskD(arrayDiskD);
     setChartDiskC(arrayDiskC);
     setChartData(array);
@@ -185,6 +206,30 @@ export default function ProcessTable({ selectedItem }) {
               key: ['disk', `${index}`, '_capacity'],
               width: 100,
             },
+            {
+              title: translate('status'),
+              dataIndex: 'status',
+              key: 'status',
+              width: 100,
+              render: (_, record, i) => {
+                let status = 'up';
+                let after = record;
+                let between = 0;
+                if (i < dataSource.length - 1) {
+                  let before = dataSource[i + 1];
+                  if (after.disk[index]._used < before.disk[index]._used) {
+                    status = 'down';
+                  }
+                  between = after.disk[index]._used - before.disk[index]._used;
+                }
+
+                return status === 'up' ? (
+                  <Tag color="green">up {formatSizeUnits(Math.abs(between))}</Tag>
+                ) : (
+                  <Tag color="red">down {formatSizeUnits(Math.abs(between))}</Tag>
+                );
+              },
+            },
           ],
         });
       }
@@ -227,8 +272,15 @@ export default function ProcessTable({ selectedItem }) {
         yField="value"
         name={translate('char_column_process_server')}
       />
-      <ChartLine name={translate('char_disk_c')} data={chartDiskC} xField="date" yField="value" />
-      <ChartLine name={translate('char_disk_d')} data={chartDiskD} xField="date" yField="value" />
+      {chartLineData.map((line, index) => (
+        <ChartLine
+          key={index}
+          name={translate(`char_disk_${index + 1}`)}
+          data={line}
+          xField="date"
+          yField="value"
+        />
+      ))}
       <SearchForm onSearch={onSearch} />
       <ProTable
         bordered={true}

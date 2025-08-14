@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 
 import { useSelector } from 'react-redux';
 import { selectAuth } from '@/redux/auth/selectors';
@@ -6,6 +6,7 @@ import { AppContextProvider } from '@/context/appContext';
 import PageLoader from '@/components/PageLoader';
 import Localization from '@/locale/Localization';
 import AuthRouter from '@/router/AuthRouter';
+import { useMonitorContext } from '@/context/monitor';
 
 const ErpApp = lazy(() => import('./ErpApp'));
 

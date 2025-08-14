@@ -100,9 +100,13 @@ main > .container {
 }
 .note-layout .group {
   display: flex;
-  width: 150px;
+  width: 250px;
   margin: 0 auto;
   align-items: center;
+}
+.note-layout .group button {
+  margin-left: 10px;
+  margin-right: 10px;
 }
 .note-layout .group .list-note-point {
   display: flex;
@@ -127,7 +131,7 @@ main > .container {
   background-color: red;
 }
 .note-layout .note-right {
-  width: 710px;
+  width: 760px;
   float: right;
   display: flex;
 }

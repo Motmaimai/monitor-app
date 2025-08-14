@@ -74,6 +74,14 @@ const contextActions = (dispatch) => {
         dispatch({ type: actionTypes.STOP_IS_AUTO });
       },
     },
+    isLight: {
+      start: () => {
+        dispatch({ type: actionTypes.START_IS_LIGHT });
+      },
+      stop: () => {
+        dispatch({ type: actionTypes.STOP_IS_LIGHT });
+      },
+    },
     isFullScreen: {
       start: () => {
         dispatch({ type: actionTypes.START_IS_FULL_SCREEN });

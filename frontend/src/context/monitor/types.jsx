@@ -20,5 +20,8 @@ export const COLLAPSE_PANEL = 'COLLAPSE_PANEL';
 export const START_IS_AUTO = 'START_IS_AUTO';
 export const STOP_IS_AUTO = 'STOP_IS_AUTO';
 
+export const START_IS_LIGHT = 'START_IS_LIGHT';
+export const STOP_IS_LIGHT = 'STOP_IS_LIGHT';
+
 export const START_IS_FULL_SCREEN = 'START_IS_FULL_SCREEN';
 export const STOP_IS_FULL_SCREEN = 'STOP_IS_FULL_SCREEN';

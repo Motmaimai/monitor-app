@@ -37,6 +37,7 @@ export const initialState = {
   last: null,
   isAuto: true,
   isFullScreen: false,
+  isLight: true,
 };
 
 export function contextReducer(state, action) {
@@ -108,6 +109,10 @@ export function contextReducer(state, action) {
       return { ...state, isAuto: true };
     case actionTypes.STOP_IS_AUTO:
       return { ...state, isAuto: false };
+    case actionTypes.START_IS_LIGHT:
+      return { ...state, isLight: true };
+    case actionTypes.STOP_IS_LIGHT:
+      return { ...state, isLight: false };
     case actionTypes.START_IS_FULL_SCREEN:
       return { ...state, isFullScreen: true };
     case actionTypes.STOP_IS_FULL_SCREEN:
