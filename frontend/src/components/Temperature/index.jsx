@@ -9,7 +9,7 @@ import image_1 from '../../style/images/temperature/case-1.png';
 import image_2 from '../../style/images/temperature/case-2.png';
 import image_3 from '../../style/images/temperature/case-3.png';
 
-export function Temperature({ x, y, id, number = 0, isAuto = true }) {
+export function Temperature({ x, y, id, number = 0, isAuto = true, ip }) {
   const [temperature, setTemperature] = useState(0);
 
   useEffect(() => {
@@ -45,14 +45,17 @@ export function Temperature({ x, y, id, number = 0, isAuto = true }) {
 
   return (
     <Group>
-      <Image
-        x={x}
-        y={y}
-        width={40}
-        height={60}
-        src={temperature == 0 ? image_1 : temperature < 27 ? image_2 : image_3}
-      />
-      <Text x={x + 45} y={y + 55} text={stringConnect(temperature)} />
+      <div className="temperature">
+        <Text x={x + 45} y={y + 25} text={`IP : ${ip}`} />
+        <Image
+          x={x}
+          y={y}
+          width={40}
+          height={60}
+          src={temperature == 0 ? image_1 : temperature < 27 ? image_2 : image_3}
+        />
+        <Text x={x + 45} y={y + 55} text={stringConnect(temperature)} />
+      </div>
     </Group>
   );
 }

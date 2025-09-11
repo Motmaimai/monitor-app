@@ -1,65 +1,126 @@
 import React, { useState, useEffect } from 'react';
-import { Alert, Col, Row, Tabs } from 'antd';
+import { Card, Col, Row, Table, Tag } from 'antd';
 import { request } from '@/request';
 import useLanguage from '@/locale/useLanguage';
+import { Area } from '@ant-design/plots';
+import './style.css';
 import { formatDatetime } from '@/utils/helpers';
 
 const AlertHistory = ({ ip4 }) => {
   const translate = useLanguage();
-  const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [chart, setChart] = useState([]);
+  const [dataSource, setDataSource] = useState([]);
+
+  const config = {
+    data: chart,
+    xField: 'date',
+    yField: 'time',
+    style: {
+      fill: 'linear-gradient(-90deg, white 0%, darkgreen 100%)',
+    },
+    axis: {
+      y: { labelFormatter: '~s' },
+    },
+    line: {
+      style: {
+        stroke: 'darkgreen',
+        strokeWidth: 2,
+      },
+    },
+  };
 
   const getLog = () => {
     setLoading(true);
-    let url = `alert/findIp/${ip4}`;
+    let url = `alert/findIp/${ip4}?items=1440&page=1`;
     request.get({ entity: url }).then((response) => {
-      setLogs(response.result || []);
+      setChart(
+        response.result.map((v, i) => {
+          return {
+            date: formatDatetime(v.created),
+            time: v.ping.time === 'unknown' ? null : v.ping.time,
+          };
+        })
+      );
+      setDataSource(
+        response.result.map((v, i) => {
+          return {
+            key: i,
+            status: v.status,
+            date: v.created,
+            time: v.ping.time,
+            message: v.ping.output,
+          };
+        })
+      );
+
       setLoading(false);
     });
   };
+
+  const columns = [
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      render: (text) => {
+        return <Tag color={text == 'success' ? 'green' : 'red'}>{text.toUpperCase()}</Tag>;
+      },
+    },
+    {
+      title: 'date',
+      dataIndex: 'date',
+      key: 'date',
+      render: (text) => {
+        return formatDatetime(text);
+      },
+    },
+    {
+      title: 'time',
+      dataIndex: 'time',
+      key: 'time',
+    },
+  ];
 
   useEffect(() => {
     getLog();
   }, [ip4]);
 
-  const items = [
-    {
-      key: '1',
-      label: translate('log'),
-      children: <Log logs={logs} />,
-    },
-  ];
-
   return (
     <>
       <Row>
         <Col span={24}>
-          <Tabs loading={loading} defaultActiveKey="1" items={items} />
+          <Card loading={loading} title={translate('response_times')}>
+            <Area {...config} />
+          </Card>
+        </Col>
+        <Col span={24}>
+          <Card loading={loading} title={translate('response_times')}>
+            <Table
+              dataSource={dataSource}
+              columns={columns}
+              expandable={{
+                expandedRowRender: (record) => (
+                  <p
+                    style={{
+                      margin: 0,
+                      padding: 10,
+                      boxSizing: 'border-box',
+                      whiteSpace: 'pre-line',
+                      backgroundColor: 'black',
+                      color: 'white',
+                    }}
+                  >
+                    {record.message}
+                  </p>
+                ),
+              }}
+            />
+          </Card>
         </Col>
       </Row>
     </>
   );
-};
-
-const Log = ({ logs }) => {
-  const translate = useLanguage();
-  const html = [];
-  logs.forEach((log) => {
-    let message = `${log.status.toUpperCase()} : ${formatDatetime(log.created)}`;
-    let description = `Status : ${log.status}
-     ${log.ping.output} 
-    `;
-    html.push(
-      <Alert
-        className="break-spaces alert-history"
-        message={message}
-        description={description}
-        type={log.status}
-        showIcon
-      />
-    );
-  });
-  return <div className="list-alert-history">{html}</div>;
 };
 
 export default AlertHistory;

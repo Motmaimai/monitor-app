@@ -37,7 +37,7 @@ const NvrInfo = ({ ip4 }) => {
 
   const getLog = () => {
     setLoading(true);
-    let url = `alert/findIp/${ip4}`;
+    let url = `alert/findIp/${ip4}?items=1440&page=1`;
     request.get({ entity: url }).then((response) => {
       setLogs(response.result || []);
       setLoading(false);

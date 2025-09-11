@@ -2,11 +2,18 @@ const mongoose = require('mongoose');
 const Model = mongoose.model('Alert');
 
 const findIp = async (req, res) => {
+  const page = req.query.page || 1;
+  const limit = parseInt(req.query.items) || 1000;
+  const skip = page * limit - limit;
+
   try {
     // Find document by id
-    const result = await Model.find({ ip4: req.params.ip4, removed: false }).sort({
-      created: 'desc',
-    });
+    const result = await Model.find({ ip4: req.params.ip4, removed: false })
+      .skip(skip)
+      .limit(limit)
+      .sort({
+        created: 'desc',
+      });
     // If no results found, return document not found
     if (!result) {
       return res.status(404).json({

@@ -10,7 +10,7 @@ import {
   formatTime,
 } from '@/utils/helpers';
 import ChartColumn from '@/modules/ChartModule/Column';
-import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
+import { ArrowDownOutlined, ArrowUpOutlined, FileExcelOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
 import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
@@ -28,9 +28,6 @@ export default function ProcessTable({ selectedItem }) {
   const { pagination, items: dataSource } = listResult;
   const [options, setOptions] = useState();
   const [chartData, setChartData] = useState([]);
-  const [chartDiskD, setChartDiskD] = useState([]);
-  const [chartDiskC, setChartDiskC] = useState([]);
-  const [chartLineHtml, setChartLineHtml] = useState([]);
   const [chartLineData, setChartLineData] = useState([]);
 
   const [disks, setDisks] = useState([]);
@@ -114,9 +111,6 @@ export default function ProcessTable({ selectedItem }) {
       });
     });
     setChartLineData(arrayDisk);
-
-    setChartDiskD(arrayDiskD);
-    setChartDiskC(arrayDiskC);
     setChartData(array);
   };
 
@@ -224,9 +218,13 @@ export default function ProcessTable({ selectedItem }) {
                 }
 
                 return status === 'up' ? (
-                  <Tag color="green">up {formatSizeUnits(Math.abs(between))}</Tag>
+                  <Tag color="green">
+                    <ArrowUpOutlined /> {formatSizeUnits(Math.abs(between))}
+                  </Tag>
                 ) : (
-                  <Tag color="red">down {formatSizeUnits(Math.abs(between))}</Tag>
+                  <Tag color="red">
+                    <ArrowDownOutlined /> {formatSizeUnits(Math.abs(between))}
+                  </Tag>
                 );
               },
             },

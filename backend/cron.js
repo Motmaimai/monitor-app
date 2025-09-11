@@ -9,7 +9,7 @@ const snmp = require('net-snmp');
 const ping = require('ping');
 
 exports.taskMonitorUps = cron.schedule(
-  '0 8 * * *',
+  '0 * * * *',
   () => {
     console.log('Start Job');
     upsHistorySchema();
