@@ -105,44 +105,23 @@ const alertSchema = async () => {
         timeout: 10,
       })
       .then(async function (data) {
-        let status = item.status;
-        if (!data.alive && status) {
-          await Alert({
-            ip4: item.ip4,
-            type: item.type,
-            ping: data,
-            status: data.alive ? 'success' : 'error',
-            device: item._id,
-          }).save();
+        // let status = item.status;
+        await Alert({
+          ip4: item.ip4,
+          type: item.type,
+          ping: data,
+          status: data.alive ? 'success' : 'error',
+          device: item._id,
+        }).save();
 
-          await Device.findOneAndUpdate(
-            { _id: item._id, removed: false },
-            { status: false },
-            {
-              new: true, // return the new result instead of the old one
-              runValidators: true,
-            }
-          ).exec();
-        } else {
-          if (data.alive && !status) {
-            await Alert({
-              ip4: item.ip4,
-              type: item.type,
-              ping: data,
-              status: data.alive ? 'success' : 'error',
-              device: item._id,
-            }).save();
-
-            await Device.findOneAndUpdate(
-              { _id: item._id, removed: false },
-              { status: true },
-              {
-                new: true, // return the new result instead of the old one
-                runValidators: true,
-              }
-            ).exec();
-          }
-        }
+        // await Device.findOneAndUpdate(
+        //   { _id: item._id, removed: false },
+        //   { status: false },
+        //   {
+        //     new: true, // return the new result instead of the old one
+        //     runValidators: true,
+        //   }
+        // ).exec();
       });
   });
 };
