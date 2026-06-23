@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout, Menu, Avatar, Dropdown } from 'antd';
-import { DashboardOutlined, SlidersOutlined, WindowsOutlined } from '@ant-design/icons';
+import {
+  DashboardOutlined,
+  DatabaseOutlined,
+  SlidersOutlined,
+  WindowsOutlined,
+  VideoCameraOutlined
+} from '@ant-design/icons';
 
 import useLanguage from '@/locale/useLanguage';
 import NoteHeader from './NoteHeader';
@@ -28,6 +34,16 @@ export default function HeaderContent() {
       key: 'devices',
       icon: <WindowsOutlined />,
       label: <Link to={'/device'}>{translate('Devices')}</Link>,
+    },
+    {
+      key: 'database',
+      icon: <DatabaseOutlined />,
+      label: <Link to={'/database'}>{translate('Database')}</Link>,
+    },
+    {
+      key: 'cctv',
+      icon: <VideoCameraOutlined />,
+      label: <Link to={'/cctv'}>{translate('Cctv')}</Link>,
     },
   ];
   return (

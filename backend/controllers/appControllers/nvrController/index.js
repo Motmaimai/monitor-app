@@ -9,6 +9,8 @@ const channel = require('./channel');
 const mobilePingAllNvr = require('./mobile/pingAll');
 const mobileChannel = require('./mobile/channel');
 const mobileDeviceInfo = require('./mobile/deviceInfo');
+const allChannel = require('./allChannel');
+const logSearch = require('./logSearch');
 
 methods.countPart = countPart;
 methods.ping = pingNvr;
@@ -16,6 +18,8 @@ methods.pingAllNvr = pingAllNvr;
 methods.findIp = findIp;
 methods.deviceInfo = deviceInfo;
 methods.channel = channel;
+methods.allChannel = allChannel;
+methods.logSearch = logSearch;
 
 methods.mobilePingAllNvr = mobilePingAllNvr;
 methods.mobileChannel = mobileChannel;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Alert, Col, List, Row, Table, Tabs, Tag, Typography } from 'antd';
+import { Alert, Button, Col, DatePicker, List, Row, Space, Table, Tabs, Tag, Typography } from 'antd';
 import { request } from '@/request';
 import useLanguage from '@/locale/useLanguage';
 import { formatDatetime } from '@/utils/helpers';
@@ -43,10 +43,20 @@ const NvrInfo = ({ ip4 }) => {
       setLoading(false);
     });
   };
+
+  const getLogSearch = () => {
+    setLoading(true);
+    let url = `nvr/logSearch/${ip4}`;
+    request.get({ entity: url }).then((response) => {
+      console.log(response);
+    });
+  };
+
   useEffect(() => {
     getDeviceInfo();
     getChannel();
     getLog();
+    getLogSearch();
   }, [ip4]);
 
   useEffect(() => {
@@ -63,6 +73,11 @@ const NvrInfo = ({ ip4 }) => {
       key: '2',
       label: translate('channel'),
       children: <Channel channel={channel} />,
+    },
+    {
+      key: '4',
+      label: 'Nhật ký hệ thống',
+      children: <LogSearchTable ip4={ip4} />,
     },
     {
       key: '3',
@@ -102,8 +117,6 @@ const NvrInfo = ({ ip4 }) => {
 };
 
 const Info = ({ deviceInfo }) => {
-  const translate = useLanguage();
-
   return (
     <List
       size="small"
@@ -173,6 +186,87 @@ const Log = ({ logs }) => {
     );
   });
   return <div className="list-alert-history">{html}</div>;
+};
+
+const LogSearchTable = ({ ip4 }) => {
+  const [logSearchData, setLogSearchData] = useState([]);
+  const [searchDates, setSearchDates] = useState([null, null]);
+  const [loading, setLoading] = useState(false);
+
+  const handleLogSearch = () => {
+    if (!searchDates[0] || !searchDates[1]) return;
+    
+    setLoading(true);
+    const [start, end] = searchDates;
+    // Gọi API với format ISO để backend xử lý đúng
+    const url = `nvr/logSearch/${ip4}?startTime=${start.toISOString()}&endTime=${end.toISOString()}`;
+    
+    request.get({ entity: url }).then((response) => {
+      setLogSearchData(response.result || []);
+      setLoading(false);
+    }).catch(() => setLoading(false));
+  };
+
+  const columns = [
+    {
+      title: 'Thời gian',
+      dataIndex: 'time',
+      key: 'time',
+      width: 180,
+      render: (text) => <span style={{ fontFamily: 'monospace' }}>{formatDatetime(text)}</span>,
+    },
+    {
+      title: 'Loại',
+      dataIndex: 'type',
+      key: 'type',
+      render: (type) => {
+        // Tô màu dựa trên loại log
+        let color = type === 'Báo động' ? 'volcano' : 'blue';
+        return <Tag color={color}>{type.toUpperCase()}</Tag>;
+      }
+    },
+    {
+      title: 'Nội dung',
+      dataIndex: 'subType',
+      key: 'subType',
+      render: (subType) => {
+        // Nhấn mạnh các từ khóa quan trọng
+        let color = subType.includes('Bắt đầu') ? 'green' : (subType.includes('Dừng') ? 'red' : 'default');
+        return <Tag color={color}>{subType}</Tag>;
+      }
+    },
+    {
+      title: 'Kênh',
+      dataIndex: 'channel',
+      key: 'channel',
+      // Thêm logic filter ở đây
+      filters: [...new Set(logSearchData.map(log => log.channel).filter(c => c !== ""))].map(c => ({
+        text: c,
+        value: c,
+      })),
+      onFilter: (value, record) => record.channel === value,
+      render: (channel) => (
+        channel ? <Tag color="cyan">{channel}</Tag> : <span style={{ color: '#ccc' }}>-</span>
+      )
+    }
+  ];
+
+  return (
+    <div>
+      <Space style={{ marginBottom: 16 }}>
+        <DatePicker.RangePicker showTime onChange={setSearchDates} />
+        <Button type="primary" onClick={handleLogSearch} loading={loading}>
+          Tìm kiếm
+        </Button>
+      </Space>
+      <Table 
+        size="small" 
+        dataSource={logSearchData} 
+        columns={columns} 
+        rowKey={(record, index) => index}
+      />
+    </div>
+  );
 };
 
 export default NvrInfo;

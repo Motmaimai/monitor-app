@@ -39,6 +39,13 @@ const tableHistorySchema = new mongoose.Schema({
     default: Date.now,
   },
 });
-
+tableHistorySchema.index(
+  {
+    created: -1,
+  },
+  {
+    name: 'idx_table_history_created',
+  }
+);
 tableHistorySchema.plugin(require('mongoose-autopopulate'));
 module.exports = mongoose.model('TableHistory', tableHistorySchema);

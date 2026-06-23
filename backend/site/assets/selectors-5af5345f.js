@@ -1,0 +1,1 @@
+import{b3 as s}from"./IdurarOs-7d933606.js";const n=t=>t.settings,e=s([n],t=>t.result);s([e],t=>t.money_format_settings);s([e],t=>t.app_settings);s([e],t=>t.finance_settings);s([e],t=>t.crm_settings);s([e],t=>t.company_settings);export{n as s};

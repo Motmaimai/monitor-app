@@ -174,9 +174,6 @@ main > .container {
 .cpu-used .item {
   width: 100%;
 }
-.map-canvas {
-  overflow-x: scroll;
-}
 /* width */
 ::-webkit-scrollbar {
   width: 5px !important;

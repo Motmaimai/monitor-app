@@ -353,7 +353,30 @@ export const monitor = {
         keyState: 'program-list',
         payload: null,
       });
-
+      
+      if (data.success === true) {
+        dispatch({
+          type: actionTypes.LIST_ALL_ACTION,
+          keyState: 'listAll',
+          payload: data.result,
+        });
+      } else {
+        dispatch({
+          type: actionTypes.REQUEST_FAILED,
+          keyState: 'listAll',
+          payload: null,
+        });
+      }
+    },
+  cctvList:
+    ({ entity, jsonData  }) =>
+    async (dispatch) => {
+      dispatch({
+        type: actionTypes.REQUEST_LOADING,
+        keyState: 'cctv-list',
+        payload: null,
+      });
+      let data = await request.listAll({ entity, jsonData });
       if (data.success === true) {
         dispatch({
           type: actionTypes.LIST_ALL_ACTION,

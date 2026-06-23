@@ -285,6 +285,9 @@ router
 router
   .route('/server-process/findIp/:ip4')
   .get(hasPermission('read'), catchErrors(serverProcessController.findIp));
+router
+  .route('/server-process/change-disk-today')
+  .get(hasPermission('read'), catchErrors(serverProcessController.changeDiskToday));
 // //_________________________________ API for nvr _____________________
 router.route('/nvr/create').post(hasPermission('create'), catchErrors(nvrController.create));
 router.route('/nvr/read/:id').get(hasPermission('read'), catchErrors(nvrController.read));
@@ -304,6 +307,8 @@ router
   .route('/nvr/deviceInfo/:ip4')
   .get(hasPermission('read'), catchErrors(nvrController.deviceInfo));
 router.route('/nvr/channel/:ip4').get(hasPermission('read'), catchErrors(nvrController.channel));
+router.route('/nvr/allChannel').get(hasPermission('read'), catchErrors(nvrController.allChannel));
+router.route('/nvr/logSearch/:ip4').get(hasPermission('read'), catchErrors(nvrController.logSearch));
 // //_________________________________ API for hub _____________________
 router.route('/hub/create').post(hasPermission('create'), catchErrors(hubController.create));
 router.route('/hub/read/:id').get(hasPermission('read'), catchErrors(hubController.read));
@@ -450,6 +455,9 @@ router
 router
   .route('/table-history/capacity-check-multi')
   .post(hasPermission('read'), catchErrors(tableHistoryController.checkCapacityMulti));
+router
+  .route('/table-history/top-table-change')
+  .get(hasPermission('read'), catchErrors(tableHistoryController.topTableChange));
 // //_________________________________ API for database history _____________________
 router
   .route('/database-history/create')

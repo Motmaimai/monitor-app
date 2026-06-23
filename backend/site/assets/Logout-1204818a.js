@@ -1,0 +1,1 @@
+import{aK as e,b as s,ay as r,aN as n}from"./index-ccd21d22.js";import{aN as i,aT as c}from"./IdurarOs-77f23a1c.js";const m=()=>{const a=i(),o=e();function t(){a(c())}return s.useEffect(()=>{t(),window.localStorage.removeItem("isLoggedIn"),window.localStorage.removeItem("auth"),o("/login")},[]),r.jsx(n,{})};export{m as default};

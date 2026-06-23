@@ -71,6 +71,28 @@ const switchTrueFalse = (data) => {
   return false;
 };
 
+const getLogDescription = (majorType, minorType) => {
+  // Map Major Type (Loại lớn)
+  const majorMap = {
+    "0": "Thông tin", // Thường là 0
+    "1": "Cảnh báo",
+    "2": "Báo động"
+  };
+
+  // Map Minor Type (Loại phụ) - Cần bổ sung dựa trên kết quả log thực tế
+  const minorMap = {
+    "1": "Bắt đầu ghi",
+    "2": "Dừng ghi",
+    "3": "Thông tin trạng thái hệ thống",
+    // Thêm các mã khác khi bạn thấy trong console.log
+  };
+
+  return {
+    major: majorMap[majorType] || "Khác",
+    minor: minorMap[minorType] || "Khác"
+  };
+};
+
 module.exports = {
   formatSizeUnits,
   formatPercent,
@@ -79,4 +101,5 @@ module.exports = {
   switchReason,
   switchYesFail,
   switchTrueFalse,
+  getLogDescription
 };

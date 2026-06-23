@@ -113,15 +113,6 @@ const alertSchema = async () => {
           status: data.alive ? 'success' : 'error',
           device: item._id,
         }).save();
-
-        // await Device.findOneAndUpdate(
-        //   { _id: item._id, removed: false },
-        //   { status: false },
-        //   {
-        //     new: true, // return the new result instead of the old one
-        //     runValidators: true,
-        //   }
-        // ).exec();
       });
   });
 };

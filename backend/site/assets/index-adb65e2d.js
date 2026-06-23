@@ -1,0 +1,1 @@
+import{ay as o}from"./index-b4806013.js";import{aS as a,aL as n}from"./IdurarOs-7d933606.js";const{Content:r}=n;function e({children:t}){return o.jsx(a,{children:o.jsx(r,{className:"whiteBox shadow layoutPadding",style:{margin:"30px auto",width:"100%",maxWidth:"100%",flex:"none"},children:t})})}export{e as M};

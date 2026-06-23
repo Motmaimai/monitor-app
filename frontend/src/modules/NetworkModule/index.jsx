@@ -13,6 +13,13 @@ import { formatSizeUnits, stringSplitText } from '@/utils/helpers';
 import { generate as uniqueId } from 'shortid';
 import diskType from '@/utils/diskType';
 import useIsMobile from '@/hooks/useIsMobile';
+
+import GridLayout from "react-grid-layout";
+import "react-grid-layout/css/styles.css";
+import "react-resizable/css/styles.css";
+
+const STORAGE_KEY = "network-layout";
+
 const initTreeData = [
   {
     title: 'Server',
@@ -72,6 +79,25 @@ export default function NetworkModule() {
   const [treeData, setTreeData] = useState(initTreeData);
 
   const [serverProcessAll, setServerProcessAll] = useState([]);
+
+  const layout = [
+    // LEFT COLUMN (Tree + Ping)
+    { i: "tree", x: 0, y: 0, w: 3, h: 3 },
+    { i: "ping", x: 0, y: 3, w: 3, h: 3 },
+
+    // RIGHT MAP
+    { i: "map", x: 3, y: 0, w: 9, h: 6 },
+
+    // BOTTOM
+    { i: "cpu", x: 0, y: 12, w: 3, h: 3 },
+    { i: "memory", x: 3, y: 12, w: 3, h: 3 },
+    { i: "disk", x: 6, y: 12, w: 6, h: 3 },
+  ];
+
+  const [layoutState, setLayoutState] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : layout;
+  });
 
   const columnPing = [
     {
@@ -177,6 +203,11 @@ export default function NetworkModule() {
     }
   };
 
+  const onLayoutChange = (newLayout) => {
+    setLayoutState(newLayout);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newLayout));
+  };
+
   const dispatcher = () => {
     processAll('server/processAll');
     pingAll('server/pingAll?isReport=true', setServerPingAll);
@@ -199,56 +230,109 @@ export default function NetworkModule() {
     <>
       <DashboardLayout>
         <FullScreen handle={handle} onChange={reportChange}>
-          <Row span={12} style={{ flexDirection: isMobile ? 'column-reverse' : 'row' }}>
-            <Col span={6} xs={24} sm={24} md={24} lg={6}>
-              <Card title={translate('monitor_group')} style={{ margin: '10px' }}>
+
+          <GridLayout
+            className="layout"
+            layout={layoutState}
+            cols={12}
+            rowHeight={50} // Tăng nhẹ để cân đối với text
+            width={1790}   // Đảm bảo có width cụ thể hoặc dùng Responsive wrapper
+            margin={[15, 15]} // Quản lý khoảng cách giữa các card ở đây
+            isResizable={true}
+            isDraggable={true}
+            onLayoutChange={onLayoutChange}
+          >
+            {/* TREE */}
+            <div key="tree">
+              <Card 
+                title={translate('monitor_group')} 
+                style={{ 
+                  margin: 0, 
+                  display: 'flex', 
+                  flexDirection: 'column' ,
+                  height: '100%'
+                }}
+                bodyStyle={{ 
+                  flex: 1, 
+                  overflow: 'auto', // Tạo scroll khi nội dung vượt quá chiều cao Card
+                  padding: '12px' 
+                }}
+              >
                 <Tree
-                  height={250}
-                  showLine={true}
+                  showLine
                   loadData={onLoadData}
                   treeData={treeData}
                   onSelect={handSelectTree}
+                  style={{ height: '100%' }} // Cho phép Tree chiếm hết chiều cao body của Card
                 />
               </Card>
+            </div>
+
+            {/* PING */}
+            <div key="ping">
               <Card
                 title={translate('top_ping_server')}
-                style={{ margin: '10px' }}
-                bodyStyle={{ padding: '0px' }}
+                style={{ 
+                  margin: 0, 
+                  display: 'flex', 
+                  flexDirection: 'column' ,
+                  height: '100%'
+                }}
+                bodyStyle={{ 
+                  flex: 1, 
+                  overflow: 'auto', // Tạo scroll khi nội dung vượt quá chiều cao Card
+                  padding: '12px' 
+                }}
               >
                 <Table
                   size="small"
-                  bordered={true}
+                  bordered
                   dataSource={serverPingAll}
                   columns={columnPing}
                   pagination={false}
                   scroll={{ y: 300 }}
                 />
               </Card>
-            </Col>
-            <Col span={18} xs={24} sm={24} md={24} lg={18}>
+            </div>
+
+            {/* MAP */}
+            <div key="map">
               <Card
                 title={translate('it_system_diagram')}
-                style={{ margin: '10px', padding: '0px' }}
-                bodyStyle={{ padding: '0px' }}
+                style={{ 
+                  margin: 0, 
+                  display: 'flex', 
+                  flexDirection: 'column' ,
+                  height: '100%'
+                }}
+                bodyStyle={{ 
+                  flex: 1, 
+                  overflow: 'auto', // Tạo scroll khi nội dung vượt quá chiều cao Card
+                  padding: '12px' 
+                }}
               >
-                <Flex style={{ display: 'flex' }}>
-                  <MapCanvas room={'map_all_fac_canvas'} fullWidth={true} />
+                <Flex style={{ display: "flex" }}>
+                  <MapCanvas room={'map_all_fac_canvas'} fullWidth={true} fullHeight={true} />
                 </Flex>
               </Card>
-            </Col>
-          </Row>
-          <Row span={12}>
-            <Col span={6} xs={24} sm={24} md={24} lg={6}>
-              <TopServerCpu />
-            </Col>
+            </div>
 
-            <Col span={6} xs={24} sm={24} md={24} lg={6}>
+            {/* CPU */}
+            <div key="cpu">
+              <TopServerCpu />
+            </div>
+
+            {/* MEMORY */}
+            <div key="memory">
               <TopServerMemory />
-            </Col>
-            <Col span={12} xs={24} sm={24} md={24} lg={12}>
+            </div>
+
+            {/* DISK */}
+            <div key="disk">
               <TopServerDisk />
-            </Col>
-          </Row>
+            </div>
+          </GridLayout>
+
         </FullScreen>
       </DashboardLayout>
     </>
@@ -284,7 +368,7 @@ export function TopServerCpu() {
         } else {
           return (
             <>
-              <div className="cpu-used">
+              <div className="cpu-used" >
                 <div className="item">{text.toFixed(0)}%</div>
                 <div className="item">
                   <Progress
@@ -327,8 +411,17 @@ export function TopServerCpu() {
   return (
     <Card
       title={translate('top_server_by_cpu_used')}
-      style={{ margin: '10px' }}
-      bodyStyle={{ padding: '0px' }}
+      style={{ 
+        margin: 0, 
+        display: 'flex', 
+        flexDirection: 'column' ,
+        height: '100%'
+      }}
+      bodyStyle={{ 
+        flex: 1, 
+        overflow: 'auto', // Tạo scroll khi nội dung vượt quá chiều cao Card
+        padding: '12px' 
+      }}
     >
       <Table
         scroll={{ y: 300 }}
@@ -413,8 +506,17 @@ export function TopServerMemory() {
   return (
     <Card
       title={translate('top_server_by_ram_used')}
-      style={{ margin: '10px' }}
-      bodyStyle={{ padding: '0px' }}
+      style={{ 
+        margin: 0, 
+        display: 'flex', 
+        flexDirection: 'column' ,
+        height: '100%'
+      }}
+      bodyStyle={{ 
+        flex: 1, 
+        overflow: 'auto', // Tạo scroll khi nội dung vượt quá chiều cao Card
+        padding: '12px' 
+      }}
     >
       <Table
         scroll={{ y: 300 }}
@@ -500,8 +602,17 @@ export function TopServerDisk() {
   return (
     <Card
       title={translate('server_by_disk_used')}
-      style={{ margin: '10px' }}
-      bodyStyle={{ padding: '0px' }}
+      style={{ 
+        margin: 0, 
+        display: 'flex', 
+        flexDirection: 'column' ,
+        height: '100%'
+      }}
+      bodyStyle={{ 
+        flex: 1, 
+        overflow: 'auto', // Tạo scroll khi nội dung vượt quá chiều cao Card
+        padding: '12px' 
+      }}
     >
       <Table
         scroll={{ y: 300 }}

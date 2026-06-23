@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { monitor } from '@/redux/monitor/actions';
 import './style.css';
 
-export default function NetworkModule() {
+export default function DeviceModule() {
   const translate = useLanguage();
   const handle = useFullScreenHandle();
   const { state, monitorContextAction } = useMonitorContext();

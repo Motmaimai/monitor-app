@@ -12,6 +12,8 @@ const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Network = lazy(() => import('@/pages/Network'));
 const Device = lazy(() => import('@/pages/Device'));
+const Database = lazy(() => import('@/pages/Database'));
+const Cctv = lazy(() => import('@/pages/Cctv'));
 
 const Admin = lazy(() => import('@/pages/Admin'));
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
@@ -91,6 +93,14 @@ export default function AppRouter() {
     {
       path: '/device',
       element: <Device />,
+    },
+    {
+      path: '/database',
+      element: <Database />,
+    },
+    {
+      path: '/cctv',
+      element: <Cctv />,
     },
   ];
   const routeCreateOnly = [
