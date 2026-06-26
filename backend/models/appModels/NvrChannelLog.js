@@ -1,0 +1,47 @@
+const mongoose = require('mongoose');
+mongoose.Promise = global.Promise;
+
+const nvrChannelLog = new mongoose.Schema({
+  removed: {
+    type: Boolean,
+    default: false,
+  },
+  nvrId: { type: mongoose.Schema.Types.ObjectId, ref: 'Nvr', required: true },
+  nvrIp: {
+    type: String,
+    trim: false,
+  },
+  channelId: {
+    type: String,
+    trim: false,
+  },
+  channelName: {
+    type: String,
+    trim: false,
+  },
+  channelIp: {
+    type: String,
+    trim: false,
+  },
+  status: {
+    type: Boolean,
+    trim: false,
+  },
+  updated: {
+    type: Date,
+    default: Date.now,
+  },
+  created: {
+    type: Date,
+    default: Date.now,
+  },
+});
+
+nvrChannelLog.index({ nvrId: 1, createdAt: -1 });
+nvrChannelLog.plugin(require('mongoose-autopopulate'));
+nvrChannelLog.index(
+  { expiry: 1 },
+  { expireAfterSeconds: 60 * 60 * 24 * 30 } 
+);
+
+module.exports = mongoose.model('NvrChannelLog', nvrChannelLog);

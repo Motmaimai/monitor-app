@@ -30,14 +30,22 @@ const allChannel = async (req, res) => {
 
         const infoList = convert.xml2js(resInfo.data, { compact: true }).InputProxyChannelList.InputProxyChannel;
         const statusList = convert.xml2js(resStatus.data, { compact: true }).InputProxyChannelStatusList.InputProxyChannelStatus;
-        
         // Map data như logic cũ của bạn
-        return infoList.map(info => ({
-          nvrIp: nvr.ip4,
-          nvrName: nvr.title,
-          info: { id: info.id?._text, name: info.name?._text},
-          status: switchTrueFalse(statusList.find(s => s.id?._text === info.id?._text)?.online?._text)
-        }));
+        return infoList.map(info => {
+          const statusItem = statusList.find(s => s.id?._text === info.id?._text);
+          
+          return {
+            nvrIp: nvr.ip4,
+            nvrName: nvr.title,
+            info: { 
+              id: info.id?._text, 
+              name: info.name?._text,
+              ip4: info.sourceInputPortDescriptor?.ipAddress?._text || null,
+            },
+            // Gộp vào 1 object statusInfo
+            status: switchTrueFalse(statusItem?.online?._text)
+          };
+        });
       } catch (err) {
         console.error(`Lỗi khi lấy data từ NVR ${nvr.ip4}:`, err.message);
         return []; // Trả về mảng rỗng nếu 1 server bị lỗi để không làm hỏng toàn bộ request

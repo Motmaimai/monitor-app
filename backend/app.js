@@ -30,19 +30,6 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-// setting cors at one place for all the routes
-// putting cors as first in order to avoid unneccessary requests from unallowed origins
-
-// app.use(function (req, res, next) {
-//   if (req.url.includes('/api')) {
-//     cors(corsOptions)(req, res, next);
-//   } else {
-//     cors()(req, res, next);
-//   }
-// });
-
-// serves up static files from the public folder. Anything in public/ will just be served up as the file it is
-
 // Takes the raw requests and turns them into usable properties on req.body
 
 app.use(helmet());

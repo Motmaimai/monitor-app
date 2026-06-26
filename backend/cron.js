@@ -3,6 +3,13 @@ const UpsHistory = mongoose.model('UpsHistory');
 const Ups = mongoose.model('Ups');
 const Device = mongoose.model('Device');
 const Alert = mongoose.model('Alert');
+const Nvr = mongoose.model('Nvr');
+const NvrChannelLog = mongoose.model('NvrChannelLog');
+const NvrChannelState = mongoose.model('NvrChannelState');
+
+const AxiosDigestAuth = require('@mhoc/axios-digest-auth').default;
+const convert = require('xml-js');
+const { switchTrueFalse } = require('@/utils/helpers');
 
 const cron = require('node-cron');
 const snmp = require('net-snmp');
@@ -19,6 +26,7 @@ exports.taskMonitorUps = cron.schedule(
     scheduled: false,
   }
 );
+
 exports.taskAlert = cron.schedule(
   '* * * * *',
   () => {
@@ -30,6 +38,15 @@ exports.taskAlert = cron.schedule(
     scheduled: false,
   }
 );
+
+exports.taskMonitorNvrChannels = cron.schedule(
+  '* * * * *',
+  async () => {
+    nvrChannelSchema();
+  },
+  { scheduled: true }
+);
+
 const upsHistorySchema = async () => {
   const sort = 'desc';
   const result = await Ups.find({ removed: false }).sort({ created: sort }).populate();
@@ -115,4 +132,86 @@ const alertSchema = async () => {
         }).save();
       });
   });
+};
+
+const nvrChannelSchema = async () => {
+  try {
+    const nvrs = await Nvr.find({ removed: false });
+    
+    for (const nvr of nvrs) {
+      const currentChannels = await fetchChannelsForNvr(nvr);
+      
+      for (const channel of currentChannels) {
+        // 1. Kiểm tra trạng thái cũ trong DB
+        const oldState = await NvrChannelState.findOne({ 
+          nvrId: channel.nvrId, 
+          channelId: channel.channelId,
+          channelIp: channel.channelIp,
+        });
+
+        // 2. Nếu chưa có state hoặc status thay đổi -> Lưu log
+        if (!oldState || oldState.status !== channel.status) {
+          // Lưu vào Log lịch sử
+          await new NvrChannelLog({
+            nvrId: channel.nvrId,
+            nvrIp: channel.nvrIp,
+            channelId: channel.channelId,
+            channelName: channel.channelName,
+            channelIp: channel.channelIp,
+            status: channel.status
+          }).save();
+
+          // Cập nhật State hiện tại
+          await NvrChannelState.findOneAndUpdate(
+            { nvrId: channel.nvrId, channelId: channel.channelId, channelIp: channel.channelIp },
+            { 
+              $set: { 
+                status: channel.status, 
+                updated: new Date(),
+                nvrIp: channel.nvrIp,
+                channelName: channel.channelName,
+              } 
+            },
+            { upsert: true, new: true }
+          );
+          console.log(`Channel ${channel.channelId} thay đổi sang: ${channel.status ? 'Online' : 'Offline'}`);
+        }
+      }
+    }
+    console.log('--- Hoàn thành kiểm tra ---');
+  } catch (err) {
+    console.error('Lỗi cron NVR channel:', err);
+  }
+};
+
+const fetchChannelsForNvr = async (nvr) => {
+  try {
+    const digestAuth = new AxiosDigestAuth({
+      username: nvr.login_username,
+      password: nvr.login_password,
+    });
+
+    const [resInfo, resStatus] = await Promise.all([
+      digestAuth.request({ method: 'GET', url: `http://${nvr.ip4}/ISAPI/ContentMgmt/InputProxy/channels` }),
+      digestAuth.request({ method: 'GET', url: `http://${nvr.ip4}/ISAPI/ContentMgmt/InputProxy/channels/status` })
+    ]);
+
+    const infoList = convert.xml2js(resInfo.data, { compact: true }).InputProxyChannelList.InputProxyChannel;
+    const statusList = convert.xml2js(resStatus.data, { compact: true }).InputProxyChannelStatusList.InputProxyChannelStatus;
+
+    return infoList.map(info => {
+      const statusItem = statusList.find(s => s.id?._text === info.id?._text);
+      return {
+        nvrId: nvr._id, // Quan trọng để lưu vào DB
+        nvrIp: nvr.ip4,
+        channelId: info.id?._text,
+        channelName: info.name?._text,
+        status: switchTrueFalse(statusItem?.online?._text),
+        channelIp: info.sourceInputPortDescriptor?.ipAddress?._text || null,
+      };
+    });
+  } catch (err) {
+    console.error(`Lỗi NVR ${nvr.ip4}:`, err.message);
+    return [];
+  }
 };

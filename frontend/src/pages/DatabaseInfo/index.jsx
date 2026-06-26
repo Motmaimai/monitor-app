@@ -69,6 +69,7 @@ export default function DatabaseInfo() {
   };
   const headerAction = [];
   const configPage = {
+    create : false,
     entity,
     ...Labels,
   };

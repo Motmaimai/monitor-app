@@ -15,15 +15,6 @@ function MonitorContextProvider({ children }) {
   return (
     <MonitorContext.Provider value={value}>
       <ConfigProvider
-        // theme={{
-        //   token: {
-        //     colorPrimary: '#0F1642',
-        //     colorTextBase: '#FFFFFF',
-        //     borderRadius: 5,
-        //     colorBgBase: '#2B3253',
-        //     colorBorder: '#26264F',
-        //   },
-        // }}
         theme={{
           algorithm: isLight ? theme.defaultAlgorithm : theme.darkAlgorithm,
           // ... other light theme tokens

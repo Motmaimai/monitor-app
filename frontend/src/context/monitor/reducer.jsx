@@ -16,6 +16,9 @@ export const initialState = {
   confirmModal: {
     isOpen: false,
   },
+  tableInfoModal: {
+    isOpen: false,
+  },
   pingModal: {
     isOpen: false,
     element: null,
@@ -82,6 +85,26 @@ export function contextReducer(state, action) {
       return {
         ...state,
         capacityModal: { isOpen: false, element: action?.element },
+      };
+    case actionTypes.OPEN_MODAL_TABLE_INFO:
+      return {
+        ...state,
+        tableInfoModal: { isOpen: true, element: action?.element },
+      };
+    case actionTypes.CLOSE_MODAL_TABLE_INFO:
+      return {
+        ...state,
+        tableInfoModal: { isOpen: false, element: action?.element },
+      };
+    case actionTypes.OPEN_MODAL_SERVER_PROCESS:
+      return {
+        ...state,
+        serverProcessModal: { isOpen: true, element: action?.element },
+      };
+    case actionTypes.CLOSE_MODAL_SERVER_PROCESS:
+      return {
+        ...state,
+        serverProcessModal: { isOpen: false, element: action?.element },
       };
     case actionTypes.OPEN_MODAL_CAPACITY_MULTI:
       return {

@@ -1,7 +1,7 @@
 import Loading from '@/components/Loading';
 import { MonitorLayout } from '@/layout';
 import useLanguage from '@/locale/useLanguage';
-import { CloseCircleOutlined } from '@ant-design/icons';
+import { ArrowDownOutlined, ArrowUpOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import { PageHeader } from '@ant-design/pro-layout';
 import { Button, Divider, Table, Tag } from 'antd';
 import { useEffect, useLayoutEffect, useState } from 'react';
@@ -61,6 +61,34 @@ export default function DetailTableHistoryModule({ config }) {
       key: 'usedSpace',
       render: (text) => {
         return formatSizeUnits(text * 1024);
+      },
+    },
+    {
+      title: translate('status'),
+      dataIndex: 'status',
+      key: 'status',
+      width: 100,
+      render: (_, record, i) => {
+        let status = 'up';
+        let after = record;
+        let between = 0;
+        if (i < dataSource.length - 1) {
+          let before = dataSource[i + 1];
+          if (after.usedSpace < before.usedSpace) {
+            status = 'down';
+          }
+          between = (after.usedSpace - before.usedSpace) * 1024;
+        }
+
+        return status === 'up' ? (
+          <Tag color="green">
+            <ArrowUpOutlined /> {formatSizeUnits(Math.abs(between))}
+          </Tag>
+        ) : (
+          <Tag color="red">
+            <ArrowDownOutlined /> {formatSizeUnits(Math.abs(between))}
+          </Tag>
+        );
       },
     },
   ];

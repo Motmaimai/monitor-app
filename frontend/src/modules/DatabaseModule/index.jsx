@@ -1,16 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { DashboardLayout } from '@/layout';
-import { Col, Row } from 'antd';
+import { Button, Col, Row } from 'antd';
 import { FullScreen, useFullScreenHandle } from 'react-full-screen';
 import { useMonitorContext } from '@/context/monitor';
 import { Card, Table, Tag, Typography, Space, Statistic } from 'antd';
-import { ArrowUpOutlined, DatabaseOutlined, DesktopOutlined, HddOutlined } from '@ant-design/icons';
+import { ArrowUpOutlined, DatabaseOutlined, DesktopOutlined, EyeOutlined, HddOutlined } from '@ant-design/icons';
 import { request } from '@/request';
 
 const { Title, Text } = Typography;
 import './style.css';
 import { formatSizeUnits } from '@/utils/helpers';
+import { Link, useNavigate } from 'react-router-dom';
+import TableInfoModal from '@/components/MonitorModal/TableInfoModal';
+import ServerProcessModal from '@/components/MonitorModal/ServerProcessModal';
 
 export default function DatabaseModule() {
   const handle = useFullScreenHandle();
@@ -55,6 +58,9 @@ export default function DatabaseModule() {
 export function TopGrowingTablesDashboard() {
   const translate = useLanguage();
   const [data, setData] = useState([]);
+  const [tableSelected, setTableSelected] = useState();
+  const { monitorContextAction } = useMonitorContext();
+  const { modalTableInfo } = monitorContextAction;
 
   const totalGrowth = useMemo(() => data.reduce((s, v) => s + (v.growBytes || 0), 0), [data]);
 
@@ -93,7 +99,22 @@ export function TopGrowingTablesDashboard() {
       sorter: (a, b) => a.growRows - b.growRows,
       render: (v) => <Text>+{v?.toLocaleString()}</Text>,
     },
+    {
+      title: translate('action'),
+      key: 'action',
+      width: 80,
+      align: 'center', 
+      render: (_, record) => (
+        <Button 
+          type="text"
+          icon={<EyeOutlined style={{ color: '#1890ff', fontSize: '18px' }} />} 
+          onClick={() => setTableSelected(record.name)}
+          tooltip={translate('view_details')}
+        />
+      ),
+    },
   ];
+
   const topTableChange = () => {
     request.get({ entity: 'table-history/top-table-change' }).then((response) => {
       if (response.success) {
@@ -101,6 +122,12 @@ export function TopGrowingTablesDashboard() {
       }
     });
   };
+
+  useEffect(() => {
+    if(tableSelected){
+      modalTableInfo.open();
+    }
+  }, [tableSelected]);
 
   useEffect(() => {
     topTableChange();
@@ -133,6 +160,8 @@ export function TopGrowingTablesDashboard() {
       <Card title={translate('top_10_growing_tables')}>
         <Table rowKey="name" columns={columns} dataSource={data} pagination={false} size="middle" />
       </Card>
+
+      <TableInfoModal tableName={tableSelected}/>
     </div>
   );
 }
@@ -140,6 +169,9 @@ export function TopGrowingTablesDashboard() {
 export function ServerDiskGrowthDashboard() {
   const translate = useLanguage();
   const [data, setData] = useState([]);
+  const [serverSelected, setServerSelected] = useState();
+  const { monitorContextAction } = useMonitorContext();
+  const { modalServerProcess } = monitorContextAction;
 
   const topTableChange = () => {
     request.get({ entity: 'server-process/change-disk-today' }).then((response) => {
@@ -184,7 +216,28 @@ export function ServerDiskGrowthDashboard() {
         </Tag>
       ),
     },
+    {
+      title: translate('action'),
+      key: 'action',
+      width: 80,
+      align: 'center', 
+      render: (_, record) => (
+        <Button 
+          type="text"
+          icon={<EyeOutlined style={{ color: '#1890ff', fontSize: '18px' }} />} 
+          onClick={() => setServerSelected(record.ip)}
+          tooltip={translate('view_details')}
+        />
+      ),
+    },
   ];
+
+  useEffect(() => {
+    if(serverSelected){
+      modalServerProcess.open();
+    }
+  }, [serverSelected]);
+
   return (
     <div className="p-6 space-y-6">
       <Title level={3}>{translate('server_disk_growth_monitor')}</Title>
@@ -214,6 +267,8 @@ export function ServerDiskGrowthDashboard() {
       <Card title={translate('disk_usage_change_yesterday_to_today')}>
         <Table rowKey="uuid" columns={columns} dataSource={data} pagination={false} size="middle" />
       </Card>
+
+      <ServerProcessModal serverIp={serverSelected}/>
     </div>
   );
 }

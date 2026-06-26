@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Alert, Button, Col, DatePicker, List, Row, Space, Table, Tabs, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Col, DatePicker, List, Row, Space, Table, Tabs, Tag, Typography } from 'antd';
 import { request } from '@/request';
 import useLanguage from '@/locale/useLanguage';
 import { formatDatetime } from '@/utils/helpers';
@@ -44,46 +44,34 @@ const NvrInfo = ({ ip4 }) => {
     });
   };
 
-  const getLogSearch = () => {
-    setLoading(true);
-    let url = `nvr/logSearch/${ip4}`;
-    request.get({ entity: url }).then((response) => {
-      console.log(response);
-    });
-  };
 
   useEffect(() => {
     getDeviceInfo();
     getChannel();
     getLog();
-    getLogSearch();
   }, [ip4]);
-
-  useEffect(() => {
-    console.log('channelDisconnect : ', channelDisconnect);
-  }, [channelDisconnect]);
 
   const items = [
     {
       key: '1',
-      label: translate('info'),
-      children: <Info deviceInfo={deviceInfo} />,
+      label: translate('channel'),
+      children: <Channel ip4={ip4} channel={channel} />,
     },
     {
       key: '2',
-      label: translate('channel'),
-      children: <Channel channel={channel} />,
+      label: translate('info'),
+      children: <Info deviceInfo={deviceInfo} />,
     },
-    {
-      key: '4',
-      label: 'Nhật ký hệ thống',
-      children: <LogSearchTable ip4={ip4} />,
-    },
-    {
-      key: '3',
-      label: translate('log'),
-      children: <Log logs={logs} />,
-    },
+    // {
+    //   key: '4',
+    //   label: 'Nhật ký hệ thống',
+    //   children: <LogSearchTable ip4={ip4} />,
+    // },
+    // {
+    //   key: '3',
+    //   label: translate('log'),
+    //   children: <Log logs={logs} />,
+    // },
   ];
 
   return (
@@ -131,9 +119,9 @@ const Info = ({ deviceInfo }) => {
   );
 };
 
-const Channel = ({ channel }) => {
+const Channel = ({ ip4, channel }) => {
   const translate = useLanguage();
-
+  const [selectedChannel, setSelectedChannel] = useState(null);
   const columns = [
     {
       title: translate('channel'),
@@ -161,14 +149,37 @@ const Channel = ({ channel }) => {
   ];
 
   return (
-    <div>
-      <Table size="small" dataSource={channel} columns={columns} />
-    </div>
+    <Row gutter={16}>
+      {/* Cột danh sách kênh */}
+      <Col span={14}>
+        <Table 
+          size="small" 
+          dataSource={channel} 
+          columns={columns} 
+          onRow={(record) => ({
+            onClick: () => setSelectedChannel(record), // Click để chọn
+            style: { cursor: 'pointer', backgroundColor: selectedChannel?.info?.id === record.info.id ? '#e6f7ff' : 'transparent' }
+          })}
+        />
+      </Col>
+
+      {/* Cột Log hiển thị bên cạnh */}
+      <Col span={10}>
+        <Card title={selectedChannel ? `Log chi tiết: ${selectedChannel.info.name}` : "Chọn kênh để xem log"}>
+          {selectedChannel ? (
+            <LogPanel ip4={ip4} channelId={selectedChannel.info.id} channelIp={selectedChannel.info?.sourceInputPortDescriptor?.ipAddress} />
+          ) : (
+            <div style={{ textAlign: 'center', color: '#999', marginTop: 50 }}>
+              Chưa có dữ liệu log hiển thị
+            </div>
+          )}
+        </Card>
+      </Col>
+    </Row>
   );
 };
 
 const Log = ({ logs }) => {
-  const translate = useLanguage();
   const html = [];
   logs.forEach((log) => {
     let message = `${log.status.toUpperCase()} : ${formatDatetime(log.created)}`;
@@ -207,54 +218,59 @@ const LogSearchTable = ({ ip4 }) => {
     }).catch(() => setLoading(false));
   };
 
-  const columns = [
+ const columns = [
     {
       title: 'Thời gian',
-      dataIndex: 'time',
-      key: 'time',
+      dataIndex: 'created', // Trùng với field trong DB
+      key: 'created',
       width: 180,
       render: (text) => <span style={{ fontFamily: 'monospace' }}>{formatDatetime(text)}</span>,
     },
     {
-      title: 'Loại',
-      dataIndex: 'type',
-      key: 'type',
-      render: (type) => {
-        // Tô màu dựa trên loại log
-        let color = type === 'Báo động' ? 'volcano' : 'blue';
-        return <Tag color={color}>{type.toUpperCase()}</Tag>;
+      title: 'Trạng thái',
+      dataIndex: 'status', // Trùng với field trong DB
+      key: 'status',
+      render: (status) => {
+        // Tô màu dựa trên status (true: Online, false: Offline)
+        return <Tag color={status ? 'success' : 'error'}>
+          {status ? 'ONLINE' : 'OFFLINE'}
+        </Tag>;
       }
     },
     {
-      title: 'Nội dung',
-      dataIndex: 'subType',
-      key: 'subType',
-      render: (subType) => {
-        // Nhấn mạnh các từ khóa quan trọng
-        let color = subType.includes('Bắt đầu') ? 'green' : (subType.includes('Dừng') ? 'red' : 'default');
-        return <Tag color={color}>{subType}</Tag>;
-      }
+      title: 'Tên Kênh',
+      dataIndex: 'channelName', // Trùng với field trong DB
+      key: 'channelName',
+      render: (name) => <strong>{name}</strong>
     },
     {
-      title: 'Kênh',
-      dataIndex: 'channel',
-      key: 'channel',
-      // Thêm logic filter ở đây
-      filters: [...new Set(logSearchData.map(log => log.channel).filter(c => c !== ""))].map(c => ({
-        text: c,
+      title: 'Ip Kênh',
+      dataIndex: 'channelIp',
+      key: 'channelIp',
+      render: (ip4) => <strong>{ip4}</strong>
+    },
+    {
+      title: 'IP NVR',
+      dataIndex: 'nvrIp',
+      key: 'nvrIp',
+    },
+    {
+      title: 'Kênh ID',
+      dataIndex: 'channelId',
+      key: 'channelId',
+      filters: [...new Set(logSearchData.map(log => log.channelId).filter(c => c !== ""))].map(c => ({
+        text: `Channel ${c}`,
         value: c,
       })),
-      onFilter: (value, record) => record.channel === value,
-      render: (channel) => (
-        channel ? <Tag color="cyan">{channel}</Tag> : <span style={{ color: '#ccc' }}>-</span>
-      )
+      onFilter: (value, record) => record.channelId === value,
+      render: (channelId) => <Tag color="cyan">{channelId}</Tag>
     }
   ];
 
   return (
     <div>
       <Space style={{ marginBottom: 16 }}>
-        <DatePicker.RangePicker showTime onChange={setSearchDates} />
+        <DatePicker.RangePicker onChange={setSearchDates} />
         <Button type="primary" onClick={handleLogSearch} loading={loading}>
           Tìm kiếm
         </Button>
@@ -266,6 +282,49 @@ const LogSearchTable = ({ ip4 }) => {
         rowKey={(record, index) => index}
       />
     </div>
+  );
+};
+
+const LogPanel = ({ ip4, channelId, channelIp }) => {
+  const [logs, setLogs] = useState([]);
+  
+  useEffect(() => {
+    // Lưu ý: Nếu muốn mặc định 1 tháng như backend đã xử lý, 
+    // bạn không cần truyền thêm startTime/endTime ở đây.
+    request.get({ entity: `nvr/logSearch/${ip4}?channelId=${channelId}&channelIp=${channelIp}` }).then(res => {
+      setLogs(res.result || []);
+    });
+  }, [channelId, channelIp]);
+
+  return (
+    <List
+      size="small"
+      dataSource={logs}
+      renderItem={log => (
+        <List.Item>
+          <List.Item.Meta 
+            title={
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>{formatDatetime(log.created)}</span>
+                {/* Hiển thị trạng thái bằng Tag màu */}
+                <Tag color={log.status ? 'success' : 'error'}>
+                  {log.status ? 'ONLINE' : 'OFFLINE'}
+                </Tag>
+              </div>
+            }
+            description={
+              <div>
+                <div><strong>Kênh:</strong> {log.channelName}</div>
+                <div><strong>IP:</strong> {log.channelIp}</div>
+                <div style={{ fontSize: '12px', color: '#888' }}>
+                  ID: {log.channelId} | NVR: {log.nvrIp}
+                </div>
+              </div>
+            }
+          />
+        </List.Item>
+      )}
+    />
   );
 };
 
