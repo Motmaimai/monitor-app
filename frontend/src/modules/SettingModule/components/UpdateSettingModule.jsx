@@ -15,13 +15,8 @@ export default function UpdateSettingModule({
       <PageHeader
         title={config.SETTINGS_TITLE}
         ghost={false}
-        // extra={[
-        //   <Button key={`${uniqueId()}`} type="primary" disabled icon={<SyncOutlined />}>
-        //     Update
-        //   </Button>,
-        // ]}
         style={{
-          padding: '20px 0px',
+          padding: '20px',
         }}
       ></PageHeader>
 

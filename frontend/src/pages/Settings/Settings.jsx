@@ -4,18 +4,16 @@ import {
   CreditCardOutlined,
   DollarOutlined,
   FileImageOutlined,
+  MailOutlined,
 } from '@ant-design/icons';
 
 import TabsContent from '@/components/TabsContent/TabsContent';
 
 import CompanyLogoSettings from './CompanyLogoSettings';
 import GeneralSettings from './GeneralSettings';
-import PaymentSettings from './PaymentSettings';
-import InvoiceSettings from './InvoiceSettings';
-import MoneyFormatSettings from './MoneyFormatSettings';
+import EmailNotificationSettings from './EmailNotificationSettings';
 
 import useLanguage from '@/locale/useLanguage';
-import { MonitorLayout } from '@/layout';
 
 export default function Settings() {
   const translate = useLanguage();
@@ -31,19 +29,9 @@ export default function Settings() {
       children: <CompanyLogoSettings />,
     },
     {
-      label: translate('Currency Settings'),
-      icon: <DollarOutlined />,
-      children: <MoneyFormatSettings />,
-    },
-    {
-      label: translate('Finance Settings'),
-      icon: <CreditCardOutlined />,
-      children: <PaymentSettings />,
-    },
-    {
-      label: translate('Crm Settings'),
-      icon: <FileTextOutlined />,
-      children: <InvoiceSettings />,
+      label: translate('Email Notification'),
+      icon: <MailOutlined />,
+      children: <EmailNotificationSettings />,
     },
   ];
 

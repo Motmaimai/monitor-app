@@ -1,6 +1,6 @@
-import { Button, Form, message, Upload } from 'antd';
+import { Button, Card, Form, message, Upload } from 'antd';
 
-import { UploadOutlined } from '@ant-design/icons';
+import { SettingOutlined, UploadOutlined } from '@ant-design/icons';
 
 export default function AppSettingForm() {
   const beforeUpload = (file) => {
@@ -17,21 +17,23 @@ export default function AppSettingForm() {
   };
   return (
     <>
-      <Form.Item
-        name="file"
-        label="Logo File"
-        valuePropName="fileList"
-        getValueFromEvent={(e) => e.fileList}
-      >
-        <Upload
-          beforeUpload={beforeUpload}
-          listType="picture"
-          accept="image/png, image/jpeg ,image/svg+xml"
-          maxCount={1}
-        >
-          <Button icon={<UploadOutlined />}>Click to Upload</Button>
-        </Upload>
-      </Form.Item>
+      <Card title="App Settings" extra={<SettingOutlined />}>
+        <Form.Item
+            name="file"
+            label="Logo File"
+            valuePropName="fileList"
+            getValueFromEvent={(e) => e.fileList}
+          >
+            <Upload
+              beforeUpload={beforeUpload}
+              listType="picture"
+              accept="image/png, image/jpeg ,image/svg+xml"
+              maxCount={1}
+            >
+              <Button icon={<UploadOutlined />}>Click to Upload</Button>
+            </Upload>
+          </Form.Item>
+      </Card>
     </>
   );
 }

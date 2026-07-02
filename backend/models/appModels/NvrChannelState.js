@@ -23,6 +23,10 @@ const nvrChannelState = new mongoose.Schema({
     type: String,
     trim: false,
   },
+  snapshot: {
+    type: String,
+    default: null,
+  },
   status: {
     type: Boolean,
     trim: false,

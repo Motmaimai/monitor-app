@@ -10,6 +10,7 @@ const NvrChannelState = mongoose.model('NvrChannelState');
 const AxiosDigestAuth = require('@mhoc/axios-digest-auth').default;
 const convert = require('xml-js');
 const { switchTrueFalse } = require('@/utils/helpers');
+const { sendNvrStatusEmail } = require('@/utils/email');
 
 const cron = require('node-cron');
 const snmp = require('net-snmp');
@@ -160,7 +161,10 @@ const nvrChannelSchema = async () => {
             channelIp: channel.channelIp,
             status: channel.status
           }).save();
-
+          if(!channel.status){
+            // Gửi email thông báo nếu trạng thái thay đổi
+            await sendNvrStatusEmail(channel);
+          }
           // Cập nhật State hiện tại
           await NvrChannelState.findOneAndUpdate(
             { nvrId: channel.nvrId, channelId: channel.channelId, channelIp: channel.channelIp },

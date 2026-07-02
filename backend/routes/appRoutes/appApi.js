@@ -309,6 +309,7 @@ router
 router.route('/nvr/channel/:ip4').get(hasPermission('read'), catchErrors(nvrController.channel));
 router.route('/nvr/allChannel').get(hasPermission('read'), catchErrors(nvrController.allChannel));
 router.route('/nvr/logSearch/:ip4').get(hasPermission('read'), catchErrors(nvrController.logSearch));
+router.route('/nvr/stateAllChannelOff').get(hasPermission('read'), catchErrors(nvrController.stateAllChannelOff));
 // //_________________________________ API for hub _____________________
 router.route('/hub/create').post(hasPermission('create'), catchErrors(hubController.create));
 router.route('/hub/read/:id').get(hasPermission('read'), catchErrors(hubController.read));

@@ -300,6 +300,11 @@ const LogPanel = ({ ip4, channelId, channelIp }) => {
     <List
       size="small"
       dataSource={logs}
+      pagination={{
+        pageSize: 5, 
+        size: 'small',
+        showSizeChanger: false, 
+      }}
       renderItem={log => (
         <List.Item>
           <List.Item.Meta 

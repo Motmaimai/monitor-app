@@ -9,13 +9,17 @@ const logSearch = async (req, res) => {
     let { startTime, endTime, channelId, channelIp } = { ...req.body, ...req.query };
     
     const now = new Date();
+    
     if (!startTime) {
-      // Ngày đầu tiên của tháng hiện tại: 00:00:00
-      startTime = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+      // Lấy thời điểm cách đây 30 ngày
+      const thirtyDaysAgo = new Date(now);
+      thirtyDaysAgo.setDate(now.getDate() - 30);
+      startTime = thirtyDaysAgo.toISOString();
     }
+    
     if (!endTime) {
-      // Ngày cuối cùng của tháng hiện tại: 23:59:59
-      endTime = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).toISOString();
+      // Lấy thời điểm hiện tại
+      endTime = now.toISOString();
     }
 
     const start = new Date(startTime);

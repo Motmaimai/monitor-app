@@ -76,7 +76,7 @@ export default function TabsContent({ content, pageTitle }) {
   );
 
   return (
-    <Row gutter={[24, 24]} className="tabContent">
+    <Row gutter={[24, 24]} className="tabContent" >
       <Tabs tabPosition="right" hideAdd={true} items={items} renderTabBar={renderTabBar} />
     </Row>
   );

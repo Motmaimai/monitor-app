@@ -8,6 +8,7 @@ import { selectListAllItem } from '@/redux/monitor/selectors';
 import { useMonitorContext } from '@/context/monitor';
 import NvrInfo from '@/components/NvrInfo';
 import { Pie, Line } from '@ant-design/plots';
+import { OfflineChannelsCard } from './components/OfflineChannelsCard';
 
 export default function CctvModule() {
   const { state } = useMonitorContext();
@@ -18,6 +19,7 @@ export default function CctvModule() {
   const [onlineCount, setOnlineCount] = useState([]);
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState([]);
+  const [stateOfflineChannels, setStateOfflineChannels] = useState([]);
 
   const handleSelectServer = (server) => {
     setLoading(true);
@@ -36,6 +38,15 @@ export default function CctvModule() {
     });
   }
 
+  const getStateOfflineChannels = () => {
+    request.get({ entity: 'nvr/stateAllChannelOff' })
+      .then(res => {
+        if (res.success) {
+          setStateOfflineChannels(res.result);
+        }
+      });
+  };
+
   const updateHistory = (online, total) => {
     const now = new Date().toLocaleTimeString();
     const percentage = total > 0 ? ((online / total) * 100).toFixed(1) : 0;
@@ -52,6 +63,7 @@ export default function CctvModule() {
     if (isAuto) {
       const intervalId = setInterval(() => {
         getAllChannel();
+        getStateOfflineChannels();
       }, 1000 * 5); // in milliseconds
       return () => clearInterval(intervalId);
     }
@@ -75,8 +87,8 @@ export default function CctvModule() {
   }, [allChannels]);
 
   useEffect(() => {
-    // Gọi API lấy danh sách tất cả channel
-   getAllChannel();
+    getStateOfflineChannels();
+    getAllChannel();
   }, []);
 
   useEffect(() => {
@@ -92,8 +104,12 @@ export default function CctvModule() {
    <DashboardLayout>
     {/* Hàng 1: Tổng quan & Biểu đồ đường */}
     <Row gutter={16} style={{ marginBottom: 16 }}>
-      <Col span={16}>
+      <Col span={8}>
         <SummaryCard online={onlineCount} offline={offlineChannels} />
+       
+      </Col>
+      <Col span={8}>
+       <OfflineChannelsCard offlineChannels={stateOfflineChannels} />
       </Col>
       <Col span={8}>
         <Card title="Biểu đồ tỉ lệ Online/Offline (1 tiếng)" style={{ height: '100%' }}>
@@ -200,18 +216,21 @@ export function SummaryCard({ online, offline }) {
   );
 }
 
-
 export function ListAllServerCCTV({ onSelectServer }) {
   const dispatch = useDispatch();
   const { result, isLoading } = useSelector(selectListAllItem);
 
-  useEffect(() => {
+  const getCctvList = () => {
     dispatch(monitor.cctvList({ entity: 'nvr' }));
+  } 
+
+  useEffect(() => {
+    getCctvList();
   }, []);
 
   // Khi dữ liệu thay đổi, nếu có danh sách thì chọn ngay phần tử đầu tiên
- useEffect(() => {
-    if (result && result.length > 0) {
+  useEffect(() => {
+      if (result && result.length > 0) {
       onSelectServer(result[0]); // Truyền cả object
     }
   }, [result]);
