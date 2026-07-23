@@ -1,7 +1,7 @@
 import Loading from '@/components/Loading';
 import { MonitorLayout } from '@/layout';
 import useLanguage from '@/locale/useLanguage';
-import { ArrowDownOutlined, ArrowUpOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { ArrowDownOutlined, ArrowUpOutlined, CloseCircleOutlined, FileExcelOutlined } from '@ant-design/icons';
 import { PageHeader } from '@ant-design/pro-layout';
 import { Button, Divider, Table, Tag } from 'antd';
 import { useEffect, useLayoutEffect, useState } from 'react';
@@ -13,6 +13,7 @@ import { ProTable } from '@ant-design/pro-components';
 import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
 import { selectListItems } from '@/redux/monitor/selectors';
 import ChartLine from '@/modules/ChartModule/Line';
+import { Excel } from 'antd-table-saveas-excel';
 
 export default function DetailTableHistoryModule({ config }) {
   const translate = useLanguage();
@@ -66,7 +67,7 @@ export default function DetailTableHistoryModule({ config }) {
     {
       title: translate('status'),
       dataIndex: 'status',
-      key: 'status',
+      key: 'hide',
       width: 100,
       render: (_, record, i) => {
         let status = 'up';
@@ -91,7 +92,39 @@ export default function DetailTableHistoryModule({ config }) {
         );
       },
     },
+    {
+      title: translate('status'), 
+      dataIndex: 'status', 
+      key: 'statusText',
+      hidden: true,
+      render: (_, record, i) => {
+        let status = 'up';
+        let between = 0;
+        if (i < dataSource.length - 1) {
+          let before = dataSource[i + 1];
+          if (record.usedSpace < before.usedSpace) status = 'down';
+          between = (record.usedSpace - before.usedSpace) * 1024;
+        }
+        // Trả về text thuần, KHÔNG có HTML/Tag/Icon
+        return `${status === 'up' ? '+' : '-'}${formatSizeUnits(Math.abs(between))}`;
+      },
+    },
   ];
+
+  const handelExportExcel = () => {
+    let columnExcel = columns.filter(function (element) {
+      return element.key != 'hide' && element.key != 'action';
+    });
+
+    const excel = new Excel();
+    excel
+      .addSheet(`${entity}`)
+      .addColumns(columnExcel)
+      .addDataSource(dataSource, {
+        str2Percent: true,
+      })
+      .saveAs(`${entity}.xlsx`);
+  };
 
   const mappingChar = (data) => {
     let array = [];
@@ -179,6 +212,11 @@ export default function DetailTableHistoryModule({ config }) {
           filter={false}
           search={false}
           loading={listIsLoading}
+          toolBarRender={() => [
+            <Button onClick={handelExportExcel} key="excel" icon={<FileExcelOutlined />}>
+              {translate('export_excel')}
+            </Button>,
+          ]}
         />
       </>
     </MonitorLayout>

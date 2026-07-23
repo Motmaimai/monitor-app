@@ -78,7 +78,7 @@ const NvrInfo = ({ ip4 }) => {
     <>
       <Row>
         {channelDisconnect.length > 0 ? (
-          <Col span={12}>
+          <Col span={24}>
             <List
               header={<div>{translate('port_off')}</div>}
               dataSource={channelDisconnect}

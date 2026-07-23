@@ -310,6 +310,7 @@ router.route('/nvr/channel/:ip4').get(hasPermission('read'), catchErrors(nvrCont
 router.route('/nvr/allChannel').get(hasPermission('read'), catchErrors(nvrController.allChannel));
 router.route('/nvr/logSearch/:ip4').get(hasPermission('read'), catchErrors(nvrController.logSearch));
 router.route('/nvr/stateAllChannelOff').get(hasPermission('read'), catchErrors(nvrController.stateAllChannelOff));
+router.route('/nvr/logOffRecentWeek').get(hasPermission('read'), catchErrors(nvrController.logOffRecentWeek));
 // //_________________________________ API for hub _____________________
 router.route('/hub/create').post(hasPermission('create'), catchErrors(hubController.create));
 router.route('/hub/read/:id').get(hasPermission('read'), catchErrors(hubController.read));
@@ -459,6 +460,9 @@ router
 router
   .route('/table-history/top-table-change')
   .get(hasPermission('read'), catchErrors(tableHistoryController.topTableChange));
+router
+  .route('/table-history/top-table-change-monthly')
+  .get(hasPermission('read'), catchErrors(tableHistoryController.topTableChangeMonthly));
 // //_________________________________ API for database history _____________________
 router
   .route('/database-history/create')

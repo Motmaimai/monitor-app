@@ -11,9 +11,9 @@ import { request } from '@/request';
 const { Title, Text } = Typography;
 import './style.css';
 import { formatSizeUnits } from '@/utils/helpers';
-import { Link, useNavigate } from 'react-router-dom';
 import TableInfoModal from '@/components/MonitorModal/TableInfoModal';
 import ServerProcessModal from '@/components/MonitorModal/ServerProcessModal';
+import { MonthlyGrowthDashboard } from './components/MonthlyGrowthDashboard';
 
 export default function DatabaseModule() {
   const handle = useFullScreenHandle();
@@ -41,12 +41,17 @@ export default function DatabaseModule() {
     <>
       <DashboardLayout>
         <FullScreen handle={handle} onChange={reportChange}>
-          <Row span={12}>
+          <Row span={12} gutter={[16, 16]}>
             <Col span={12}>
               <TopGrowingTablesDashboard />
             </Col>
             <Col span={12}>
               <ServerDiskGrowthDashboard />
+            </Col>
+          </Row>
+          <Row>
+            <Col span={24}>
+              <MonthlyGrowthDashboard />
             </Col>
           </Row>
         </FullScreen>
@@ -68,7 +73,7 @@ export function TopGrowingTablesDashboard() {
 
   const columns = [
     {
-      title: translate('rank'),
+      title: '#',
       render: (_, __, index) => <b>{index + 1}</b>,
       width: 80,
     },

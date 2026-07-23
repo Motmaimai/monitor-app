@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Table, Tag } from 'antd';
+import { Button, Modal, Table, Tag } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 import { useMonitorContext } from '@/context/monitor';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,8 +7,9 @@ import { monitor } from '@/redux/monitor/actions';
 import { selectListItems } from '@/redux/monitor/selectors';
 import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
 import './style.css';
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
+import { ArrowDownOutlined, ArrowUpOutlined, DownloadOutlined } from '@ant-design/icons';
 import ChartLine from '@/modules/ChartModule/Line';
+import { Excel } from 'antd-table-saveas-excel';
 
 export default function TableInfoModal({tableName}) {
   const entity = 'table-history';
@@ -63,7 +64,7 @@ export default function TableInfoModal({tableName}) {
     {
       title: translate('status'),
       dataIndex: 'status',
-      key: 'status',
+      key: 'hide',
       width: 100,
       render: (_, record, i) => {
         let status = 'up';
@@ -88,6 +89,23 @@ export default function TableInfoModal({tableName}) {
         );
       },
     },
+    {
+      title: translate('status'), 
+      dataIndex: 'status', 
+      key: 'statusText',
+      hidden: true,
+      render: (_, record, i) => {
+        let status = 'up';
+        let between = 0;
+        if (i < dataSource.length - 1) {
+          let before = dataSource[i + 1];
+          if (record.usedSpace < before.usedSpace) status = 'down';
+          between = (record.usedSpace - before.usedSpace) * 1024;
+        }
+        // Trả về text thuần, KHÔNG có HTML/Tag/Icon
+        return `${status === 'up' ? '+' : '-'}${formatSizeUnits(Math.abs(between))}`;
+      },
+    },
   ];
 
   const mappingChar = (data) => {
@@ -100,6 +118,21 @@ export default function TableInfoModal({tableName}) {
     });
 
     setChartData(array);
+  };
+
+  const handelExportExcel = () => {
+    let columnExcel = columns.filter(function (element) {
+      return element.key != 'hide' && element.key != 'action';
+    });
+
+    const excel = new Excel();
+    excel
+      .addSheet(`${entity}`)
+      .addColumns(columnExcel)
+      .addDataSource(dataSource, {
+        str2Percent: true,
+      })
+      .saveAs(`${entity}.xlsx`);
   };
 
   const handleOk = () => {
@@ -121,10 +154,10 @@ export default function TableInfoModal({tableName}) {
 
   useEffect(() => {
     if(tableName){
-        const options = {
-            name : tableName
-        }
-        dispatch(monitor.list({entity, options}));
+      const options = {
+          name : tableName
+      }
+      dispatch(monitor.list({entity, options}));
     }
   },[tableName])
 
@@ -134,7 +167,24 @@ export default function TableInfoModal({tableName}) {
 
   return (
     <Modal
-      title={translate('table_info_modal')}
+      title={
+        <div style={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          paddingRight: '30px' // Thêm khoảng cách ở đây để không bị đè vào dấu X
+        }}>
+          <span>{translate('table_info_modal')}</span>
+          <Button 
+            key="export" 
+            onClick={handelExportExcel} 
+            icon={<DownloadOutlined />}
+            type="primary"
+          >
+            {translate('export_excel')}
+          </Button>
+        </div>
+      }
       open={tableInfoModal?.isOpen}
       onOk={handleOk}
       onCancel={handleCancel}
@@ -149,9 +199,13 @@ export default function TableInfoModal({tableName}) {
         <Table 
             dataSource={dataSource} 
             columns={columns} 
-            pagination={pagination}
             loading={isLoading}
             onChange={handelDataTableLoad}
+            pagination={{
+                ...pagination,
+                pageSizeOptions: ['10', '100', '1000'], 
+                showSizeChanger: true, 
+            }}
         />
     </Modal>
   )

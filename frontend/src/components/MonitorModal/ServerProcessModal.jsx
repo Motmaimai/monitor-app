@@ -70,8 +70,6 @@ export default function ServerProcessModal({serverIp}) {
   const mappingChar = (data) => {
     let array = [];
     let arrayDisk = [];
-    let arrayDiskD = [];
-    let arrayDiskC = [];
     data.forEach((element, index) => {
       array.push(
         {
@@ -90,24 +88,19 @@ export default function ServerProcessModal({serverIp}) {
         let disks = element.disk;
 
         disks.forEach((disk, i) => {
-          if (index === 0) {
-            arrayDisk[i] = [];
+          if (disk._filesystem == 'Local Fixed Disk') {
+            if (index === 0) {
+              arrayDisk[i] = [];
+            }
+            
+            arrayDisk[i].push({
+              date: formatDatetime(element.created),
+              value: parseInt(disk._capacity.replace('%')),
+            });
           }
-          arrayDisk[i].push({
-            date: formatDatetime(element.created),
-            value: parseInt(disk._capacity.replace('%')),
-          });
         });
       }
-
-      arrayDiskC.push({
-        date: formatDatetime(element.created),
-        value: parseInt(element.disk[0]._capacity.replace('%')),
-      });
-      arrayDiskD.push({
-        date: formatDatetime(element.created),
-        value: parseInt(element.disk[1]._capacity.replace('%')),
-      });
+     
     });
     setChartLineData(arrayDisk);
     setChartData(array);

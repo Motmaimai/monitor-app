@@ -9,6 +9,7 @@ import { useMonitorContext } from '@/context/monitor';
 import NvrInfo from '@/components/NvrInfo';
 import { Pie, Line } from '@ant-design/plots';
 import { OfflineChannelsCard } from './components/OfflineChannelsCard';
+import { OfflineLogList } from './components/OfflineLogList';
 
 export default function CctvModule() {
   const { state } = useMonitorContext();
@@ -105,11 +106,10 @@ export default function CctvModule() {
     {/* Hàng 1: Tổng quan & Biểu đồ đường */}
     <Row gutter={16} style={{ marginBottom: 16 }}>
       <Col span={8}>
-        <SummaryCard online={onlineCount} offline={offlineChannels} />
-       
+       <OfflineChannelsCard offlineChannels={stateOfflineChannels} />
       </Col>
       <Col span={8}>
-       <OfflineChannelsCard offlineChannels={stateOfflineChannels} />
+        <SummaryCard online={onlineCount} offline={offlineChannels} />
       </Col>
       <Col span={8}>
         <Card title="Biểu đồ tỉ lệ Online/Offline (1 tiếng)" style={{ height: '100%' }}>
@@ -120,11 +120,14 @@ export default function CctvModule() {
 
     {/* Hàng 2: Tình trạng chi tiết từng NVR (Dàn ngang) */}
     <Row gutter={16} style={{ marginBottom: 16 }}>
-      <Col span={24}>
+      <Col span={8}>
+        <OfflineLogList />
+      </Col>
+      <Col span={16}>
         <Card title="Tình trạng chi tiết theo từng NVR">
           <Row gutter={[16, 16]}>
             {Object.entries(groupedNvrData).map(([ip, data]) => (
-              <Col xs={24} sm={12} md={6} lg={4} xl={3} key={ip}>
+              <Col xs={24} sm={12} md={6} lg={4} xl={4} key={ip}>
                 <NvrPieChart 
                   nvrName={data.nvrName} 
                   online={data.online} 
@@ -139,10 +142,10 @@ export default function CctvModule() {
 
     {/* Hàng 3: Danh sách Server & Camera */}
     <Row gutter={16}>
-      <Col span={6}>
+      <Col span={8}>
         <ListAllServerCCTV onSelectServer={handleSelectServer}/>
       </Col>
-      <Col span={18}>
+      <Col span={16}>
         {selectedServer ? (
           <Card title={`Thông tin: ${selectedServer.title} (${selectedServer.ip4})`} loading={loading}>
             <NvrInfo ip4={selectedServer.ip4} />

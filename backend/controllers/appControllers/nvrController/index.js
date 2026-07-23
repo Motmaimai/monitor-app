@@ -12,6 +12,7 @@ const mobileDeviceInfo = require('./mobile/deviceInfo');
 const allChannel = require('./allChannel');
 const logSearch = require('./logSearch');
 const stateAllChannelOff = require('./stateAllChannelOff');
+const logOffRecentWeek = require('./logOffRecentWeek');
 
 methods.countPart = countPart;
 methods.ping = pingNvr;
@@ -22,6 +23,7 @@ methods.channel = channel;
 methods.allChannel = allChannel;
 methods.logSearch = logSearch;
 methods.stateAllChannelOff = stateAllChannelOff;
+methods.logOffRecentWeek = logOffRecentWeek;
 
 methods.mobilePingAllNvr = mobilePingAllNvr;
 methods.mobileChannel = mobileChannel;
