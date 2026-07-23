@@ -1,68 +1,155 @@
+# Monitor Server - Enterprise Monitoring Platform
 
-# Monitor Server - UPS 
+> Professional README generated from the provided API routes.
 
-Is a project to monitor server status - ups
+## Overview
+
+Monitor Server is an enterprise infrastructure monitoring platform built with Node.js, Express, Electron and React.
+
+### Core Modules
+
+- Device
+- Device Process
+- Device History
+- Switch (SNMP)
+- UPS
+- UPS Event Log
+- UPS History
+- UPS Notification
+- Server
+- Server Process
+- NVR
+- Hub
+- Part
+- Map
+- Software Check
+- Alert
+- Table History
+- Database History
+- Database Info
+- Common Utilities
+
+## Architecture
+
+```text
+Electron Client
+      │
+React Dashboard
+      │
+ REST API (Express)
+      │
+ ├── MongoDB
+ ├── SNMP Devices
+ ├── Servers
+ ├── UPS
+ ├── Switches
+ └── NVR
+```
+
+## Tech Stack
+
+- Node.js 20
+- Express.js
+- React
+- Electron
+- MongoDB
 
 ## Development
 
-Run the project on the development environment
-- Nodejs Version 20
-
 ```bash
-	cd backend
-	npm run dev
+cd backend
+npm install
+npm run dev
 ```
 
 ```bash
-	cd frontend
-	npm run dev
+cd frontend
+npm install
+npm run dev
 ```
 
 ```bash
-	cd client-monitor
-	npm run start:electron
+cd client-monitor
+npm run start:electron
 ```
 
 ```bash
-	cd server-monitor
-	npm run start
+cd server-monitor
+npm run start
 ```
 
-Struct project
+## Project Structure
 
-```bash
-	monitor-app
-		backend
-			
-		client-monitor
-		
-		frontend
-		
-		mockup_html
-
-		server-monitor
+```text
+monitor-app/
+├── backend/
+├── frontend/
+├── client-monitor/
+├── server-monitor/
+└── mockup_html/
 ```
 
-Run the project on the production environment
-Run backend server
-```bash
-	run file backend\StartServer.bat
-```
-Run frontend server
-```bash
-	npm run build
-	go
-	run file frontend\StartFontEnd.bat
-```
+## API Resources
 
-# Screenshots
-## Monitor IT Room
-![1](./doc/images/screencapture-100-100-155-1-3000-2024-07-15-10_50_55.png)
-## Monitor Factory Layout Network
-![2](./doc/images/screencapture-100-100-155-1-3000-network-2024-07-15-10_51_24.png)
-## Monitor Device Network
-![3](./doc/images/screencapture-100-100-155-1-3000-device-2024-07-15-10_51_35.png)
-## List File Upload Capacity Tables In Database
-![4](./doc/images/screencapture-100-100-155-1-3000-table-history-2024-10-04-08_36_16.png)
-## History Checked Capacity Change Table In Database
-![5](./doc/images/screencapture-100-100-155-1-3000-database-history-2024-10-04-08_37_08.png)
+| Resource | Features |
+|---|---|
+| Device | CRUD, Ping, Count Part |
+| Device Process | CRUD |
+| Device History | CRUD |
+| Switch | CRUD, SNMP, Ping, Find IP |
+| UPS | CRUD, SNMP, HTML Login, Ping |
+| Server | CRUD, Ping, Process |
+| NVR | CRUD, Channels, Logs |
+| Hub | CRUD, Ping |
+| Part | CRUD |
+| Map | CRUD, Upload |
+| Software Check | CRUD |
+| Alert | CRUD |
+| Table History | Capacity Monitor |
+| Database History | History |
+| Database Info | CRUD |
+| Common | Ping IP |
+
+## Permission Model
+
+- create
+- read
+- update
+- delete
+
+## Monitoring Features
+
+- Real-time Monitoring
+- SNMP Monitoring
+- Device Ping
+- Server Process Monitoring
+- UPS Monitoring
+- Network Topology
+- Database Capacity
+- Alert Management
+- File Upload
+- PDF Generation
+
+## Screenshots
+
+Replace with images from ./doc/images
+
+- Dashboard
+- Network Map
+- Device Monitor
+- UPS Monitor
+- Server Monitor
+- Database History
+
+## Roadmap
+
+- Metrics Dashboard
+- Notification Center
+- Grafana Integration
+- Prometheus Exporter
+- Docker Deployment
+
+## License
+
+Internal Enterprise Project.
+
