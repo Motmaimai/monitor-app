@@ -40,7 +40,7 @@ export const initialState = {
   last: null,
   isAuto: true,
   isFullScreen: false,
-  isLight: true,
+  theme: window.localStorage.getItem('theme') ? window.localStorage.getItem('theme') : 'DARK',
 };
 
 export function contextReducer(state, action) {
@@ -132,10 +132,12 @@ export function contextReducer(state, action) {
       return { ...state, isAuto: true };
     case actionTypes.STOP_IS_AUTO:
       return { ...state, isAuto: false };
-    case actionTypes.START_IS_LIGHT:
-      return { ...state, isLight: true };
-    case actionTypes.STOP_IS_LIGHT:
-      return { ...state, isLight: false };
+    case actionTypes.THEME_LIGHT:
+      window.localStorage.setItem('theme', 'LIGHT');
+      return { ...state, theme: 'LIGHT' };
+    case actionTypes.THEME_DARK:
+      window.localStorage.setItem('theme', 'DARK');
+      return { ...state, theme: 'DARK' };
     case actionTypes.START_IS_FULL_SCREEN:
       return { ...state, isFullScreen: true };
     case actionTypes.STOP_IS_FULL_SCREEN:

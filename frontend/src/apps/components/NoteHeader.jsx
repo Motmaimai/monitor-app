@@ -3,11 +3,13 @@ import { Button, Switch, Tabs, Tooltip } from 'antd';
 import useLanguage from '@/locale/useLanguage';
 import { useMonitorContext } from '@/context/monitor';
 import { FullscreenOutlined } from '@ant-design/icons';
+import { Typography } from 'antd';
+const { Text } = Typography;
 
 export default function NoteHeader() {
   const translate = useLanguage();
   const { monitorContextAction } = useMonitorContext();
-  const { isAuto, isFullScreen, isLight } = monitorContextAction;
+  const { isAuto, isFullScreen, theme } = monitorContextAction;
   const handIsAuto = (checked) => {
     if (checked) {
       isAuto.start();
@@ -18,11 +20,12 @@ export default function NoteHeader() {
 
   const handSwitchTheme = (checked) => {
     if (checked) {
-      isLight.start();
+      theme.light();
     } else {
-      isLight.stop();
+      theme.dark();
     }
   };
+
   const handIsFullScreen = () => {
     isFullScreen.start();
   };
@@ -36,19 +39,19 @@ export default function NoteHeader() {
               <Tooltip title="Time ping < 300ms">
                 <div className="note-point normal"></div>
               </Tooltip>
-              <span>{translate('normal')}</span>
+              <Text type="secondary">{translate('normal')}</Text>
             </div>
             <div className="list-note-point">
               <Tooltip title="Time ping >= 300ms">
                 <div className="note-point warning"></div>
               </Tooltip>
-              <span>{translate('warning')}</span>
+              <Text type="secondary">{translate('warning')}</Text>
             </div>
             <div className="list-note-point">
               <Tooltip title="Ping disconnect">
                 <div className="note-point disconnect"></div>
               </Tooltip>
-              <span>{translate('disconnect')}</span>
+              <Text type="secondary">{translate('disconnect')}</Text>
             </div>
           </div>
           <div className="group">
@@ -62,7 +65,7 @@ export default function NoteHeader() {
               checkedChildren={translate('light')}
               unCheckedChildren={translate('dark')}
               onChange={handSwitchTheme}
-              defaultChecked={isLight}
+              defaultChecked={theme === 'LIGHT'}
             />
             <Button
               type="dashed"

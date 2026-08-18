@@ -54,7 +54,6 @@ export default function HeaderContent() {
       }}
     >
       <Menu
-        theme="dark"
         mode="horizontal"
         defaultSelectedKeys={['2']}
         items={items}

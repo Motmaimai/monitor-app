@@ -90,12 +90,12 @@ const contextActions = (dispatch) => {
         dispatch({ type: actionTypes.STOP_IS_AUTO });
       },
     },
-    isLight: {
-      start: () => {
-        dispatch({ type: actionTypes.START_IS_LIGHT });
+    theme: {
+      dark: () => {
+        dispatch({ type: actionTypes.THEME_DARK });
       },
-      stop: () => {
-        dispatch({ type: actionTypes.STOP_IS_LIGHT });
+      light: () => {
+        dispatch({ type: actionTypes.THEME_LIGHT });
       },
     },
     isFullScreen: {
