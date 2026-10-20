@@ -97,10 +97,6 @@ exports.serverInfo = () => {
             ServerInfo.ip4 = data.ip4;
         });
 
-        // await system.uuid().then((data) => {
-        //     ServerInfo.mac = data.macs[0];
-        // });
-
         await memory.memLayout().then((data) => {
             ServerInfo.memory = data;
         });

@@ -62,16 +62,6 @@ const NvrInfo = ({ ip4 }) => {
       label: translate('info'),
       children: <Info deviceInfo={deviceInfo} />,
     },
-    // {
-    //   key: '4',
-    //   label: 'Nhật ký hệ thống',
-    //   children: <LogSearchTable ip4={ip4} />,
-    // },
-    // {
-    //   key: '3',
-    //   label: translate('log'),
-    //   children: <Log logs={logs} />,
-    // },
   ];
 
   return (

@@ -4,7 +4,7 @@ import useLanguage from '@/locale/useLanguage';
 import { useMonitorContext } from '@/context/monitor';
 import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
-import { formatDate, formatDatetime, formatPercent, formatSizeUnits, formatTime } from '@/utils/helpers';
+import { formatDate, formatDatetime, formatGB, formatPercent, formatSizeUnits, formatTime } from '@/utils/helpers';
 import './style.css';
 import ChartColumn from '@/modules/ChartModule/Column';
 import ChartLine from '@/modules/ChartModule/Line';
@@ -33,39 +33,63 @@ export default function ServerProcessModal({serverIp}) {
   const { modalServerProcess } = monitorContextAction;
 
   const defaultColumns = [
-        {
-        title: translate('date'),
-        dataIndex: 'created',
-        key: 'created',
-        render: (text) => {
-            return formatDate(text);
-        },
-        },
-        {
-        title: translate('time'),
-        dataIndex: 'created',
-        key: 'created',
-        render: (text) => {
-            return formatTime(text);
-        },
-        },
-        {
-        title: translate('cpu'),
+  {
+    title: translate('date'),
+    dataIndex: 'created',
+    key: 'date',
+    render: (text) => formatDate(text),
+  },
+  {
+    title: translate('time'),
+    dataIndex: 'created',
+    key: 'time',
+    render: (text) => formatTime(text),
+  },
+  {
+    title: 'CPU',
+    align: 'center',
+    children: [
+      {
+        title: `${translate('capacity')} (Core/Socket)`,
+        key: 'cpu_capacity',
+        align: 'center',
+        width: 130,
+        render: (_, record) => `${record.cpu?.cores ?? '-'}/${record.cpu?.sockets ?? '-'}`,
+      },
+      {
+        title: `${translate('usage')} (%)`,
+        key: 'cpu_usage',
         dataIndex: ['cpu', 'currentLoad'],
-        key: 'cpu',
-        render: (text) => {
-            return formatPercent(text);
-        },
-        },
-        {
-        title: translate('memory'),
+        align: 'center',
+        width: 100,
+        render: (text) => formatPercent(text),
+      },
+    ],
+  },
+  {
+    title: 'RAM',
+    align: 'center',
+    children: [
+      {
+        title: `${translate('capacity')} (Gb)`,
+        key: 'memory_capacity',
+        dataIndex: ['memory', 'total'],
+        align: 'center',
+        width: 110,
+        render: (text) => formatGB(text),
+      },
+      {
+        title: `${translate('usage')} (%)`,
+        key: 'memory_usage',
         dataIndex: 'memory',
-        key: 'memory',
-        render: (text) => {
-            return formatPercent((text.usage / text.total) * 100);
-        },
-        },
-    ];
+        align: 'center',
+        width: 100,
+        render: (memory) =>
+          memory?.total ? formatPercent((memory.usage / memory.total) * 100) : '-',
+      },
+    ],
+  },
+];
 
   const mappingChar = (data) => {
     let array = [];
@@ -85,17 +109,13 @@ export default function ServerProcessModal({serverIp}) {
       );
 
       if (isArray(element.disk)) {
-        let disks = element.disk;
+        element.disk.forEach((disk, i) => {
+          if (disk?._filesystem === 'Local Fixed Disk') {
+            if (!arrayDisk[i]) arrayDisk[i] = [];
 
-        disks.forEach((disk, i) => {
-          if (disk._filesystem == 'Local Fixed Disk') {
-            if (index === 0) {
-              arrayDisk[i] = [];
-            }
-            
             arrayDisk[i].push({
               date: formatDatetime(element.created),
-              value: parseInt(disk._capacity.replace('%')),
+              value: parseInt(disk._capacity?.replace('%', '')),
             });
           }
         });
@@ -148,7 +168,7 @@ export default function ServerProcessModal({serverIp}) {
     disks.forEach((o, index) => {
       if (o._filesystem == 'Local Fixed Disk') {
         array.push({
-          title: translate(o._mounted.toLowerCase().replace(':', '')),
+          title: translate(o._mounted?.toLowerCase().replace(':', '') ?? `disk_${index + 1}`),
           children: [
             {
               title: translate('capacity'),
@@ -184,33 +204,30 @@ export default function ServerProcessModal({serverIp}) {
               width: 100,
             },
             {
-              title: translate('status'),
-              dataIndex: 'status',
-              key: 'status',
-              width: 100,
-              render: (_, record, i) => {
-                let status = 'up';
-                let after = record;
-                let between = 0;
-                if (i < dataSource.length - 1) {
-                  let before = dataSource[i + 1];
-                  if (after.disk[index]._used < before.disk[index]._used) {
-                    status = 'down';
-                  }
-                  between = after.disk[index]._used - before.disk[index]._used;
-                }
+            title: translate('status'),
+            key: ['disk', `${index}`, 'status'],
+            width: 100,
+            render: (_, record, i) => {
+              const current = record.disk?.[index]?._used;
+              const previous = dataSource[i + 1]?.disk?.[index]?._used;
 
-                return status === 'up' ? (
-                  <Tag color="green">
-                    <ArrowUpOutlined /> {formatSizeUnits(Math.abs(between))}
-                  </Tag>
-                ) : (
-                  <Tag color="red">
-                    <ArrowDownOutlined /> {formatSizeUnits(Math.abs(between))}
-                  </Tag>
-                );
-              },
+              if (current == null || previous == null) {
+                return '-';
+              }
+
+              const between = current - previous;
+
+              return between >= 0 ? (
+                <Tag color="green">
+                  <ArrowUpOutlined /> {formatSizeUnits(Math.abs(between))}
+                </Tag>
+              ) : (
+                <Tag color="red">
+                  <ArrowDownOutlined /> {formatSizeUnits(Math.abs(between))}
+                </Tag>
+              );
             },
+          },
           ],
         });
       }
@@ -254,16 +271,18 @@ const handleOk = () => {
         name={translate('char_column_process_server')}
       />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
-        {chartLineData.map((line, index) => (
+        {chartLineData.map((line, index) =>
+          line ? (
             <div key={index} style={{ flex: 1, minWidth: '300px' }}>
-            <ChartLine
+              <ChartLine
                 name={translate(`char_disk_${index + 1}`)}
                 data={line}
                 xField="date"
                 yField="value"
-            />
+              />
             </div>
-        ))}
+          ) : null
+        )}
         </div>
         <ProTable
             bordered={true}
