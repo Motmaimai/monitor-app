@@ -1,0 +1,94 @@
+/* Chỉ dùng màu trạng thái + rgba để chạy được cả theme sáng & Dark */
+.cctv-page {
+  --ok: #52c41a;
+  --warn: #fa8c16;
+  --bad: #f5222d;
+  --muted: rgba(127, 127, 127, 0.85);
+  --line: rgba(127, 127, 127, 0.18);
+  --fill: rgba(127, 127, 127, 0.07);
+}
+
+.cctv-page .ant-card { height: 100%; }
+.cctv-page .ant-card-head-title { font-weight: 600; }
+
+/* ---------- KPI ---------- */
+.kpi { display: flex; flex-direction: column; gap: 4px; min-height: 96px; }
+.kpi-label { font-size: 13px; color: var(--muted); }
+.kpi-value { font-size: 30px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kpi-value small { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.kpi-sub { font-size: 12px; color: var(--muted); }
+.kpi.ok .kpi-value { color: var(--ok); }
+.kpi.bad .kpi-value { color: var(--bad); }
+.kpi.warn .kpi-value { color: var(--warn); }
+
+.status-hero { border-left: 4px solid var(--ok); }
+.status-hero.bad { border-left-color: var(--bad); }
+.live-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ok); margin-right: 6px; animation: cctv-pulse 2s infinite;
+}
+.live-dot.paused { background: var(--muted); animation: none; }
+.live-dot.err { background: var(--bad); }
+@keyframes cctv-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(82, 196, 26, 0.6); }
+  70% { box-shadow: 0 0 0 6px rgba(82, 196, 26, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(82, 196, 26, 0); }
+}
+
+/* ---------- NVR grid ---------- */
+.nvr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+.nvr-tile {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ok);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: box-shadow .2s, transform .2s;
+  background: var(--fill);
+}
+.nvr-tile:hover { box-shadow: 0 2px 10px rgba(0, 0, 0, .12); transform: translateY(-1px); }
+.nvr-tile.warn { border-left-color: var(--warn); }
+.nvr-tile.bad { border-left-color: var(--bad); background: rgba(245, 34, 45, 0.06); }
+.nvr-tile.down { border-left-color: var(--bad); background: rgba(245, 34, 45, 0.12); }
+.nvr-tile.selected { outline: 2px solid #1677ff; outline-offset: 1px; }
+.nvr-tile-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.nvr-tile-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nvr-tile-ip { font-size: 12px; color: var(--muted); }
+.nvr-tile-count { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.nvr-tile-count small { font-size: 13px; color: var(--muted); font-weight: 500; }
+.nvr-tile-foot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.nvr-tile-foot .bad { color: var(--bad); font-weight: 600; }
+
+/* ---------- Danh sách cần xử lý ---------- */
+.alert-list { max-height: 360px; overflow-y: auto; }
+.alert-item {
+  display: flex; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line);
+}
+.alert-item:last-child { border-bottom: 0; }
+.alert-bar { width: 4px; border-radius: 2px; flex-shrink: 0; }
+.alert-bar.critical { background: var(--bad); }
+.alert-bar.warning { background: var(--warn); }
+.alert-bar.minor { background: #faad14; }
+.alert-main { flex: 1; min-width: 0; }
+.alert-title { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.alert-meta { font-size: 12px; color: var(--muted); }
+.alert-dur { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.alert-dur.critical { color: var(--bad); }
+.alert-dur.warning { color: var(--warn); }
+
+.empty-ok { text-align: center; padding: 36px 0; color: var(--ok); }
+.empty-ok .big { font-size: 36px; }
+
+/* ---------- Lịch sử 7 ngày ---------- */
+.day-bars { display: flex; align-items: flex-end; gap: 6px; height: 90px; margin-bottom: 4px; }
+.day-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.day-bar .bar { width: 100%; max-width: 36px; border-radius: 4px 4px 0 0; background: var(--bad); opacity: .85; min-height: 2px; }
+.day-bar .bar.zero { background: var(--line); }
+.day-bar .num { font-size: 11px; color: var(--muted); margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+.day-labels { display: flex; gap: 6px; font-size: 11px; color: var(--muted); }
+.day-labels span { flex: 1; text-align: center; }
+.day-labels span.today { font-weight: 700; }

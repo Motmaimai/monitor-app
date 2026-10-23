@@ -295,9 +295,31 @@ export function stringSplitText(data, string) {
   return parseFloat(`${last}`);
 }
 
-export function formatPercent(data) {
-  if (!isNaN(data) && data.toString().indexOf('.') != -1) {
-    return `${data.toFixed(2)} %`;
-  }
-  return null;
-}
+export const hoursSince = (from, now = Date.now()) =>
+  (now - new Date(from).getTime()) / 3600e3;
+
+/** "3 ngày 4 giờ" | "2 giờ 15 phút" | "12 phút" */
+export const formatDuration = (from, now = Date.now()) => {
+  const totalMin = Math.max(0, Math.floor((now - new Date(from).getTime()) / 60000));
+  const d = Math.floor(totalMin / 1440);
+  const h = Math.floor((totalMin % 1440) / 60);
+  const m = totalMin % 60;
+  if (d) return `${d} ngày ${h} giờ`;
+  if (h) return `${h} giờ ${m} phút`;
+  return `${m} phút`;
+};
+
+/** critical: >= 24h, warning: >= 1h, minor: < 1h */
+export const severityOf = (from, now = Date.now()) => {
+  const h = hoursSince(from, now);
+  if (h >= 24) return 'critical';
+  if (h >= 1) return 'warning';
+  return 'minor';
+};
+
+/** 99.6 -> "99.6", 100 -> "100", 99.97 -> "99.97" (không làm tròn lên 100 khi vẫn còn lỗi) */
+export const formatPercent = (v) => {
+  if (v == null || Number.isNaN(v)) return '—';
+  if (v < 100 && v >= 99.95) return v.toFixed(2);
+  return v.toFixed(1).replace(/\.0$/, '');
+};
