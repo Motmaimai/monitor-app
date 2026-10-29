@@ -12,7 +12,7 @@ const fmt = (kb) => formatSizeUnits((kb || 0) * 1024);
 const PALETTE = ["#2f54eb", "#13a8a8", "#fa8c16", "#eb2f96", "#722ed1", "#52c41a"];
 const OTHERS_COLOR = "#bfbfbf";
 const CHART_HEIGHT = 220;
-const HEATMAP_ROWS = 12;
+const HEATMAP_ROWS = 20;
 const COLOR_COUNT = PALETTE.length;
 
 export function MonthlyGrowthDashboard() {
@@ -37,7 +37,7 @@ export function MonthlyGrowthDashboard() {
     const months = [...data]
       .sort((a, b) => a._id.year - b._id.year || a._id.month - b._id.month)
       .map((m) => {
-        const items = [...m.top10].sort((a, b) => b.growBytes - a.growBytes);
+        const items = [...m.top15].sort((a, b) => b.growBytes - a.growBytes);
         return {
           key: m.period,
           period: m.period,

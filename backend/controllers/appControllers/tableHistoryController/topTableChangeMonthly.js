@@ -11,21 +11,37 @@ const topTableChangeMonthly = async (req, res) => {
           created: { $gte: new Date(new Date().setMonth(new Date().getMonth() - 12)) }
         }
       },
-      // 2. Project tháng và năm
+
+      // 2. CHUẨN HÓA THỜI GIAN & NHÓM THEO NGÀY (Gộp dung lượng RAM + dung lượng thật trong cùng ngày)
       {
-        $project: {
-          name: 1,
-          usedSpace: 1,
-          month: { $month: '$created' },
-          year: { $year: '$created' },
-          date: '$created'
+        $group: {
+          _id: {
+            name: '$name',
+            // Truncate thời gian về cấp độ Ngày (YYYY-MM-DD) để gom các bản ghi trong cùng 1 ngày lại với nhau
+            dateOnly: {
+              $dateToString: { format: '%Y-%m-%d', date: '$created' }
+            }
+          },
+          totalUsedSpace: { $sum: '$usedSpace' }, // Cộng tổng dung lượng (RAM + thật) trong ngày
+          originalCreated: { $min: '$created' }   // Giữ lại mốc thời gian đại diện để sort
         }
       },
-      // 3. Group theo bảng và tháng/năm để tính dung lượng tăng trưởng
-      // (Giả định: tăng trưởng = giá trị cuối tháng - giá trị đầu tháng)
+
+      // 3. Project lại cấu trúc để phục vụ việc tính toán theo tháng
       {
-        $sort: { date: 1 }
+        $project: {
+          name: '$_id.name',
+          created: '$originalCreated',
+          usedSpace: '$totalUsedSpace',
+          month: { $month: '$originalCreated' },
+          year: { $year: '$originalCreated' }
+        }
       },
+
+      // 4. Sắp xếp theo thời gian tăng dần trước khi lấy đầu/cuối tháng
+      { $sort: { created: 1 } },
+
+      // 5. Group theo bảng và tháng/năm để tính dung lượng tăng trưởng
       {
         $group: {
           _id: { name: '$name', month: '$month', year: '$year' },
@@ -41,9 +57,11 @@ const topTableChangeMonthly = async (req, res) => {
           growBytes: { $subtract: ['$lastSpace', '$firstSpace'] }
         }
       },
-      // 4. Sort theo tháng và dung lượng giảm dần
+
+      // 6. Sort theo tháng và dung lượng giảm dần
       { $sort: { year: -1, month: -1, growBytes: -1 } },
-      // 5. Group lại theo tháng để lấy Top 10 mỗi tháng
+
+      // 7. Group lại theo tháng để lấy Top 15 mỗi tháng
       {
         $group: {
           _id: { month: '$month', year: '$year' },
@@ -53,9 +71,11 @@ const topTableChangeMonthly = async (req, res) => {
       {
         $project: {
           period: { $concat: [{ $toString: '$_id.month' }, '/', { $toString: '$_id.year' }] },
-          top10: { $slice: ['$topTables', 10] } // Lấy 10 bảng đầu mỗi tháng
+          top15: { $slice: ['$topTables', 15] } // Lấy 15 bảng đầu mỗi tháng
         }
       },
+
+      // 8. Sort lại kết quả trả về theo năm và tháng giảm dần
       { $sort: { '_id.year': -1, '_id.month': -1 } }
     ];
 
