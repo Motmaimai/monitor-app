@@ -26,6 +26,7 @@ const softwareCheckController = require('@/controllers/appControllers/softwareCh
 const commonController = require('@/controllers/appControllers/commonController');
 const alertController = require('@/controllers/appControllers/alertController');
 const infraController = require('@/controllers/appControllers/infraController');
+const databaseController = require('@/controllers/appControllers/databaseController');
 const tableHistoryController = require('@/controllers/appControllers/tableHistoryController');
 const databaseHistoryController = require('@/controllers/appControllers/databaseHistoryController');
 const databaseInfoController = require('@/controllers/appControllers/databaseInfoController');
@@ -416,6 +417,12 @@ router.route('/map/filter').get(hasPermission('read'), catchErrors(mapController
 router.route('/map/listAll').get(hasPermission('read'), catchErrors(mapController.listAll));
 router.route('/map/findKey/:key').get(hasPermission('read'), catchErrors(mapController.findKey));
 router.route('/map/pingAll/:key').get(hasPermission('read'), catchErrors(mapController.pingAll));
+// //_________________________________ API for database capacity _____________________
+router.route('/database/overview').get(hasPermission('read'), catchErrors(databaseController.overview));
+router.route('/database/tables').get(hasPermission('read'), catchErrors(databaseController.tables));
+router
+  .route('/database/tables/:name/history')
+  .get(hasPermission('read'), catchErrors(databaseController.tableHistory));
 // //_________________________________ API for infrastructure overview _____________________
 router.route('/infra/overview').get(hasPermission('read'), catchErrors(infraController.overview));
 // //_________________________________ API for alert _____________________
@@ -457,12 +464,6 @@ router
 router
   .route('/table-history/listAll')
   .get(hasPermission('read'), catchErrors(tableHistoryController.listAll));
-router
-  .route('/table-history/capacity-check')
-  .post(hasPermission('read'), catchErrors(tableHistoryController.checkCapacity));
-router
-  .route('/table-history/capacity-check-multi')
-  .post(hasPermission('read'), catchErrors(tableHistoryController.checkCapacityMulti));
 router
   .route('/table-history/top-table-change')
   .get(hasPermission('read'), catchErrors(tableHistoryController.topTableChange));

@@ -11,8 +11,6 @@ import {
   ApartmentOutlined,
   ClusterOutlined,
   TableOutlined,
-  HistoryOutlined,
-  InfoCircleOutlined,
   PictureOutlined,
   TeamOutlined,
   UserOutlined,
@@ -48,7 +46,6 @@ export const NAV_GROUPS = [
       { key: '/it-system', label: 'nav_it_system', icon: SlidersOutlined, access: 'read' },
       { key: '/device', label: 'nav_device_status', icon: WindowsOutlined, access: 'read' },
       { key: '/cctv', label: 'nav_cctv', icon: VideoCameraOutlined, access: 'read' },
-      { key: '/database', label: 'nav_database_dashboard', icon: BarChartOutlined, access: 'read' },
     ],
   },
   {
@@ -84,9 +81,8 @@ export const NAV_GROUPS = [
     key: 'group-database',
     label: 'nav_database',
     items: [
-      { key: '/table-history', label: 'table-history', icon: TableOutlined, access: 'create' },
-      { key: '/database-history', label: 'database-history', icon: HistoryOutlined, access: 'create' },
-      { key: '/database-info', label: 'database-info', icon: InfoCircleOutlined, access: 'create' },
+      { key: '/database', label: 'nav_db_capacity', icon: BarChartOutlined, access: 'read', exact: true },
+      { key: '/database/tables', label: 'nav_db_tables', icon: TableOutlined, access: 'read' },
     ],
   },
   {
@@ -165,6 +161,8 @@ export function navTrail(pathname) {
   if (rest.length) {
     const action = ACTION_LABELS[rest[0]];
     if (action) trail.push({ key: `${item.key}-${rest[0]}`, label: action });
+    // Tham số trực tiếp sau mục (vd: /database/tables/:name) -> hiện nguyên văn
+    else trail.push({ key: `${item.key}-${rest[0]}`, label: decodeURIComponent(rest[0]), raw: true });
     if (rest[1] && rest[0] !== 'update') {
       trail.push({ key: `${item.key}-${rest[1]}`, label: decodeURIComponent(rest[1]), raw: true });
     }

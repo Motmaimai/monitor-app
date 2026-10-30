@@ -13,6 +13,11 @@ const ItRoom = lazy(() => import('@/pages/ItRoom'));
 const ItSystem = lazy(() => import('@/pages/ItSystem'));
 const Device = lazy(() => import('@/pages/Device'));
 const Database = lazy(() => import('@/pages/Database'));
+const DatabaseTables = lazy(() => import('@/pages/DatabaseTables'));
+const DatabaseTableDetail = lazy(() => import('@/pages/DatabaseTableDetail'));
+const LegacyTableRedirect = lazy(() =>
+  import('@/pages/DatabaseTableDetail').then((m) => ({ default: m.LegacyTableRedirect }))
+);
 const Cctv = lazy(() => import('@/pages/Cctv'));
 
 const Admin = lazy(() => import('@/pages/Admin'));
@@ -51,10 +56,6 @@ const HubCreate = lazy(() => import('@/pages/Hub/HubCreate'));
 const HubUpdate = lazy(() => import('@/pages/Hub/HubUpdate'));
 const HubMonitor = lazy(() => import('@/pages/Hub/HubMonitor'));
 
-const TableHistory = lazy(() => import('@/pages/TableHistory/index'));
-const TableHistoryDetail = lazy(() => import('@/pages/TableHistory/TableHistoryDetail'));
-const DatabaseHistory = lazy(() => import('@/pages/DatabaseHistory/index'));
-const DatabaseInfo = lazy(() => import('@/pages/DatabaseInfo/index'));
 
 const Part = lazy(() => import('@/pages/Part'));
 const Map = lazy(() => import('@/pages/Map'));
@@ -109,6 +110,31 @@ export default function AppRouter() {
     {
       path: '/database',
       element: <Database />,
+    },
+    {
+      path: '/database/tables',
+      element: <DatabaseTables />,
+    },
+    {
+      path: '/database/tables/:name',
+      element: <DatabaseTableDetail />,
+    },
+    // URL cũ của mục Database (đã gộp vào Tổng quan dung lượng / Danh mục bảng)
+    {
+      path: '/table-history',
+      element: <Navigate to="/database/tables" replace />,
+    },
+    {
+      path: '/database-info',
+      element: <Navigate to="/database/tables" replace />,
+    },
+    {
+      path: '/database-info/table-name/:tableName',
+      element: <LegacyTableRedirect />,
+    },
+    {
+      path: '/database-history',
+      element: <Navigate to="/database" replace />,
     },
     {
       path: '/cctv',
@@ -231,25 +257,6 @@ export default function AppRouter() {
     {
       path: '*',
       element: <NotFound />,
-    },
-    // Table history
-    {
-      path: '/table-history',
-      element: <TableHistory />,
-    },
-    // Database History
-    {
-      path: '/database-history',
-      element: <DatabaseHistory />,
-    },
-    // Database History
-    {
-      path: '/database-info',
-      element: <DatabaseInfo />,
-    },
-    {
-      path: '/database-info/table-name/:tableName',
-      element: <TableHistoryDetail />,
     },
     // NotFound
     {

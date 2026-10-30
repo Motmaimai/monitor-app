@@ -65,7 +65,7 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
   const { pagination, items: dataSource } = listResult;
   const { monitorContextAction } = useMonitorContext();
-  const { modal, modalCapacity, modalCapacityMulti } = monitorContextAction;
+  const { modal } = monitorContextAction;
 
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [searchValue, setSearchValue] = useState({});
@@ -79,12 +79,6 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
     switch (key) {
       case 'export_excel':
         handelExportExcel();
-        break;
-      case 'check_capacity':
-        modalCapacity.open();
-        break;
-      case 'check_capacity_multi':
-        modalCapacityMulti.open();
         break;
       default:
         break;

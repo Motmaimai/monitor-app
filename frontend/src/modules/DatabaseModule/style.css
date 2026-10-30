@@ -1,9 +1,199 @@
-.process-card {
-  display: flex;
-  flex-wrap: wrap;
-  height: 100%;
-  padding: 5px;
+/* Database: tổng quan dung lượng, danh mục bảng, chi tiết bảng */
+.db-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
 }
-.tree-device {
-  height: 450px;
+.db-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* ---------- Biểu đồ ---------- */
+.db-chart {
+  position: relative;
+}
+.db-chart svg {
+  display: block;
+}
+.db-chart-y {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 10px;
+  pointer-events: none;
+}
+.db-chart-y.is-bottom {
+  top: auto;
+  bottom: 22px;
+}
+.db-chart-x {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-top: -18px;
+  pointer-events: none;
+}
+.db-chart-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 18px;
+  width: 1px;
+  pointer-events: none;
+}
+.db-chart-tip {
+  position: absolute;
+  top: 6px;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Xếp hạng ---------- */
+.db-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.db-rank-row {
+  display: flex;
+  gap: 8px;
+  padding: 5px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.db-rank-row:hover {
+  background: rgba(127, 127, 127, 0.1);
+}
+.db-rank-idx {
+  width: 16px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding-top: 1px;
+}
+.db-rank-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.db-rank-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.db-rank-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+}
+.db-rank-bar {
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.db-rank-bar > span {
+  display: block;
+  height: 100%;
+}
+
+/* ---------- Cảnh báo ---------- */
+.db-anom-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.db-anom-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 7px;
+  border-radius: 10px;
+  line-height: 18px;
+}
+.db-anom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.db-anom-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: 12px Consolas, 'Courier New', monospace;
+  text-align: left;
+  cursor: pointer;
+}
+.db-anom-row b {
+  font-family: inherit;
+  white-space: nowrap;
+}
+.db-anom-row:hover {
+  background: rgba(127, 127, 127, 0.1);
+}
+
+/* ---------- Danh mục bảng ---------- */
+.db-flags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-left: 6px;
+}
+.db-tname {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+.db-share {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.db-share-bar {
+  width: 56px;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  flex: none;
+}
+.db-share-bar > span {
+  display: block;
+  height: 100%;
+}
+.db-pos {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1399px) {
+  .db-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1099px) {
+  .db-grid-3,
+  .db-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -68,12 +68,6 @@ router.route('/app/server-process/findIp/:ip4').get(catchErrors(serverProcessCon
 router.route('/table-history/create').post(catchErrors(tableHistoryController.create));
 router.route('/table-history/create-many').post(catchErrors(tableHistoryController.createMany));
 // //_________________________________ API for table history _____________________
-router
-  .route('/table-history/capacity-check')
-  .post(catchErrors(tableHistoryController.checkCapacity));
-router
-  .route('/table-history/capacity-check-multi')
-  .post(catchErrors(tableHistoryController.checkCapacityMulti));
 // //_________________________________ API for database info _____________________
 router
   .route('/database-info/upsert')
