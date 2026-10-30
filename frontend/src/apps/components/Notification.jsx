@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
+  Badge,
   Button,
+  Tooltip,
   Divider,
-  FloatButton,
   Input,
   Modal,
   Table,
@@ -14,7 +15,7 @@ import {
   Tag,
 } from 'antd';
 import useLanguage from '@/locale/useLanguage';
-import { QuestionCircleOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
+import { BellOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { monitor } from '@/redux/monitor/actions';
 import { formatDatetime } from '@/utils/helpers';
@@ -115,7 +116,7 @@ export default function Notification() {
         });
         setItems(data);
       }
-      setCount(response.pagination.count);
+      setCount(response?.pagination?.count || 0);
     });
   }, [option]);
 
@@ -125,13 +126,12 @@ export default function Notification() {
 
   return (
     <>
-      <FloatButton.Group shape="circle">
-        <FloatButton
-          onClick={handClick}
-          badge={{ count: count }}
-          icon={<QuestionCircleOutlined />}
-        />
-      </FloatButton.Group>
+      {/* Chuông thông báo ở header (trước đây là nút nổi góc màn hình) */}
+      <Tooltip title={translate('alert_unread')}>
+        <Badge count={count} size="small" overflowCount={99}>
+          <Button type="text" size="small" onClick={handClick} icon={<BellOutlined />} aria-label="alerts" />
+        </Badge>
+      </Tooltip>
       <Modal
         width={800}
         open={isOpen}

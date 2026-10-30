@@ -1,70 +1,52 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Badge, Card, Col, Image, List, Row, Switch, Typography } from 'antd';
-import useLanguage from '@/locale/useLanguage';
-import { generate as uniqueId } from 'shortid';
-import './style.css';
-import CardPing from '@/components/CardPing';
+import { Switch, Tabs } from 'antd';
 import { useDispatch } from 'react-redux';
+import useLanguage from '@/locale/useLanguage';
 import { monitor } from '@/redux/monitor/actions';
-import image from '../../../style/images/device/nvr.png';
+import CardPing from '@/components/CardPing';
 import NvrInfo from '@/components/NvrInfo';
+import { DeviceLocation, InfoSection } from '@/components/infra';
+import './style.css';
 
+// Trang chi tiết NVR chia tab: thiết bị & kênh camera (ISAPI), kết nối, vị trí.
 export default function MonitorNvrItem({ config, selectedItem }) {
   const translate = useLanguage();
   const dispatch = useDispatch();
-  const { entity, ENTITY_NAME } = config;
+  const { entity } = config;
 
-  useEffect(() => {
-    if (selectedItem) {
-      console.log('selectedItem : ', selectedItem);
-    }
-  }, [selectedItem]);
-
-  return (
-    <Card
-      title={`${translate('nvr_monitor_analytic')} : ${selectedItem.ip4}`}
-      bordered={false}
-      style={{ width: '100%', margin: '10px 0px 10px 0px' }}
-    >
-      <Row gutter={[12, 0]}>
-        <Col className="gutter-row" span={12}>
-          <Image width="100%" src={image} />
-          <div className="nvr-info">
-            <p>
-              {translate('nvr_title')} : {selectedItem?.title}
-            </p>
-            <p>
-              {translate('nvr_ip4')} : {selectedItem?.ip4}
-            </p>
-            <p>
-              {translate('part')} : {selectedItem?.part?.name}
-            </p>
-            <p>
-              {translate('is_report')} :{' '}
-              <Switch
-                checkedChildren={translate('is_report')}
-                unCheckedChildren={translate('not_report')}
-                defaultChecked={selectedItem?.isReport}
-                onChange={(checked) => {
-                  dispatch(
-                    monitor.update({
-                      entity,
-                      id: selectedItem?._id,
-                      jsonData: { isReport: checked },
-                    })
-                  );
-                }}
-              />
-            </p>
-          </div>
-        </Col>
-        <Col className="gutter-row" span={12}>
+  const items = [
+    { key: 'channels', label: translate('tab_device_channels'), children: <NvrInfo ip4={selectedItem.ip4} /> },
+    {
+      key: 'connectivity',
+      label: translate('tab_connectivity'),
+      children: (
+        <div className="infra-grid-2">
+          <InfoSection
+            title={translate('information')}
+            column={1}
+            items={[
+              { label: translate('nvr_title'), value: selectedItem?.title },
+              { label: translate('nvr_ip4'), value: selectedItem?.ip4 },
+              { label: translate('part'), value: selectedItem?.part?.name },
+              {
+                label: translate('is_report'),
+                value: (
+                  <Switch
+                    size="small"
+                    defaultChecked={selectedItem?.isReport}
+                    onChange={(checked) =>
+                      dispatch(monitor.update({ entity, id: selectedItem?._id, jsonData: { isReport: checked } }))
+                    }
+                  />
+                ),
+              },
+            ]}
+          />
           <CardPing ip4={selectedItem.ip4} />
-        </Col>
-        <Col className="gutter-row" span={24}>
-          <NvrInfo ip4={selectedItem.ip4} />
-        </Col>
-      </Row>
-    </Card>
-  );
+        </div>
+      ),
+    },
+    { key: 'location', label: translate('location'), children: <DeviceLocation device={selectedItem} /> },
+  ];
+
+  return <Tabs className="infra-detail-tabs" items={items} />;
 }

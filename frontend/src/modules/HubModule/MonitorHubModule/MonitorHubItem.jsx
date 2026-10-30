@@ -1,67 +1,54 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Card, Col, Image, Row, Switch } from 'antd';
-import useLanguage from '@/locale/useLanguage';
-import { generate as uniqueId } from 'shortid';
-import './style.css';
-import CardPing from '@/components/CardPing';
+import { Alert, Switch, Tabs } from 'antd';
 import { useDispatch } from 'react-redux';
+import useLanguage from '@/locale/useLanguage';
 import { monitor } from '@/redux/monitor/actions';
+import CardPing from '@/components/CardPing';
+import { DeviceLocation, InfoSection } from '@/components/infra';
+import './style.css';
 
-import image from '../../../style/images/device/hub.png';
-
+// Hub được quản lý như thiết bị mạng chỉ giám sát bằng ping (model chỉ có IP, tên, bộ phận):
+// không hiển thị thông số kỹ thuật mà hệ thống không thu thập.
 export default function MonitorHubItem({ config, selectedItem }) {
   const translate = useLanguage();
   const dispatch = useDispatch();
-  const { entity, ENTITY_NAME } = config;
+  const { entity } = config;
 
-  useEffect(() => {
-    if (selectedItem) {
-      console.log('selectedItem : ', selectedItem);
-    }
-  }, [selectedItem]);
-
-  return (
-    <Card
-      title={`${translate('hub_monitor_analytic')} : ${selectedItem.ip4}`}
-      bordered={false}
-      style={{ width: '100%', margin: '10px 0px 10px 0px' }}
-    >
-      <Row gutter={[12, 0]}>
-        <Col className="gutter-row" span={12}>
-          <Image width="100%" src={image} />
-          <div className="hub-info">
-            <p>
-              {translate('hub_title')} : {selectedItem?.title}
-            </p>
-            <p>
-              {translate('hub_ip4')} : {selectedItem?.ip4}
-            </p>
-            <p>
-              {translate('part')} : {selectedItem?.part?.name}
-            </p>
-            <p>
-              {translate('is_report')} :{' '}
-              <Switch
-                checkedChildren={translate('is_report')}
-                unCheckedChildren={translate('not_report')}
-                defaultChecked={selectedItem?.isReport}
-                onChange={(checked) => {
-                  dispatch(
-                    monitor.update({
-                      entity,
-                      id: selectedItem?._id,
-                      jsonData: { isReport: checked },
-                    })
-                  );
-                }}
-              />
-            </p>
+  const items = [
+    {
+      key: 'connectivity',
+      label: translate('tab_connectivity'),
+      children: (
+        <div className="infra-stack">
+          <Alert type="info" showIcon message={translate('hub_ping_only_note')} />
+          <div className="infra-grid-2">
+            <InfoSection
+              title={translate('information')}
+              column={1}
+              items={[
+                { label: translate('hub_title'), value: selectedItem?.title },
+                { label: translate('hub_ip4'), value: selectedItem?.ip4 },
+                { label: translate('part'), value: selectedItem?.part?.name },
+                {
+                  label: translate('is_report'),
+                  value: (
+                    <Switch
+                      size="small"
+                      defaultChecked={selectedItem?.isReport}
+                      onChange={(checked) =>
+                        dispatch(monitor.update({ entity, id: selectedItem?._id, jsonData: { isReport: checked } }))
+                      }
+                    />
+                  ),
+                },
+              ]}
+            />
+            <CardPing ip4={selectedItem.ip4} />
           </div>
-        </Col>
-        <Col className="gutter-row" span={12}>
-          <CardPing ip4={selectedItem.ip4} />
-        </Col>
-      </Row>
-    </Card>
-  );
+        </div>
+      ),
+    },
+    { key: 'location', label: translate('location'), children: <DeviceLocation device={selectedItem} /> },
+  ];
+
+  return <Tabs className="infra-detail-tabs" items={items} />;
 }

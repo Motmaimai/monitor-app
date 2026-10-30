@@ -60,6 +60,15 @@ const overview = async (req, res) => {
       partName[String(p._id)] = p.name;
     });
 
+    // Thiết bị nằm trên những bản vẽ nào (để mở nhanh vị trí trên Infrastructure Map)
+    const mapsByIp = {};
+    maps.forEach((m) =>
+      (m.point || []).forEach((p) => {
+        mapsByIp[p.ip4] = mapsByIp[p.ip4] || [];
+        if (!mapsByIp[p.ip4].includes(m.key)) mapsByIp[p.ip4].push(m.key);
+      })
+    );
+
     const summary = emptyCounts();
     const byType = {};
     const devices = [];
@@ -81,6 +90,7 @@ const overview = async (req, res) => {
           checkedAt: (d.ping && d.ping.checkedAt) || null,
           lastAliveAt: (d.ping && d.ping.lastAliveAt) || null,
           isReport: d.isReport,
+          maps: mapsByIp[d.ip4] || [],
         };
         devices.push(item);
         statusByIp[d.ip4] = status;

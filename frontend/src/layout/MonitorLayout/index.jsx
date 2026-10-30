@@ -1,23 +1,9 @@
-import { MonitorContextProvider } from '@/context/monitor';
-
 import { Layout } from 'antd';
 
 const { Content } = Layout;
 
+// Không tạo MonitorContextProvider riêng nữa: trước đây provider lồng khiến các trang chi tiết
+// thiết bị có theme/auto-refresh/modal tách biệt với phần còn lại của ứng dụng.
 export default function MonitorLayout({ children }) {
-  return (
-    <MonitorContextProvider>
-      <Content
-        className="whiteBox shadow layoutPadding"
-        style={{
-          margin: '30px auto',
-          width: '100%',
-          maxWidth: '100%',
-          flex: 'none',
-        }}
-      >
-        {children}
-      </Content>
-    </MonitorContextProvider>
-  );
+  return <Content className="whiteBox shadow layoutPadding infra-page">{children}</Content>;
 }

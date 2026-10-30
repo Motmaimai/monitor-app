@@ -18,10 +18,10 @@ const darkTheme = {
     colorBgBase: '#070a10',       // Nền tổng thể tối sâu hơn nữa
     colorTextBase: '#e6edf3',     // Chữ sáng rõ hơn
     colorBorder: '#30363d',
-    borderRadius: 8,
+    borderRadius: 6,
 
     fontSize: 14,
-    fontFamily: "'Inter', 'Roboto', sans-serif",
+    fontFamily: "'Segoe UI', 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif",
   },
   components: {
     Card: {
@@ -48,10 +48,10 @@ const lightTheme = {
     colorBgBase: '#f0f2f5',       // Nền tổng thể sáng có độ xám nhẹ
     colorTextBase: '#1f1f1f',
     colorBorder: '#d9d9d9',
-    borderRadius: 8,
+    borderRadius: 6,
 
     fontSize: 14,
-    fontFamily: "'Inter', 'Roboto', sans-serif",
+    fontFamily: "'Segoe UI', 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif",
   },
   components: {
     Card: {
