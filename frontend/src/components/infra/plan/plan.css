@@ -1,0 +1,262 @@
+/* Bản vẽ mặt bằng dùng chung: viewport zoom/pan + marker thiết bị + lớp phủ */
+.im-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.im-viewport:active {
+  cursor: grabbing;
+}
+.im-viewport.is-placing {
+  cursor: crosshair;
+}
+.im-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.im-plan {
+  display: block;
+  pointer-events: none;
+  max-width: none;
+}
+.im-zoom-indicator {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ---------- Markers ---------- */
+.im-marker {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(var(--inv, 1));
+  transform-origin: center center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  z-index: 1;
+}
+.im-marker.is-editable {
+  cursor: move;
+}
+.im-marker.is-selected {
+  z-index: 3;
+}
+.im-marker.is-dimmed {
+  opacity: 0.18;
+}
+.im-marker-body {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.im-marker.is-online .im-marker-body {
+  background: #2e9e4f;
+}
+.im-marker.is-warning .im-marker-body {
+  background: #d98b0b;
+}
+.im-marker.is-offline .im-marker-body {
+  background: #d9363e;
+}
+.im-marker.is-unknown .im-marker-body {
+  background: #6b7280;
+  border-style: dashed;
+}
+/* Hình dạng theo trạng thái (không chỉ dựa vào màu) */
+.im-marker.is-circle .im-marker-body,
+.im-marker.is-ring .im-marker-body {
+  border-radius: 50%;
+}
+.im-marker.is-square .im-marker-body {
+  border-radius: 3px;
+}
+.im-marker.is-triangle .im-marker-body {
+  border-radius: 4px;
+  transform: rotate(45deg);
+}
+.im-marker.is-triangle .im-marker-body > * {
+  transform: rotate(-45deg);
+}
+.im-marker.is-offline .im-marker-body {
+  animation: im-pulse 1.6s ease-out infinite;
+}
+.im-marker.is-selected .im-marker-body {
+  outline: 3px solid #1677ff;
+  outline-offset: 2px;
+}
+@keyframes im-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(217, 54, 62, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(217, 54, 62, 0);
+  }
+}
+.im-marker-label {
+  display: none;
+  margin-top: 3px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: rgba(15, 20, 30, 0.78);
+  color: #fff;
+}
+.im-stage.show-labels .im-marker-label,
+.im-marker.is-selected .im-marker-label,
+.im-marker:hover .im-marker-label {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .im-marker.is-offline .im-marker-body {
+    animation: none;
+  }
+}
+
+
+/* Lớp phủ trên bản vẽ (vd: cảm biến nhiệt độ), giữ kích thước cố định khi zoom */
+.im-overlay {
+  position: absolute;
+  transform: scale(var(--inv, 1));
+  transform-origin: 0 0;
+  z-index: 2;
+}
+
+/* ---------- Panel trạng thái bản vẽ ---------- */
+.plan-panel {
+  border: 1px solid;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.plan-panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.plan-panel-section.is-grow {
+  flex: 1;
+  min-height: 0;
+}
+.plan-panel-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.plan-type-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.plan-type-name {
+  flex: 1;
+}
+.plan-type-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.plan-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.plan-problem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+.plan-problem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid;
+  border-left-width: 3px;
+  border-radius: 6px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.plan-problem-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.plan-problem-text small {
+  opacity: 0.65;
+  font-size: 11px;
+}
+.plan-problem-metric {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.plan-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+}
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.plan-card .im-viewport {
+  flex: 1;
+}
+.im-overlay.is-right {
+  transform-origin: 100% 0;
+}
+.im-stage.show-problem-labels .im-marker:not(.is-online) .im-marker-label {
+  display: block;
+}
+.its-map .plan-card,
+.itr-plan .plan-card {
+  flex: 1;
+  min-width: 0;
+}

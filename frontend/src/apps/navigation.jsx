@@ -44,8 +44,8 @@ export const NAV_GROUPS = [
     items: [
       { key: '/overview', label: 'nav_dashboard', icon: DashboardOutlined, access: 'read' },
       { key: '/infra-map', label: 'nav_infra_map', icon: DeploymentUnitOutlined, access: 'read' },
-      { key: '/', label: 'nav_it_room', icon: DesktopOutlined, access: 'read', exact: true },
-      { key: '/network', label: 'nav_it_system', icon: SlidersOutlined, access: 'read' },
+      { key: '/it-room', label: 'nav_it_room', icon: DesktopOutlined, access: 'read' },
+      { key: '/it-system', label: 'nav_it_system', icon: SlidersOutlined, access: 'read' },
       { key: '/device', label: 'nav_device_status', icon: WindowsOutlined, access: 'read' },
       { key: '/cctv', label: 'nav_cctv', icon: VideoCameraOutlined, access: 'read' },
       { key: '/database', label: 'nav_database_dashboard', icon: BarChartOutlined, access: 'read' },

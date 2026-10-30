@@ -307,3 +307,20 @@
 .infra-detail-tabs > .ant-tabs-nav {
   margin-bottom: 12px;
 }
+
+/* ---------- Modal xem nhanh thiết bị ---------- */
+.dqm-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 24px;
+}
+.dqm-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex: none;
+}

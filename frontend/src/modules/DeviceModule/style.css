@@ -1,9 +1,159 @@
-.process-card {
-  display: flex;
-  flex-wrap: wrap;
-  height: 100%;
-  padding: 5px;
+/* Device status board (NOC) */
+.dsb-fullscreen.fullscreen-enabled {
+  overflow: auto;
+  padding: 16px;
+  background: inherit;
 }
-.tree-device {
-  height: 450px;
+.dsb-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+.dsb-headline-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.dsb-headline-stats {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.dsb-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.dsb-section {
+  border: 1px solid;
+  border-radius: 8px;
+  padding: 12px 14px 14px;
+}
+.dsb-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.dsb-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dsb-ratio {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.dsb-counts {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.dsb-count {
+  font-weight: 500;
+}
+.dsb-list-link {
+  font-size: 12px;
+}
+.dsb-bar {
+  display: flex;
+  gap: 1px;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 10px 0 12px;
+}
+.dsb-bar > span {
+  display: block;
+}
+.dsb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+/* ---------- Ô thiết bị ---------- */
+.dsb-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid;
+  border-left-width: 3px;
+  border-radius: 6px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.15s;
+}
+.dsb-tile:hover {
+  filter: brightness(1.06);
+}
+.dsb-tile:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 1px;
+}
+.dsb-tile.is-skeleton {
+  height: 56px;
+  border: none;
+  cursor: default;
+}
+.dsb-tile-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.dsb-tile-name {
+  font-weight: 600;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dsb-tile-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding-left: 17px;
+}
+.dsb-tile-ip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dsb-tile-metric {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* Chế độ gọn cho màn hình treo tường: chỉ tên + chỉ số, nhiều ô hơn trên một hàng */
+.dsb.is-compact .dsb-grid {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+}
+.dsb.is-compact .dsb-tile {
+  padding: 5px 8px;
+  gap: 2px;
+}
+.dsb.is-compact .dsb-tile-ip {
+  display: none;
+}
+.dsb.is-compact .dsb-tile-bottom {
+  justify-content: flex-start;
 }
