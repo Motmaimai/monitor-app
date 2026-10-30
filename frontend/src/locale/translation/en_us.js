@@ -578,6 +578,19 @@ const lang = {
   device_type_hub: 'Hub',
   device_type_device: 'Device',
   device_name: 'Device',
+  down_for: 'down',
+  responding: 'responding',
+  no_problem_in_group: 'No issues in this group',
+  no_report_devices: 'No devices with "Report" enabled',
+  devices_down: 'devices are not responding',
+  devices_slow: 'devices responding slowly',
+  all_devices_ok: 'All devices are responding normally',
+  device_board_subtitle: 'Live reachability of devices with "Report" enabled',
+  density_normal: 'Normal',
+  density_compact: 'Compact',
+  affected_groups: 'Affected',
+  auto_every_minute: 'auto refresh every minute',
+  open_list: 'View list',
 };
 
 export default lang;

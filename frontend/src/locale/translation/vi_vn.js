@@ -577,6 +577,19 @@ const lang = {
   device_type_hub: 'Hub',
   device_type_device: 'Thiết bị',
   device_name: 'Thiết bị',
+  down_for: 'mất',
+  responding: 'đang phản hồi',
+  no_problem_in_group: 'Không có thiết bị gặp sự cố',
+  no_report_devices: 'Chưa có thiết bị nào bật "Báo cáo"',
+  devices_down: 'thiết bị mất kết nối',
+  devices_slow: 'thiết bị phản hồi chậm',
+  all_devices_ok: 'Tất cả thiết bị hoạt động bình thường',
+  device_board_subtitle: 'Tình trạng kết nối của các thiết bị bật "Báo cáo"',
+  density_normal: 'Thường',
+  density_compact: 'Gọn',
+  affected_groups: 'Nhóm bị ảnh hưởng',
+  auto_every_minute: 'tự làm mới mỗi phút',
+  open_list: 'Xem danh sách',
 };
 
 export default lang;
