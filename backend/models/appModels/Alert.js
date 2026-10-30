@@ -34,6 +34,8 @@ const alertSchema = new mongoose.Schema({
   },
 });
 
+// alert/findIp: lịch sử ping theo IP, mới nhất trước
+alertSchema.index({ ip4: 1, created: -1 }, { name: 'idx_alert_ip4_created' });
 alertSchema.index(
   { expiry: 1 },
   { expireAfterSeconds: 60 * 60 * 24 * 10 } // TTL in seconds, adjust as necessary

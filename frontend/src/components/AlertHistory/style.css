@@ -1,17 +1,125 @@
-.cmd-table {
-  background-color: black;
-  color: #ccc;
-  padding: 5px;
-  white-space: pre-line;
+.ah {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ah-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ah-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ah-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid;
+  border-radius: 8px;
+}
+.ah-stats > div {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  min-width: 0;
+}
+.ah-stats > div + div {
+  border-left: 1px solid rgba(127, 127, 127, 0.18);
+}
+.ah-stats span {
+  font-size: 12px;
+  opacity: 0.65;
+}
+.ah-stats b {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.m-10 {
-  margin: 10px;
+/* Thanh khả dụng: mỗi ô là một khoảng thời gian */
+.ah-strip {
+  display: flex;
+  gap: 2px;
+  height: 22px;
 }
-.mt-10 {
-  margin-top: 10px;
+.ah-strip > span {
+  flex: 1;
+  border-radius: 2px;
+  min-width: 2px;
 }
-.text-info {
-  font-size: 20px;
-  text-align: center;
+.ah-strip-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.ah-chart {
+  position: relative;
+}
+.ah-chart svg {
+  display: block;
+}
+.ah-chart-y {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 10px;
+}
+.ah-chart-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+}
+.ah-chart-tip {
+  position: absolute;
+  top: 4px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.ah-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ah-incidents {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ah-incident {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.ah-output {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font: 12px/1.45 Consolas, 'Courier New', monospace;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 767px) {
+  .ah-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
