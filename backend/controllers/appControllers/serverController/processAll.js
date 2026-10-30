@@ -1,51 +1,42 @@
 const mongoose = require('mongoose');
 const Model = mongoose.model('Server');
+const ServerProcess = mongoose.model('ServerProcess');
 
+// Bản ghi tài nguyên mới nhất của từng server.
+// Trước đây dùng $lookup + $unwind toàn bộ lịch sử serverprocesses rồi mới $group lấy bản đầu,
+// chi phí tăng theo số snapshot (mỗi server 24 bản ghi/ngày). Nay mỗi server chỉ đọc 1 bản ghi
+// qua index { ip4: 1, created: -1 }. Định dạng kết quả giữ nguyên: { _id, ip4, title, location, process }.
 const processAll = async (req, res) => {
   try {
-    // Find document by id
-    const pipeline = [
-      {
-        $match: { removed: false },
-      },
-      {
-        $lookup: {
-          from: 'serverprocesses',
-          localField: 'ip4',
-          foreignField: 'ip4',
-          as: 'process',
-        },
-      },
-      {
-        $unwind: {
-          path: '$process',
-        },
-      },
-      {
-        $sort: {
-          'process.created': -1,
-          location: 1,
-        },
-      },
-      {
-        $group: {
-          _id: '$_id',
-          ip4: { $first: '$$ROOT.ip4' },
-          title: { $first: '$$ROOT.title' },
-          location: { $first: '$$ROOT.location' },
-          process: { $first: '$$ROOT.process' },
-        },
-      },
-      {
-        $project: {
-          ip4: '$ip4',
-          title: '$title',
-          location: '$location',
-          process: '$process',
-        },
-      },
-    ];
-    const data = await Model.aggregate(pipeline);
+    const servers = await Model.find({ removed: false })
+      .select('_id ip4 title location')
+      .sort({ location: 1 })
+      .lean();
+
+    const latest = await Promise.all(
+      servers.map((server) =>
+        !server.ip4
+          ? null
+          : ServerProcess.findOne({ ip4: server.ip4, removed: false })
+              .select('-topProcesses')
+              .sort({ created: -1 })
+              .lean()
+      )
+    );
+
+    const data = [];
+    servers.forEach((server, i) => {
+      // Giữ hành vi cũ: server chưa có dữ liệu tài nguyên thì không trả về.
+      if (!latest[i]) return;
+      data.push({
+        _id: server._id,
+        ip4: server.ip4,
+        title: server.title,
+        location: server.location,
+        process: latest[i],
+      });
+    });
+
     return res.status(200).json({
       success: true,
       result: data,

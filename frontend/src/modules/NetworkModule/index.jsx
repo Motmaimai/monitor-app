@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { formatSizeUnits, stringSplitText } from '@/utils/helpers';
 import { generate as uniqueId } from 'shortid';
 import diskType from '@/utils/diskType';
+import { healthIssues } from '@/utils/serverHealth';
 import useIsMobile from '@/hooks/useIsMobile';
 
 import GridLayout from "react-grid-layout";
@@ -78,7 +79,6 @@ export default function NetworkModule() {
   const [serverPingAll, setServerPingAll] = useState([]);
   const [treeData, setTreeData] = useState(initTreeData);
 
-  const [serverProcessAll, setServerProcessAll] = useState([]);
 
   const layout = [
     // LEFT COLUMN (Tree + Ping)
@@ -167,12 +167,6 @@ export default function NetworkModule() {
     });
   };
 
-  const processAll = (url) => {
-    request.get({ entity: url }).then((response) => {
-      setServerProcessAll(response.result);
-    });
-  };
-
   const onLoadData = ({ key, children, type }) =>
     new Promise((resolve) => {
       if (children) {
@@ -208,8 +202,8 @@ export default function NetworkModule() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newLayout));
   };
 
+  // processAll không dùng ở component này (các widget CPU/RAM/Disk tự tải) nên không gọi lại mỗi 5 giây.
   const dispatcher = () => {
-    processAll('server/processAll');
     pingAll('server/pingAll?isReport=true', setServerPingAll);
   };
 
@@ -339,6 +333,26 @@ export default function NetworkModule() {
   );
 }
 
+// Tên server + nhãn cảnh báo (mất dữ liệu, service dừng, đĩa đầy, độ trễ đĩa...).
+function ServerNameWithHealth({ title, process }) {
+  const issues = healthIssues(process);
+  return (
+    <div>
+      <div>{title}</div>
+      {issues.slice(0, 2).map((i) => (
+        <Tag key={i.key} color={i.level === 'error' ? 'red' : 'orange'} style={{ marginTop: 2, fontSize: 11 }}>
+          {i.label}
+        </Tag>
+      ))}
+      {issues.length > 2 && (
+        <Tag style={{ marginTop: 2, fontSize: 11 }} title={issues.slice(2).map((i) => i.label).join(', ')}>
+          +{issues.length - 2}
+        </Tag>
+      )}
+    </div>
+  );
+}
+
 export function TopServerCpu() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -351,12 +365,14 @@ export function TopServerCpu() {
       dataIndex: 'title',
       key: 'title',
       width: 150,
+      render: (title, record) => <ServerNameWithHealth title={title} process={record.process} />,
     },
     {
       title: 'CPU',
       dataIndex: ['process', 'cpu', 'currentLoad'],
       key: 'cpu',
-      render: (text) => {
+      render: (text, record) => {
+        const peak = record.process?.cpu?.peakLoad;
         if (text == 'unknown') {
           return (
             <>
@@ -369,7 +385,9 @@ export function TopServerCpu() {
           return (
             <>
               <div className="cpu-used" >
-                <div className="item">{text.toFixed(0)}%</div>
+                <div className="item" title={peak != null ? `Đỉnh trong giờ: ${peak.toFixed(0)}%` : undefined}>
+                  {text.toFixed(0)}%{peak != null && <span style={{ opacity: 0.6 }}> / {peak.toFixed(0)}%</span>}
+                </div>
                 <div className="item">
                   <Progress
                     percent={text.toFixed(0)}

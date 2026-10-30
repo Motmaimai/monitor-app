@@ -47,5 +47,8 @@ tableHistorySchema.index(
     name: 'idx_table_history_created',
   }
 );
+// capacity-check / capacity-check-multi / TableInfoModal lọc theo tên bảng + khoảng thời gian.
+// Mỗi file tracking_tables thêm ~600 bản ghi/ngày, không có index này sẽ phải quét toàn collection.
+tableHistorySchema.index({ name: 1, created: 1 }, { name: 'idx_table_history_name_created' });
 tableHistorySchema.plugin(require('mongoose-autopopulate'));
 module.exports = mongoose.model('TableHistory', tableHistorySchema);
