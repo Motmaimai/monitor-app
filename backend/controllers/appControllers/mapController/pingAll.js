@@ -1,31 +1,29 @@
 const mongoose = require('mongoose');
 const Model = mongoose.model('Map');
 const ping = require('ping');
+const { withPingMeta } = require('@/utils/pingMeta');
 
 const pingAllMap = async (req, res) => {
   try {
-    const sort = 'asc';
     // Find document by id
     const map = await Model.findOne({ key: req.params.key, removed: false });
+    if (!map) {
+      return res.status(404).json({
+        success: false,
+        result: null,
+        message: 'No document found by this key: ' + req.params.key,
+      });
+    }
 
-    let result = [];
-
+    // Ping nền, chỉ cập nhật trường ping của đúng point (point.$.ping).
+    // Trước đây ghi đè cả mảng point sau khi ping xong, nên toạ độ vừa chỉnh sửa
+    // trong lúc đang ping sẽ bị trả về giá trị cũ.
     map.point.forEach(function (host) {
-      ping.promise.probe(host.ip4).then(async function (data) {
-        host.ping = data;
-        result.push(host);
-        if (result.length == map.point.length) {
-          const update = await Model.findOneAndUpdate(
-            { _id: map._id, removed: false },
-            {
-              point: result,
-            },
-            {
-              new: true, // return the new result instead of the old one
-              runValidators: true,
-            }
-          ).exec();
-        }
+      ping.promise.probe(host.ip4).then(function (data) {
+        return Model.updateOne(
+          { _id: map._id, 'point._id': host._id },
+          { $set: { 'point.$.ping': withPingMeta(data, host.ping) } }
+        ).exec();
       });
     });
 
@@ -40,6 +38,8 @@ const pingAllMap = async (req, res) => {
           x: data.x,
           y: data.y,
           type: data.type,
+          checkedAt: data.ping?.checkedAt,
+          lastAliveAt: data.ping?.lastAliveAt,
         };
       }),
       message: 'All document result ',

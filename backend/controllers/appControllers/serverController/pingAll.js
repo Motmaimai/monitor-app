@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Model = mongoose.model('Server');
 const ping = require('ping');
+const { withPingMeta } = require('@/utils/pingMeta');
 
 const pingAllServer = async (req, res) => {
   let params = req.query;
@@ -41,7 +42,7 @@ const pingAllServer = async (req, res) => {
           const update = await Model.findOneAndUpdate(
             { _id: item._id, removed: false },
             {
-              ping: data,
+              ping: withPingMeta(data, item.ping),
             },
             {
               new: true, // return the new result instead of the old one
@@ -58,6 +59,8 @@ const pingAllServer = async (req, res) => {
           time: data.ping?.alive ? data.ping.time : 0,
           title: data.title,
           ip4: data.ip4,
+          checkedAt: data.ping?.checkedAt,
+          lastAliveAt: data.ping?.lastAliveAt,
           _id: data._id,
           location: data.location,
         };

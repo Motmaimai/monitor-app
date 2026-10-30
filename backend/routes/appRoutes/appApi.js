@@ -25,6 +25,7 @@ const mapController = require('@/controllers/appControllers/mapController');
 const softwareCheckController = require('@/controllers/appControllers/softwareCheckController');
 const commonController = require('@/controllers/appControllers/commonController');
 const alertController = require('@/controllers/appControllers/alertController');
+const infraController = require('@/controllers/appControllers/infraController');
 const tableHistoryController = require('@/controllers/appControllers/tableHistoryController');
 const databaseHistoryController = require('@/controllers/appControllers/databaseHistoryController');
 const databaseInfoController = require('@/controllers/appControllers/databaseInfoController');
@@ -415,6 +416,8 @@ router.route('/map/filter').get(hasPermission('read'), catchErrors(mapController
 router.route('/map/listAll').get(hasPermission('read'), catchErrors(mapController.listAll));
 router.route('/map/findKey/:key').get(hasPermission('read'), catchErrors(mapController.findKey));
 router.route('/map/pingAll/:key').get(hasPermission('read'), catchErrors(mapController.pingAll));
+// //_________________________________ API for infrastructure overview _____________________
+router.route('/infra/overview').get(hasPermission('read'), catchErrors(infraController.overview));
 // //_________________________________ API for alert _____________________
 router.route('/alert/create').post(hasPermission('create'), catchErrors(alertController.create));
 router.route('/alert/read/:id').get(hasPermission('read'), catchErrors(alertController.read));

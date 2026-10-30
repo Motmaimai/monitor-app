@@ -38,5 +38,7 @@ const upsEventLogSchema = new mongoose.Schema({
   },
 });
 
+// Sự kiện gần đây trên Dashboard (sort created desc + limit).
+upsEventLogSchema.index({ created: -1 }, { name: 'idx_ups_event_log_created' });
 upsEventLogSchema.plugin(require('mongoose-autopopulate'));
 module.exports = mongoose.model('UpsEventLog', upsEventLogSchema);
