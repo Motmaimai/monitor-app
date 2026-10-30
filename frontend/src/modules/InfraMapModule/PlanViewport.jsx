@@ -20,9 +20,29 @@ const PlanViewport = forwardRef(function PlanViewport(
 ) {
   const { token } = theme.useToken();
   const viewportRef = useRef(null);
-  const [view, setView] = useState({ k: 1, x: 0, y: 0 });
-  const viewRef = useRef(view);
-  viewRef.current = view;
+  // Zoom/pan cập nhật thẳng style của stage qua ref (không render lại React),
+  // nên thao tác vẫn mượt khi có hàng trăm marker.
+  const stageRef = useRef(null);
+  const indicatorRef = useRef(null);
+  const viewRef = useRef({ k: 1, x: 0, y: 0 });
+  const invTimer = useRef(null);
+
+  const setView = useCallback((next) => {
+    const v = typeof next === 'function' ? next(viewRef.current) : next;
+    viewRef.current = v;
+    const stage = stageRef.current;
+    if (stage) {
+      stage.style.transform = `translate(${v.x}px, ${v.y}px) scale(${v.k})`;
+      // Bù tỉ lệ cho marker (giữ kích thước cố định) chỉ khi dừng zoom: cập nhật biến này
+      // buộc tính lại style của mọi marker, làm mỗi khung hình chậm khi có hàng trăm marker.
+      clearTimeout(invTimer.current);
+      invTimer.current = setTimeout(() => {
+        stage.style.setProperty('--inv', String(1 / viewRef.current.k));
+        stage.classList.toggle('show-labels', viewRef.current.k >= LABEL_ZOOM);
+      }, 120);
+    }
+    if (indicatorRef.current) indicatorRef.current.textContent = `${Math.round(v.k * 100)}%`;
+  }, []);
   const gesture = useRef(null);
   const [drag, setDrag] = useState(null); // { id, x, y } khi đang kéo marker
 
@@ -33,7 +53,7 @@ const PlanViewport = forwardRef(function PlanViewport(
     const vh = el.clientHeight;
     const k = clamp(Math.min(vw / width, vh / height) * 0.98, MIN_K, MAX_K);
     setView({ k, x: (vw - width * k) / 2, y: (vh - height * k) / 2 });
-  }, [width, height]);
+  }, [width, height, setView]);
 
   const zoomAt = useCallback((factor, cx, cy) => {
     const el = viewportRef.current;
@@ -43,14 +63,14 @@ const PlanViewport = forwardRef(function PlanViewport(
     const py = cy ?? el.clientHeight / 2;
     const nk = clamp(k * factor, MIN_K, MAX_K);
     setView({ k: nk, x: px - (px - x) * (nk / k), y: py - (py - y) * (nk / k) });
-  }, []);
+  }, [setView]);
 
   const centerOn = useCallback((px, py, minK = 1) => {
     const el = viewportRef.current;
     if (!el) return;
     const k = Math.max(viewRef.current.k, minK);
     setView({ k, x: el.clientWidth / 2 - px * k, y: el.clientHeight / 2 - py * k });
-  }, []);
+  }, [setView]);
 
   useImperativeHandle(ref, () => ({
     fit,
@@ -65,6 +85,8 @@ const PlanViewport = forwardRef(function PlanViewport(
     },
     centerOn,
   }));
+
+  useEffect(() => () => clearTimeout(invTimer.current), []);
 
   // Fit lần đầu và khi đổi bản vẽ
   useEffect(() => {
@@ -96,7 +118,8 @@ const PlanViewport = forwardRef(function PlanViewport(
   const onBackgroundDown = (e) => {
     if (e.button !== 0) return;
     viewportRef.current.setPointerCapture(e.pointerId);
-    gesture.current = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false };
+    const v = viewRef.current;
+    gesture.current = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: v.x, vy: v.y, moved: false };
   };
 
   const onMarkerDown = useCallback(
@@ -151,12 +174,13 @@ const PlanViewport = forwardRef(function PlanViewport(
       }}
     >
       <div
-        className={`im-stage${view.k >= LABEL_ZOOM ? ' show-labels' : ''}`}
+        ref={stageRef}
+        className={`im-stage${viewRef.current.k >= LABEL_ZOOM ? ' show-labels' : ''}`}
         style={{
           width,
           height,
-          transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`,
-          '--inv': 1 / view.k,
+          transform: `translate(${viewRef.current.x}px, ${viewRef.current.y}px) scale(${viewRef.current.k})`,
+          '--inv': 1 / viewRef.current.k,
         }}
       >
         {imageUrl && <img className="im-plan" src={imageUrl} width={width} height={height} alt="" draggable={false} />}
@@ -181,9 +205,11 @@ const PlanViewport = forwardRef(function PlanViewport(
           );
         })}
       </div>
-      <div className="im-zoom-indicator" style={{ background: token.colorBgElevated, color: token.colorTextSecondary }}>
-        {Math.round(view.k * 100)}%
-      </div>
+      <div
+        ref={indicatorRef}
+        className="im-zoom-indicator"
+        style={{ background: token.colorBgElevated, color: token.colorTextSecondary }}
+      />
     </div>
   );
 });

@@ -67,7 +67,7 @@ const CardPing = ({ ip4 }) => {
                 {translate('time')} : {data?.time}
               </Tooltip>
               <div className="w-50">
-                {data?.times.map(function (data, i) {
+                {data?.times?.map(function (data, i) {
                   return `${data} ms`;
                 })}
               </div>
