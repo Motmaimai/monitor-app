@@ -21,10 +21,10 @@ export default function ServerInformation({ selectedItem }) {
   const items = [
     { key: 'server', label: translate('server'), children: selectedItem?.ip4 },
     { key: 'part', label: translate('part'), children: selectedItem?.part?.name },
-    {
+    selectedItem?.created && {
       key: 'created',
       label: translate('created'),
-      children: formatDatetime(selectedItem?.created),
+      children: formatDatetime(selectedItem.created),
     },
     selectedItem?.hostname && {
       key: 'hostname',

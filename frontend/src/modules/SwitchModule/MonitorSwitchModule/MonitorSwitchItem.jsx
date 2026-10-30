@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Card, Col, Input, Row, Space, Table, Form, Tag } from 'antd';
+import { Card, Col, Row, Table, Tabs } from 'antd';
+import { DeviceLocation, EmptyState } from '@/components/infra';
 import useLanguage from '@/locale/useLanguage';
 import { formatSizeUnits, timeTicksToHours } from '@/utils/helpers';
-import { generate as uniqueId } from 'shortid';
 import './style.css';
 import { request } from '@/request';
 import SwitchRouterView from './SwitchRouterView';
@@ -24,9 +24,9 @@ function SNMPView({ entity, selectedItem, data }) {
       case 'string':
       case 'timetick':
       case 'memory':
-        return <StringView key={`${uniqueId()}`} mib={data} url={switchUrl(data)} />;
+        return <StringView mib={data} url={switchUrl(data)} />;
       case 'table':
-        return <TableView key={`${uniqueId()}`} mib={data} url={switchUrl(data)} />;
+        return <TableView mib={data} url={switchUrl(data)} />;
       default:
         return <h3>View Not Support</h3>;
     }
@@ -65,8 +65,8 @@ function StringView({ mib, url }) {
   };
 
   return (
-    <Card key={`${uniqueId()}`} loading={loading} title={mib?.description} bordered={false}>
-      <div key={`${uniqueId()}`}>
+    <Card loading={loading} title={mib?.description} bordered={false}>
+      <div>
         <p>OID : {mib?.oid}</p>
         <p>Value : {value}</p>
       </div>
@@ -93,10 +93,10 @@ function TableView({ mib, url }) {
   }, [mib]);
 
   return (
-    <Card key={`${uniqueId()}`} title={mib?.description} bordered={false}>
+    <Card title={mib?.description} bordered={false}>
       <Table
         loading={loading}
-        key={`${uniqueId()}`}
+       
         scroll={{ x: 1300 }}
         dataSource={dataSource}
         columns={columns}
@@ -105,56 +105,45 @@ function TableView({ mib, url }) {
   );
 }
 
+// Trang chi tiết Switch chia tab: cổng (ifTable qua SNMP), thông số MIB, bảng IP/ARP, vị trí.
 export default function MonitorSwitchItem({ config, selectedItem }) {
   const translate = useLanguage();
-  const { entity, ENTITY_NAME } = config;
+  const { entity } = config;
+  const mibs = [...(selectedItem.mib_tree || [])].sort((a, b) => a.order - b.order);
 
-  return (
-    <Card
-      title={`Switch Monitor Analytic : ${selectedItem.ip4}`}
-      bordered={false}
-      style={{ width: '100%', margin: '10px 0px 10px 0px' }}
-    >
-      <Row gutter={[12, 0]}>
-        <Col className="gutter-row" span={24}>
-          <SwitchRouterView
-            key={`${uniqueId()}`}
-            entity={entity}
-            selectedItem={selectedItem}
-            oid="1.3.6.1.2.1.2.2"
-          />
-        </Col>
-        {selectedItem.mib_tree
-          .sort((a, b) => a.order - b.order)
-          .map((item, index) => {
-            return (
-              <Col key={`${uniqueId()}`} className="gutter-row" span={item?.width}>
-                <SNMPView
-                  key={`${uniqueId()}`}
-                  entity={entity}
-                  selectedItem={selectedItem}
-                  data={item}
-                />
-              </Col>
-            );
-          })}
-        <Col className="gutter-row" span={24}>
-          <InterfaceTable
-            key={`${uniqueId()}`}
-            entity={entity}
-            selectedItem={selectedItem}
-            oid="1.3.6.1.2.1.2.2"
-          />
-        </Col>
-        <Col className="gutter-row" span={24}>
-          <IPAddressTable
-            key={`${uniqueId()}`}
-            entity={entity}
-            selectedItem={selectedItem}
-            oid="1.3.6.1.2.1.4.22"
-          />
-        </Col>
-      </Row>
-    </Card>
-  );
+  const items = [
+    {
+      key: 'ports',
+      label: translate('tab_ports'),
+      children: (
+        <div className="infra-stack">
+          <SwitchRouterView entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.2.2" />
+          <InterfaceTable entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.2.2" />
+        </div>
+      ),
+    },
+    {
+      key: 'snmp',
+      label: translate('tab_snmp'),
+      children: mibs.length ? (
+        <Row gutter={[12, 12]}>
+          {mibs.map((item) => (
+            <Col key={`${item.oid}-${item.order}`} xs={24} lg={item?.width || 12}>
+              <SNMPView entity={entity} selectedItem={selectedItem} data={item} />
+            </Col>
+          ))}
+        </Row>
+      ) : (
+        <EmptyState description={translate('no_mib_config')} />
+      ),
+    },
+    {
+      key: 'arp',
+      label: translate('tab_ip_table'),
+      children: <IPAddressTable entity={entity} selectedItem={selectedItem} oid="1.3.6.1.2.1.4.22" />,
+    },
+    { key: 'location', label: translate('location'), children: <DeviceLocation device={selectedItem} /> },
+  ];
+
+  return <Tabs className="infra-detail-tabs" items={items} />;
 }

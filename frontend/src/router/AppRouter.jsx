@@ -58,6 +58,8 @@ const DatabaseInfo = lazy(() => import('@/pages/DatabaseInfo/index'));
 
 const Part = lazy(() => import('@/pages/Part'));
 const Map = lazy(() => import('@/pages/Map'));
+const Overview = lazy(() => import('@/pages/Overview'));
+const InfraMap = lazy(() => import('@/pages/InfraMap'));
 
 export default function AppRouter() {
   const currentAdmin = useSelector(selectCurrentAdmin);
@@ -101,6 +103,14 @@ export default function AppRouter() {
     {
       path: '/cctv',
       element: <Cctv />,
+    },
+    {
+      path: '/overview',
+      element: <Overview />,
+    },
+    {
+      path: '/infra-map',
+      element: <InfraMap />,
     },
   ];
   const routeCreateOnly = [
