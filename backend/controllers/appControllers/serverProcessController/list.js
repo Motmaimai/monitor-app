@@ -32,7 +32,8 @@ const list = async (req, res) => {
   }
 
   if (params.time != undefined && params.time != 'undefined') {
-    search.push({ $expr: { $eq: [{ $hour: '$created' }, parseInt(params.time) - 7] } }); // - timezone 7
+    // Giờ trong ngày theo giờ Việt Nam (trước đây trừ 7 giờ cứng nên 0h-6h không bao giờ khớp)
+    search.push({ $expr: { $eq: [{ $hour: { date: '$created', timezone: '+07:00' } }, parseInt(params.time)] } });
   }
 
   const filter = search.length ? { $and: search, removed: false } : { removed: false };

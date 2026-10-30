@@ -671,6 +671,20 @@ const lang = {
   trend_30_days: 'Xu hướng 30 ngày',
   unused_lower: 'chưa dùng',
   days_to_full_hint: "Ước tính thận trọng: dung lượng trống của ổ đầy nhất / mức tăng hôm nay của tất cả các ổ.",
+  all_hours: 'Tất cả các giờ',
+  at_hour: 'Lúc',
+  cpu_avg: 'CPU trung bình',
+  custom_range: 'Tùy chọn',
+  disk: 'Ổ đĩa',
+  disk_latency_hint: 'Độ trễ đọc/ghi đĩa trung bình',
+  disk_usage: 'Sử dụng ổ đĩa',
+  high_load_snapshots: 'Lần tải cao',
+  in_range: 'trong khoảng',
+  no_data_in_range: 'Không có dữ liệu trong khoảng đã chọn',
+  no_high_load: 'Không có lần tải cao',
+  ram_avg: 'RAM trung bình',
+  records_lower: 'bản ghi',
+  snapshots: 'Số lần ghi nhận',
 };
 
 export default lang;
