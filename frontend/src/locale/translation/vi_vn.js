@@ -602,6 +602,17 @@ const lang = {
   fullest_disks: 'Ổ đĩa đầy nhất',
   monitor_group: 'Nhóm thiết bị',
   it_system_diagram: 'Sơ đồ nhà máy',
+  no_ping_history: 'Chưa có lịch sử ping. Lịch sử chỉ được ghi mỗi phút cho thiết bị trong danh mục Device có bật cảnh báo.',
+  last_check: 'kiểm tra lần cuối',
+  availability: 'Tỉ lệ sẵn sàng',
+  avg_response: 'Phản hồi TB',
+  outages: 'Sự cố',
+  successful_pings: 'lần ping thành công',
+  now: 'hiện tại',
+  ongoing: 'đang diễn ra',
+  failed_pings: 'lần ping lỗi',
+  raw_log: 'Log chi tiết',
+  errors_only: 'Chỉ lỗi',
 };
 
 export default lang;

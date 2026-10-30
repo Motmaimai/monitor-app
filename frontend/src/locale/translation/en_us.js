@@ -603,6 +603,17 @@ const lang = {
   fullest_disks: 'Fullest disks',
   monitor_group: 'Device groups',
   it_system_diagram: 'Factory diagram',
+  no_ping_history: 'No ping history. History is recorded every minute only for devices in the Device catalogue with alerts enabled.',
+  last_check: 'last check',
+  availability: 'Availability',
+  avg_response: 'Avg response',
+  outages: 'Outages',
+  successful_pings: 'successful pings',
+  now: 'now',
+  ongoing: 'ongoing',
+  failed_pings: 'failed pings',
+  raw_log: 'Raw log',
+  errors_only: 'Errors only',
 };
 
 export default lang;

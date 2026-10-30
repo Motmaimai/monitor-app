@@ -13,7 +13,10 @@ const findIp = async (req, res) => {
       .limit(limit)
       .sort({
         created: 'desc',
-      });
+      })
+      // Chỉ lấy trường giao diện dùng (lịch sử ping 24h = 1440 bản ghi/thiết bị)
+      .select('status created ping.alive ping.time ping.output')
+      .lean();
     // If no results found, return document not found
     if (!result) {
       return res.status(404).json({
