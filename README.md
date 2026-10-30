@@ -74,9 +74,13 @@ npm run start:electron
 ```
 
 ```bash
-cd server-monitor
-npm run start
+cd server-agent        # thay cho server-monitor + get-cpuInfo
+npm install
+npm start              # giao diện Electron (tray)
+npm run headless       # hoặc chạy nền không giao diện / PM2: npm run pm2
 ```
+
+Chi tiết: [server-agent/README.md](server-agent/README.md)
 
 ## Project Structure
 
@@ -85,7 +89,9 @@ monitor-app/
 ├── backend/
 ├── frontend/
 ├── client-monitor/
-├── server-monitor/
+├── server-agent/      # agent gộp (Electron + headless)
+├── server-monitor/    # bản cũ, giữ lại để chuyển đổi dần
+├── get-cpuInfo/       # bản cũ, giữ lại để chuyển đổi dần
 └── mockup_html/
 ```
 

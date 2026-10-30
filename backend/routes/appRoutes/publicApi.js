@@ -16,6 +16,8 @@ const nvrController = require('@/controllers/appControllers/nvrController');
 const commonController = require('@/controllers/appControllers/commonController');
 const tableHistoryController = require('@/controllers/appControllers/tableHistoryController');
 const databaseInfoController = require('@/controllers/appControllers/databaseInfoController');
+// //_________________________________ API for server agent _____________________
+router.route('/agent/ping').get((req, res) => res.status(200).json({ success: true, result: Date.now() }));
 // //_________________________________ API for server _____________________
 router.route('/server/pingAll').get(catchErrors(serverController.pingAllServer));
 router.route('/server/processAll').get(catchErrors(serverController.processAll));
@@ -64,6 +66,7 @@ router.route('/server-process/findIp/:ip4').get(catchErrors(serverProcessControl
 router.route('/app/server-process/findIp/:ip4').get(catchErrors(serverProcessController.findIpApp));
 // //_________________________________ API for table history _____________________
 router.route('/table-history/create').post(catchErrors(tableHistoryController.create));
+router.route('/table-history/create-many').post(catchErrors(tableHistoryController.createMany));
 // //_________________________________ API for table history _____________________
 router
   .route('/table-history/capacity-check')
@@ -75,5 +78,8 @@ router
 router
   .route('/database-info/upsert')
   .post(catchErrors(databaseInfoController.upsert)); 
+router
+  .route('/database-info/upsert-many')
+  .post(catchErrors(databaseInfoController.upsertMany));
 
 module.exports = router;

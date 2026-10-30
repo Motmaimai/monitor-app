@@ -59,6 +59,27 @@ const serverSchema = new mongoose.Schema({
     ref: 'Part',
     autopopulate: true,
   },
+  // ---- Bổ sung từ server-agent v2 (tuỳ chọn) ----
+  hostname: {
+    type: String,
+    trim: true,
+  },
+  cpu: {
+    type: Object,
+  },
+  bios: {
+    type: Object,
+  },
+  network: {
+    type: Array,
+  },
+  agentVersion: {
+    type: String,
+    trim: true,
+  },
+  lastSeen: {
+    type: Date,
+  },
   isHost: {
     type: Boolean,
     trim: true,

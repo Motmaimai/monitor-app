@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Server Monitor Agent</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Server Monitor Agent</h1>
+    <span id="outbox" class="badge"></span>
+  </header>
+
+  <main>
+    <section>
+      <h2>Trạng thái job</h2>
+      <table id="jobs">
+        <thead><tr><th>Job</th><th>Lần chạy cuối</th><th>Thành công cuối</th><th>Thời gian</th><th>Lỗi</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="tracking" class="muted"></p>
+    </section>
+
+    <section>
+      <h2>Cấu hình</h2>
+      <form id="cfg">
+        <label>Backend URL (không kèm /api-public)
+          <div class="row"><input name="apiUrl" placeholder="http://100.100.155.1:8888"><button type="button" id="test">Kiểm tra</button></div>
+          <small id="testResult"></small>
+        </label>
+        <label>Thư mục chứa tracking_tables_*.csv (để trống = tắt)
+          <div class="row"><input name="trackingDir"><button type="button" id="pick">Chọn...</button></div>
+        </label>
+        <div class="grid">
+          <label>Lịch gửi snapshot (cron)<input name="processCron"></label>
+          <label>Lịch cập nhật thông tin server (cron)<input name="serverInfoCron"></label>
+          <label>Lấy mẫu CPU mỗi (giây)<input name="cpuSampleSeconds" type="number" min="5"></label>
+          <label>Service cần theo dõi (cách nhau dấu phẩy)<input name="services" placeholder="MSSQLSERVER,SQLSERVERAGENT"></label>
+          <label>Ngưỡng CPU lấy top process (%)<input name="topProcessCpuThreshold" type="number"></label>
+          <label>Ngưỡng RAM lấy top process (%)<input name="topProcessMemThreshold" type="number"></label>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" name="perfCounters"> Đọc perf counter (disk queue/latency)</label>
+          <label><input type="checkbox" name="localLog"> Ghi log CPU/RAM cục bộ (JSON/CSV)</label>
+          <label><input type="checkbox" name="archiveProcessedCsv"> Chuyển CSV đã xử lý vào backups</label>
+          <label><input type="checkbox" name="autoStart"> Tự chạy khi đăng nhập</label>
+        </div>
+        <div class="row">
+          <button type="submit" class="primary">Lưu &amp; khởi động lại job</button>
+          <button type="button" id="openLogs">Mở thư mục log</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2>Nhật ký</h2>
+      <pre id="logs"></pre>
+    </section>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>
