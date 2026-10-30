@@ -590,6 +590,18 @@ const lang = {
   affected_groups: 'Nhóm bị ảnh hưởng',
   auto_every_minute: 'tự làm mới mỗi phút',
   open_list: 'Xem danh sách',
+  devices_on_plan: 'Thiết bị trên bản vẽ',
+  all_plan_devices_ok: 'Tất cả thiết bị trên bản vẽ hoạt động bình thường',
+  room_temperature: 'Nhiệt độ',
+  ping_history: 'Lịch sử ping',
+  resources: 'Tài nguyên',
+  camera_channels: 'Kênh camera',
+  just_now: 'vừa xong',
+  it_system_subtitle: 'Các thiết bị bật "Báo cáo" trên toàn nhà máy',
+  ping_ranking: 'Xếp hạng phản hồi',
+  fullest_disks: 'Ổ đĩa đầy nhất',
+  monitor_group: 'Nhóm thiết bị',
+  it_system_diagram: 'Sơ đồ nhà máy',
 };
 
 export default lang;

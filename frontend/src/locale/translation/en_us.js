@@ -591,6 +591,18 @@ const lang = {
   affected_groups: 'Affected',
   auto_every_minute: 'auto refresh every minute',
   open_list: 'View list',
+  devices_on_plan: 'Devices on plan',
+  all_plan_devices_ok: 'All devices on this plan are responding',
+  room_temperature: 'Temperature',
+  ping_history: 'Ping history',
+  resources: 'Resources',
+  camera_channels: 'Camera channels',
+  just_now: 'just now',
+  it_system_subtitle: 'Devices with "Report" enabled across the factory',
+  ping_ranking: 'Response ranking',
+  fullest_disks: 'Fullest disks',
+  monitor_group: 'Device groups',
+  it_system_diagram: 'Factory diagram',
 };
 
 export default lang;

@@ -129,3 +129,35 @@ Chạy app thật (Vite dev) với mock API mô phỏng đúng định dạng re
 | Trang quản trị (Users, Settings, Email, Alerts) và form thêm/sửa thiết bị | Được hưởng layout, sidebar, breadcrumb và theme mới, nhưng nội dung form chưa được thiết kế lại theo nhóm thông tin. Nên làm ở đợt tiếp theo |
 | Lỗi `Cannot read properties of undefined (reading 'src')` ở Canvas cũ (`/`, `/network`) trong môi trường test | Bản code gốc trước thay đổi cũng bị, khả năng do môi trường test cài `@antv/*` không theo lockfile (registry trong lockfile không truy cập được). Cần kiểm tra trên môi trường thật |
 | Chưa kiểm thử với backend và MongoDB thật | Môi trường không tải được MongoDB. API mới đã kiểm tra cú pháp và kiểm thử qua mock. Nên chạy thử trên staging trước khi triển khai |
+
+## 7. Cập nhật: Phòng IT, IT System, Device status board
+
+| Trước | Sau |
+|---|---|
+| `/` – `pages/Dashboard.jsx` → `DashboardModule` (Canvas phòng IT) | `/it-room` – `pages/ItRoom.jsx` → `ItRoomModule`; `/` chuyển hướng tới `/overview` |
+| `/network` – `pages/Network.jsx` → `NetworkModule` | `/it-system` – `pages/ItSystem.jsx` → `ItSystemModule`; `/network` chuyển hướng tới `/it-system` |
+| `PingModal` (ảnh minh hoạ + thông tin ping) | `components/infra/DeviceQuickModal` |
+
+- **Bản vẽ dùng chung** (`components/infra/plan`): `PlanViewport`, `MapMarker`, `PlanCard`, `PlanStatusPanel`, `usePlanData`, `buildPlanPoints`. Infrastructure Map, Phòng IT và IT System dùng cùng một bộ.
+  - Bản vẽ chỉ xem luôn hiện tên thiết bị có sự cố; tên thiết bị bình thường hiện khi zoom ≥ 100% hoặc khi rê chuột.
+  - Tự fit lại khi khung đổi kích thước (vào fullscreen, thu gọn sidebar).
+- **Phòng IT:**
+  - Bản vẽ có marker theo loại/trạng thái.
+  - Cảm biến nhiệt độ hiện ngay trên bản vẽ và trong panel; ngưỡng 27/32 °C; cấu hình trong `ItRoomModule/config.js`, giữ nguyên UPS id/OID/offset cũ.
+  - Panel gồm số thiết bị theo loại và danh sách cần xử lý (offline trước, sau đó phản hồi chậm).
+  - Hàng chỉ số trạng thái và nút toàn màn hình.
+- **IT System:**
+  - Thẻ cho từng loại thiết bị (icon, số đang phản hồi/tổng, số có sự cố).
+  - Sơ đồ toàn nhà máy.
+  - Nhóm thiết bị thay cho cây cũ: sự cố lên đầu, mặc định mở nhóm có sự cố, có tìm kiếm.
+  - Xếp hạng phản hồi, top server CPU/RAM, ổ đĩa đầy nhất.
+  - Bố cục responsive thay cho lưới kéo thả rộng cố định 1790px.
+- **Modal xem nhanh:**
+  - Header gồm icon loại, tên, trạng thái, bộ phận.
+  - Chỉ số IP, thời gian phản hồi, last seen, toạ độ.
+  - Các nút Xem chi tiết / Ping ngay / Xem trên bản đồ.
+  - Tab theo loại: server có Tài nguyên, NVR có Kênh camera, mọi loại có Lịch sử ping.
+- **Đã xoá** vì không còn nơi dùng: `components/MapCanvas`, `components/Temperature`, `components/AnimatedCircle`, `components/MonitorModal/PingModal.jsx`. Gói `@antv/react-g` vẫn giữ trong package.json.
+- **Thay đổi hành vi:**
+  - Lưới kéo thả tự sắp xếp widget ở `/network` cũ không còn (layout cũ lưu trong localStorage được bỏ qua).
+  - Tần suất làm mới: ping server 60 giây (trước 5 giây), trạng thái bản vẽ 30 giây (trước 5 giây), nhiệt độ 30 giây (trước 5 giây).

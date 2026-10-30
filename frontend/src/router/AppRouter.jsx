@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 
-import { useRoutes } from 'react-router-dom';
+import { Navigate, useRoutes } from 'react-router-dom';
 import PublicRoute from './PublicRoute';
 import { useSelector } from 'react-redux';
 import { selectCurrentAdmin } from '@/redux/auth/selectors';
@@ -9,8 +9,8 @@ import rolesDef from '@/utils/rolesDef';
 const Logout = lazy(() => import('@/pages/Logout.jsx'));
 const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
 
-const Dashboard = lazy(() => import('@/pages/Dashboard'));
-const Network = lazy(() => import('@/pages/Network'));
+const ItRoom = lazy(() => import('@/pages/ItRoom'));
+const ItSystem = lazy(() => import('@/pages/ItSystem'));
 const Device = lazy(() => import('@/pages/Device'));
 const Database = lazy(() => import('@/pages/Database'));
 const Cctv = lazy(() => import('@/pages/Cctv'));
@@ -84,13 +84,23 @@ export default function AppRouter() {
     },
   ];
   const routeReadOnly = [
+    // Trang chủ là Dashboard tổng quan mới
     {
       path: '/',
-      element: <Dashboard />,
+      element: <Navigate to="/overview" replace />,
     },
     {
+      path: '/it-room',
+      element: <ItRoom />,
+    },
+    {
+      path: '/it-system',
+      element: <ItSystem />,
+    },
+    // URL cũ: chuyển hướng để không hỏng bookmark / màn hình treo tường đang mở
+    {
       path: '/network',
-      element: <Network />,
+      element: <Navigate to="/it-system" replace />,
     },
     {
       path: '/device',
