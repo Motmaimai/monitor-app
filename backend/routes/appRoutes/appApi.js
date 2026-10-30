@@ -286,6 +286,9 @@ router
   .route('/server-process/findIp/:ip4')
   .get(hasPermission('read'), catchErrors(serverProcessController.findIp));
 router
+  .route('/server-process/report')
+  .get(hasPermission('read'), catchErrors(serverProcessController.report));
+router
   .route('/server-process/change-disk-today')
   .get(hasPermission('read'), catchErrors(serverProcessController.changeDiskToday));
 // //_________________________________ API for nvr _____________________

@@ -402,6 +402,21 @@ const lang = {
   d: 'Ổ D',
   e: 'Ổ E',
   f: 'Ổ F',
+  // ---- server-agent v2 ----
+  cpu_peak: 'CPU đỉnh',
+  disk_io: 'Disk I/O',
+  disk_read_ms: 'Đọc (ms)',
+  disk_write_ms: 'Ghi (ms)',
+  disk_queue: 'Hàng đợi',
+  disk_latency: 'Độ trễ đĩa',
+  network: 'Mạng',
+  network_in: 'Nhận',
+  network_out: 'Gửi',
+  server_health: 'Tình trạng server',
+  no_issue: 'Bình thường',
+  services: 'Service',
+  top_process_cpu: 'Top process theo CPU',
+  top_process_ram: 'Top process theo RAM',
 };
 
 export default lang;

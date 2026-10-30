@@ -71,8 +71,6 @@ export default function ProcessTable({ selectedItem }) {
   const mappingChar = (data) => {
     let array = [];
     let arrayDisk = [];
-    let arrayDiskD = [];
-    let arrayDiskC = [];
     data.forEach((element, index) => {
       array.push(
         {
@@ -91,7 +89,8 @@ export default function ProcessTable({ selectedItem }) {
         let disks = element.disk;
 
         disks.forEach((disk, i) => {
-          if (index === 0) {
+          // Khởi tạo khi gặp lần đầu: các bản ghi có thể có số ổ đĩa khác nhau.
+          if (!arrayDisk[i]) {
             arrayDisk[i] = [];
           }
           arrayDisk[i].push({
@@ -101,14 +100,6 @@ export default function ProcessTable({ selectedItem }) {
         });
       }
 
-      arrayDiskC.push({
-        date: formatDatetime(element.created),
-        value: parseInt(element.disk[0]._capacity.replace('%')),
-      });
-      arrayDiskD.push({
-        date: formatDatetime(element.created),
-        value: parseInt(element.disk[1]._capacity.replace('%')),
-      });
     });
     setChartLineData(arrayDisk);
     setChartData(array);

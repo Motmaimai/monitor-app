@@ -27,6 +27,9 @@ const changeDiskToday = async (req, res) => {
         },
       },
 
+      // Sắp theo thời gian để $first là bản ghi đầu ngày một cách xác định (trước đây phụ thuộc thứ tự lưu trữ).
+      { $sort: { created: 1 } },
+
       {
         $project: {
           uuid: 1,
