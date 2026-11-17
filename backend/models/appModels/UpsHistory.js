@@ -100,4 +100,5 @@ upsHistorySchema.index(
 );
 
 upsHistorySchema.plugin(require('mongoose-autopopulate'));
+upsHistorySchema.index({ ups: 1, created: -1 }, { name: 'idx_ups_history_device_time' });
 module.exports = mongoose.model('UpsHistory', upsHistorySchema);

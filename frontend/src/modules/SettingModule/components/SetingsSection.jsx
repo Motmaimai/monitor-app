@@ -1,25 +1,4 @@
-import { Col, Divider, Row, Typography } from 'antd';
-
-const { Title, Text } = Typography;
-
+﻿import { Typography } from 'antd';
 export default function SetingsSection({ title, description, children }) {
-  return (
-    <Row gutter={[24, 24]}>
-      <Col span={24}>
-        <Title level={4}>{title}</Title>
-        <Text type="secondary">{description}</Text>
-      </Col>
-
-      <Col
-        xl={{ span: 24 }}
-        lg={{ span: 24 }}
-        md={{ span: 24 }}
-        sm={{ span: 24 }}
-        xs={{ span: 24 }}
-      >
-        {children}
-      </Col>
-      <Divider />
-    </Row>
-  );
+  return <section><div style={{ marginBottom: 18 }}><Typography.Title level={5} style={{ margin: '0 0 4px' }}>{title}</Typography.Title><Typography.Text type="secondary">{description}</Typography.Text></div>{children}</section>;
 }

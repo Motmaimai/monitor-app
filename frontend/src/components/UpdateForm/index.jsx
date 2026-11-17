@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import dayjs from 'dayjs';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -21,10 +21,11 @@ export default function UpdateForm({ config, formElements, withUpload = false })
 
   /////
 
-  const { panel, collapsedBox, readBox } = crudContextAction;
+  const actions = useRef(crudContextAction);
+  actions.current = crudContextAction;
 
   const showCurrentRecord = () => {
-    readBox.open();
+    actions.current.readBox.open();
   };
 
   /////
@@ -33,7 +34,7 @@ export default function UpdateForm({ config, formElements, withUpload = false })
   const onSubmit = (fieldsValue) => {
     const id = current._id;
 
-    if (fieldsValue.file && withUpload) {
+    if (fieldsValue.file?.length && withUpload) {
       fieldsValue.file = fieldsValue.file[0].originFileObj;
     }
     const trimmedValues = Object.keys(fieldsValue).reduce((acc, key) => {
@@ -78,18 +79,18 @@ export default function UpdateForm({ config, formElements, withUpload = false })
 
       form.setFieldsValue(newValues);
     }
-  }, [current]);
+  }, [current, form]);
 
   useEffect(() => {
     if (isSuccess) {
-      readBox.open();
-      collapsedBox.open();
-      panel.open();
+      actions.current.readBox.open();
+      actions.current.collapsedBox.open();
+      actions.current.panel.open();
       form.resetFields();
       dispatch(crud.resetAction({ actionType: 'update' }));
       dispatch(crud.list({ entity }));
     }
-  }, [isSuccess]);
+  }, [isSuccess, dispatch, entity, form]);
 
   const { isEditBoxOpen } = state;
 
@@ -99,23 +100,11 @@ export default function UpdateForm({ config, formElements, withUpload = false })
       <Loading isLoading={isLoading}>
         <Form form={form} layout="vertical" onFinish={onSubmit}>
           {formElements}
-          <Form.Item
-            style={{
-              display: 'inline-block',
-              paddingRight: '5px',
-            }}
-          >
-            <Button type="primary" htmlType="submit">
+          <Form.Item className="admin-form-actions">
+            <Button type="primary" htmlType="submit" loading={isLoading}>
               {translate('Save')}
             </Button>
-          </Form.Item>
-          <Form.Item
-            style={{
-              display: 'inline-block',
-              paddingLeft: '5px',
-            }}
-          >
-            <Button onClick={showCurrentRecord}>{translate('Cancel')}</Button>
+            <Button style={{ marginInlineStart: 8 }} disabled={isLoading} onClick={showCurrentRecord}>{translate('Cancel')}</Button>
           </Form.Item>
         </Form>
       </Loading>

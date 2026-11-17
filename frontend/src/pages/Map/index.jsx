@@ -1,17 +1,13 @@
-import React from 'react';
 
 import useLanguage from '@/locale/useLanguage';
 import CrudModule from '@/modules/CrudModule/CrudModule';
 import MapForm from '@/forms/MapForm';
 import { Image, Switch } from 'antd';
-import { useDispatch } from 'react-redux';
-import { monitor } from '@/redux/monitor/actions';
-import { generate as uniqueId } from 'shortid';
+import RecordToggle from '@/components/administration/RecordToggle';
 import { BASE_URL } from '@/config/serverApiConfig';
 
 export default function Map() {
   const translate = useLanguage();
-  const dispatch = useDispatch();
 
   const entity = 'map';
   const searchConfig = {
@@ -27,14 +23,12 @@ export default function Map() {
       title: translate('photo'),
       dataIndex: 'photo',
       render: (data) => {
+        if (!data) return '—';
         return (
           <Image
-            key={uniqueId()}
-            style={{
-              padding: '10px',
-              boxSizing: 'border-box',
-            }}
-            width={100}
+            style={{ objectFit: 'cover', borderRadius: 4 }}
+            width={80}
+            height={56}
             src={`${BASE_URL}${data}`}
           />
         );
@@ -54,12 +48,7 @@ export default function Map() {
       key: 'hide',
       render: (_, record) => {
         return (
-          <Switch
-            defaultChecked={record.isMobile}
-            onChange={(checked) => {
-              dispatch(monitor.update({ entity, id: record._id, jsonData: { isMobile: checked } }));
-            }}
-          />
+          <RecordToggle entity={entity} record={record} field="isMobile" />
         );
       },
     },

@@ -1,326 +1,88 @@
-import React, { useState, useEffect } from 'react';
-import { Alert, Button, Card, Col, DatePicker, List, Row, Space, Table, Tabs, Tag, Typography } from 'antd';
-import { request } from '@/request';
+﻿import { useMemo, useState } from 'react';
+import { Button, DatePicker, Descriptions, Input, Select, Spin, Table, Tabs, Tag, Typography, theme } from 'antd';
+import { HistoryOutlined, SearchOutlined } from '@ant-design/icons';
 import useLanguage from '@/locale/useLanguage';
+import { useMonitorContext } from '@/context/monitor';
 import { formatDatetime } from '@/utils/helpers';
+import useInfraResource from '@/components/infra/useInfraResource';
+import { DetailMetrics, DetailToolbar, ResourceError } from '@/components/infra/DetailPrimitives';
 
-const NvrInfo = ({ ip4 }) => {
-  const translate = useLanguage();
-  const [deviceInfo, setDeviceInfo] = useState([]);
-  const [channel, setChannel] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [channelDisconnect, setChannelDisconnect] = useState([]);
-  const [logs, setLogs] = useState([]);
-
-  const getDeviceInfo = () => {
-    setLoading(true);
-    let url = `nvr/deviceInfo/${ip4}`;
-    request.get({ entity: url }).then((response) => {
-      let object = response.result;
-      let result = Object.keys(object).map(function (key) {
-        return [translate(key), object[key]];
-      });
-      setDeviceInfo(result);
-      setLoading(false);
-    });
-  };
-
-  const getChannel = () => {
-    setLoading(true);
-    let url = `nvr/channel/${ip4}`;
-    request.get({ entity: url }).then((response) => {
-      setChannel(response.result);
-      setChannelDisconnect(response.result.filter((data) => !data.status.online));
-      setLoading(false);
-    });
-  };
-
-  const getLog = () => {
-    setLoading(true);
-    let url = `alert/findIp/${ip4}?items=1440&page=1`;
-    request.get({ entity: url }).then((response) => {
-      setLogs(response.result || []);
-      setLoading(false);
-    });
-  };
-
-
-  useEffect(() => {
-    getDeviceInfo();
-    getChannel();
-    getLog();
-  }, [ip4]);
-
-  const items = [
-    {
-      key: '1',
-      label: translate('channel'),
-      children: <Channel ip4={ip4} channel={channel} />,
-    },
-    {
-      key: '2',
-      label: translate('info'),
-      children: <Info deviceInfo={deviceInfo} />,
-    },
-  ];
-
-  return (
-    <>
-      <Row>
-        {channelDisconnect.length > 0 ? (
-          <Col span={24}>
-            <List
-              header={<div>{translate('port_off')}</div>}
-              dataSource={channelDisconnect}
-              renderItem={(item) => (
-                <List.Item>
-                  <Typography.Text mark>[{item.status.online ? 'ONLINE' : 'OFF'}]</Typography.Text>
-                  <Tag color="red">
-                    {item.info.name} - {item.info.sourceInputPortDescriptor.ipAddress}
-                  </Tag>
-                </List.Item>
-              )}
-            />
-          </Col>
-        ) : (
-          <></>
-        )}
-
-        <Col span={24}>
-          <Tabs loading={loading} defaultActiveKey="1" items={items} />
-        </Col>
-      </Row>
-    </>
-  );
+const DEVICE_FIELDS = {
+  deviceName: 'name', model: 'detail_model', serialNumber: 'detail_serial', macAddress: 'detail_mac',
+  firmwareVersion: 'detail_firmware', firmwareReleasedDate: 'detail_firmware_date', encoderVersion: 'detail_encoder',
+  encoderReleasedDate: 'detail_encoder_date', deviceType: 'detail_device_type', deviceID: 'detail_device_id', telecontrolID: 'detail_control_id',
+  storageNumber: 'detail_storage_count', channelNumber: 'detail_channel_count',
 };
+const EMPTY = [];
 
-const Info = ({ deviceInfo }) => {
-  return (
-    <List
-      size="small"
-      dataSource={deviceInfo}
-      renderItem={(item) => (
-        <List.Item>
-          <Typography.Text mark>[{item[0]}]</Typography.Text>
-          <Tag>{item[1]}</Tag>
-        </List.Item>
-      )}
-    />
-  );
-};
-
-const Channel = ({ ip4, channel }) => {
-  const translate = useLanguage();
-  const [selectedChannel, setSelectedChannel] = useState(null);
+export default function NvrInfo({ ip4 }) {
+  const t = useLanguage();
+  const { token } = theme.useToken();
+  const { state } = useMonitorContext();
+  const [tab, setTab] = useState('channels');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+  const [channel, setChannel] = useState(null);
+  const [dates, setDates] = useState(null);
+  const [page, setPage] = useState({ current: 1, size: 20 });
+  const encoded = encodeURIComponent(ip4);
+  const channels = useInfraResource(`nvr/channel/${encoded}`, { auto: state.isAuto, interval: 60000 });
+  const device = useInfraResource(`nvr/deviceInfo/${encoded}`, { enabled: tab === 'device' });
+  const params = new URLSearchParams({ page: page.current, items: page.size });
+  if (channel) { params.set('channelId', channel.id); if (channel.ip) params.set('channelIp', channel.ip); }
+  if (dates?.[0] && dates?.[1]) { params.set('startTime', dates[0].startOf('day').toISOString()); params.set('endTime', dates[1].endOf('day').toISOString()); }
+  const history = useInfraResource(`nvr/logSearch/${encoded}?${params}`, { enabled: tab === 'history' });
+  const rows = Array.isArray(channels.data) ? channels.data : EMPTY;
+  const online = rows.filter((row) => row.status?.online === true).length;
+  const offline = rows.filter((row) => row.status?.online === false).length;
+  const filtered = useMemo(() => rows.filter((row) => {
+    const matches = [row.info?.name, row.info?.id, row.info?.sourceInputPortDescriptor?.ipAddress].some((value) => String(value ?? '').toLowerCase().includes(search.trim().toLowerCase()));
+    return matches && (status === 'all' || (status === 'online' ? row.status?.online === true : status === 'offline' ? row.status?.online === false : row.status?.online == null));
+  }), [rows, search, status]);
+  const tag = (value) => <Tag color={value === true ? 'success' : value === false ? 'error' : 'default'}>{t(value === true ? 'status_online' : value === false ? 'status_offline' : 'status_unknown')}</Tag>;
+  const openHistory = (row) => {
+    setChannel({ id: row.info.id, name: row.info.name, ip: row.info.sourceInputPortDescriptor?.ipAddress });
+    setPage((previous) => ({ ...previous, current: 1 })); setTab('history');
+  };
   const columns = [
-    {
-      title: translate('channel'),
-      dataIndex: ['info', 'id'],
-      key: 'id',
-    },
-    {
-      title: translate('nvr_name'),
-      dataIndex: ['info', 'name'],
-      key: 'name',
-    },
-    {
-      title: translate('ip_address'),
-      dataIndex: ['info', 'sourceInputPortDescriptor', 'ipAddress'],
-      key: 'ip_address',
-    },
-    {
-      title: translate('status'),
-      dataIndex: ['status', 'online'],
-      key: 'status',
-      render: (text) => {
-        return <Tag color={text ? 'green' : 'red'}>{text ? 'Online' : 'Off'}</Tag>;
-      },
-    },
+    { title: t('channel'), dataIndex: ['info', 'id'], width: 80, sorter: (a, b) => Number(a.info.id) - Number(b.info.id) },
+    { title: t('detail_camera'), dataIndex: ['info', 'name'], render: (value) => <Typography.Text strong>{value || '—'}</Typography.Text>, sorter: (a, b) => String(a.info.name || '').localeCompare(String(b.info.name || '')) },
+    { title: t('ip_address'), dataIndex: ['info', 'sourceInputPortDescriptor', 'ipAddress'], render: (value) => value ? <Typography.Text copyable>{value}</Typography.Text> : '—' },
+    { title: t('detail_protocol'), dataIndex: ['info', 'sourceInputPortDescriptor', 'proxyProtocol'], width: 130 },
+    { title: t('status'), dataIndex: ['status', 'online'], render: tag, width: 130 },
+    { title: '', key: 'history', width: 130, render: (_, row) => <Button type="link" icon={<HistoryOutlined />} onClick={() => openHistory(row)}>{t('history')}</Button> },
   ];
-
-  return (
-    <Row gutter={16}>
-      {/* Cột danh sách kênh */}
-      <Col span={14}>
-        <Table 
-          size="small" 
-          dataSource={channel} 
-          columns={columns} 
-          onRow={(record) => ({
-            onClick: () => setSelectedChannel(record), // Click để chọn
-            style: { cursor: 'pointer', backgroundColor: selectedChannel?.info?.id === record.info.id ? '#e6f7ff' : 'transparent' }
-          })}
-        />
-      </Col>
-
-      {/* Cột Log hiển thị bên cạnh */}
-      <Col span={10}>
-        <Card title={selectedChannel ? `Log chi tiết: ${selectedChannel.info.name}` : "Chọn kênh để xem log"}>
-          {selectedChannel ? (
-            <LogPanel ip4={ip4} channelId={selectedChannel.info.id} channelIp={selectedChannel.info?.sourceInputPortDescriptor?.ipAddress} />
-          ) : (
-            <div style={{ textAlign: 'center', color: '#999', marginTop: 50 }}>
-              Chưa có dữ liệu log hiển thị
-            </div>
-          )}
-        </Card>
-      </Col>
-    </Row>
-  );
-};
-
-const Log = ({ logs }) => {
-  const html = [];
-  logs.forEach((log) => {
-    let message = `${log.status.toUpperCase()} : ${formatDatetime(log.created)}`;
-    let description = `Status : ${log.status}
-     ${log.ping.output} 
-    `;
-    html.push(
-      <Alert
-        className="break-spaces alert-history"
-        message={message}
-        description={description}
-        type={log.status}
-        showIcon
-      />
-    );
-  });
-  return <div className="list-alert-history">{html}</div>;
-};
-
-const LogSearchTable = ({ ip4 }) => {
-  const [logSearchData, setLogSearchData] = useState([]);
-  const [searchDates, setSearchDates] = useState([null, null]);
-  const [loading, setLoading] = useState(false);
-
-  const handleLogSearch = () => {
-    if (!searchDates[0] || !searchDates[1]) return;
-    
-    setLoading(true);
-    const [start, end] = searchDates;
-    // Gọi API với format ISO để backend xử lý đúng
-    const url = `nvr/logSearch/${ip4}?startTime=${start.toISOString()}&endTime=${end.toISOString()}`;
-    
-    request.get({ entity: url }).then((response) => {
-      setLogSearchData(response.result || []);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  };
-
- const columns = [
-    {
-      title: 'Thời gian',
-      dataIndex: 'created', // Trùng với field trong DB
-      key: 'created',
-      width: 180,
-      render: (text) => <span style={{ fontFamily: 'monospace' }}>{formatDatetime(text)}</span>,
-    },
-    {
-      title: 'Trạng thái',
-      dataIndex: 'status', // Trùng với field trong DB
-      key: 'status',
-      render: (status) => {
-        // Tô màu dựa trên status (true: Online, false: Offline)
-        return <Tag color={status ? 'success' : 'error'}>
-          {status ? 'ONLINE' : 'OFFLINE'}
-        </Tag>;
-      }
-    },
-    {
-      title: 'Tên Kênh',
-      dataIndex: 'channelName', // Trùng với field trong DB
-      key: 'channelName',
-      render: (name) => <strong>{name}</strong>
-    },
-    {
-      title: 'Ip Kênh',
-      dataIndex: 'channelIp',
-      key: 'channelIp',
-      render: (ip4) => <strong>{ip4}</strong>
-    },
-    {
-      title: 'IP NVR',
-      dataIndex: 'nvrIp',
-      key: 'nvrIp',
-    },
-    {
-      title: 'Kênh ID',
-      dataIndex: 'channelId',
-      key: 'channelId',
-      filters: [...new Set(logSearchData.map(log => log.channelId).filter(c => c !== ""))].map(c => ({
-        text: `Channel ${c}`,
-        value: c,
-      })),
-      onFilter: (value, record) => record.channelId === value,
-      render: (channelId) => <Tag color="cyan">{channelId}</Tag>
-    }
-  ];
-
-  return (
-    <div>
-      <Space style={{ marginBottom: 16 }}>
-        <DatePicker.RangePicker onChange={setSearchDates} />
-        <Button type="primary" onClick={handleLogSearch} loading={loading}>
-          Tìm kiếm
-        </Button>
-      </Space>
-      <Table 
-        size="small" 
-        dataSource={logSearchData} 
-        columns={columns} 
-        rowKey={(record, index) => index}
-      />
-    </div>
-  );
-};
-
-const LogPanel = ({ ip4, channelId, channelIp }) => {
-  const [logs, setLogs] = useState([]);
-  
-  useEffect(() => {
-    // Lưu ý: Nếu muốn mặc định 1 tháng như backend đã xử lý, 
-    // bạn không cần truyền thêm startTime/endTime ở đây.
-    request.get({ entity: `nvr/logSearch/${ip4}?channelId=${channelId}&channelIp=${channelIp}` }).then(res => {
-      setLogs(res.result || []);
-    });
-  }, [channelId, channelIp]);
-
-  return (
-    <List
-      size="small"
-      dataSource={logs}
-      pagination={{
-        pageSize: 5, 
-        size: 'small',
-        showSizeChanger: false, 
-      }}
-      renderItem={log => (
-        <List.Item>
-          <List.Item.Meta 
-            title={
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>{formatDatetime(log.created)}</span>
-                {/* Hiển thị trạng thái bằng Tag màu */}
-                <Tag color={log.status ? 'success' : 'error'}>
-                  {log.status ? 'ONLINE' : 'OFFLINE'}
-                </Tag>
-              </div>
-            }
-            description={
-              <div>
-                <div><strong>Kênh:</strong> {log.channelName}</div>
-                <div><strong>IP:</strong> {log.channelIp}</div>
-                <div style={{ fontSize: '12px', color: '#888' }}>
-                  ID: {log.channelId} | NVR: {log.nvrIp}
-                </div>
-              </div>
-            }
-          />
-        </List.Item>
-      )}
-    />
-  );
-};
-
-export default NvrInfo;
+  const currentResource = tab === 'history' ? history : tab === 'device' ? device : channels;
+  const stat = (value) => channels.data ? value : '—';
+  return <div className="infra-detail-workspace" style={{ '--detail-muted': token.colorTextSecondary, '--detail-line': token.colorBorderSecondary, '--detail-fill': token.colorFillQuaternary }}>
+    <DetailToolbar title={t('detail_nvr_overview')} resource={currentResource} />
+    <DetailMetrics items={[
+      { label: t('detail_channel_count'), value: stat(rows.length) },
+      { label: t('status_online'), value: stat(online), tone: 'good' },
+      { label: t('status_offline'), value: stat(offline), tone: offline ? 'bad' : '' },
+      { label: t('status_unknown'), value: stat(rows.length - online - offline) },
+    ]} />
+    <ResourceError resource={channels} />
+    <Tabs activeKey={tab} onChange={setTab} destroyInactiveTabPane items={[
+      { key: 'channels', label: t('detail_camera_channels'), children: <>
+        <div className="infra-detail-filters"><Input prefix={<SearchOutlined />} allowClear placeholder={t('detail_search_camera')} value={search} onChange={(event) => setSearch(event.target.value)} />
+          <Select aria-label={t('status')} value={status} onChange={setStatus} style={{ width: 190 }} options={['all', 'online', 'offline', 'unknown'].map((value) => ({ value, label: t(value === 'all' ? 'detail_all_states' : `status_${value}`) }))} /></div>
+        <Table key={`${search}-${status}`} size="small" rowKey={(row) => String(row.info.id)} dataSource={filtered} columns={columns} loading={channels.loading} pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100] }} scroll={{ x: 850 }} />
+      </> },
+      { key: 'device', label: t('information'), children: <>
+        <ResourceError resource={device} />
+        {device.loading ? <div style={{ padding: 40, textAlign: 'center' }}><Spin /></div> : <Descriptions bordered size="small" column={{ xs: 1, sm: 2, xl: 3 }} items={Object.entries(DEVICE_FIELDS).map(([key, label]) => ({ key, label: t(label), children: device.data?.[key] == null ? '—' : String(device.data[key]) }))} />}
+      </> },
+      { key: 'history', label: t('detail_channel_history'), children: <>
+        <div className="infra-detail-filters"><DatePicker.RangePicker value={dates} format="DD/MM/YYYY" onChange={(value) => { setDates(value); setPage((previous) => ({ ...previous, current: 1 })); }} />
+          {channel && <Tag closable onClose={() => { setChannel(null); setPage((previous) => ({ ...previous, current: 1 })); }}>{channel.name || channel.id} · {channel.ip}</Tag>}
+          <Typography.Text type="secondary">{t(dates ? 'detail_selected_dates' : 'detail_last_30_days')}</Typography.Text></div>
+        <ResourceError resource={history} />
+        <Table size="small" rowKey="_id" loading={history.loading} dataSource={history.data || EMPTY} scroll={{ x: 800 }} columns={[
+          { title: t('created'), dataIndex: 'created', render: formatDatetime, width: 185 }, { title: t('channel'), dataIndex: 'channelId', width: 80 },
+          { title: t('detail_camera'), dataIndex: 'channelName' }, { title: t('ip_address'), dataIndex: 'channelIp', width: 170 }, { title: t('status'), dataIndex: 'status', render: tag, width: 130 },
+        ]} pagination={{ current: page.current, pageSize: page.size, total: history.pagination?.count || 0, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100] }} onChange={(pagination) => setPage({ current: pagination.current, size: pagination.pageSize })} />
+      </> },
+    ]} />
+  </div>;
+}

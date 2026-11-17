@@ -17,8 +17,11 @@ export default function UpdateSettingForm({ config, children, withUpload, upload
 
   const onSubmit = (fieldsValue) => {
     if (withUpload) {
-      if (fieldsValue.file) {
+      if (fieldsValue.file?.length) {
         fieldsValue.file = fieldsValue.file[0].originFileObj;
+      } else {
+        form.setFields([{ name: 'file', errors: [translate('admin_select_file')] }]);
+        return;
       }
       dispatch(
         settingsAction.upload({ entity, settingKey: uploadSettingKey, jsonData: fieldsValue })
@@ -37,8 +40,9 @@ export default function UpdateSettingForm({ config, children, withUpload, upload
   useEffect(() => {
     const current = result[settingsCategory];
 
-    form.setFieldsValue(current);
-  }, [result]);
+    form.resetFields();
+    form.setFieldsValue(current || {});
+  }, [result, settingsCategory, form]);
 
   return (
     <div>
@@ -47,28 +51,14 @@ export default function UpdateSettingForm({ config, children, withUpload, upload
           form={form}
           onFinish={onSubmit}
           // onValuesChange={handleValuesChange}
-          labelCol={{ span: 8 }}
-          labelAlign="left"
-          wrapperCol={{ span: 16 }}
+          layout="vertical"
         >
           {children}
-          <Form.Item
-            style={{
-              display: 'inline-block',
-              paddingRight: '5px',
-            }}
-          >
-            <Button type="primary" htmlType="submit">
+          <Form.Item className="admin-form-actions">
+            <Button type="primary" htmlType="submit" loading={isLoading}>
               {translate('Save')}
             </Button>
-          </Form.Item>
-          <Form.Item
-            style={{
-              display: 'inline-block',
-              paddingLeft: '5px',
-            }}
-          >
-            <Button onClick={() => console.log('Cancel clicked')}>{translate('Cancel')}</Button>
+            <Button style={{ marginInlineStart: 8 }} disabled={isLoading} onClick={() => { form.resetFields(); form.setFieldsValue(result[settingsCategory] || {}); }}>{translate('Cancel')}</Button>
           </Form.Item>
         </Form>
       </Loading>

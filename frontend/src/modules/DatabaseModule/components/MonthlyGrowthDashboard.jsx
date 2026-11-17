@@ -1,7 +1,7 @@
 import useLanguage from "@/locale/useLanguage";
 import { request } from "@/request";
 import { formatSizeUnits } from "@/utils/helpers";
-import { Card, Col, Empty, Row, Skeleton, Tooltip, Typography, theme } from "antd";
+import { Alert, Card, Col, Empty, Row, Skeleton, Tooltip, Typography, theme } from "antd";
 import { useEffect, useMemo, useState } from "react";
 
 const { Title, Text } = Typography;
@@ -20,16 +20,22 @@ export function MonthlyGrowthDashboard() {
   const { token } = theme.useToken();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
     request
       .get({ entity: "table-history/top-table-change-monthly" })
       .then((response) => {
+        if (!active) return;
         if (response?.success) setData(response.result || []);
+        else setError(true);
       })
-      .finally(() => setLoading(false));
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   // ---------- Xử lý dữ liệu ----------
@@ -113,6 +119,8 @@ export function MonthlyGrowthDashboard() {
       </div>
     );
   }
+
+  if (error) return <Alert showIcon type="error" message="Không tải được dữ liệu tăng trưởng theo tháng. Vui lòng làm mới." />;
 
   if (!months.length) {
     return (

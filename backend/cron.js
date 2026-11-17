@@ -1,8 +1,6 @@
 const mongoose = require('mongoose');
 const UpsHistory = mongoose.model('UpsHistory');
 const Ups = mongoose.model('Ups');
-const Device = mongoose.model('Device');
-const Alert = mongoose.model('Alert');
 const Nvr = mongoose.model('Nvr');
 const NvrChannelLog = mongoose.model('NvrChannelLog');
 const NvrChannelState = mongoose.model('NvrChannelState');
@@ -14,7 +12,6 @@ const { sendNvrStatusEmail } = require('@/utils/email');
 
 const cron = require('node-cron');
 const snmp = require('net-snmp');
-const ping = require('ping');
 
 exports.taskMonitorUps = cron.schedule(
   '0 * * * *',
@@ -30,9 +27,9 @@ exports.taskMonitorUps = cron.schedule(
 
 exports.taskAlert = cron.schedule(
   '* * * * *',
-  () => {
+  async () => {
     console.log('Start Job');
-    alertSchema();
+    await require('./services/monitoringScheduler').run();
     console.log('End Start Job');
   },
   {
@@ -108,30 +105,6 @@ const upsHistorySchema = async () => {
       // Close the SNMP session
       session.close();
     });
-  });
-};
-
-const alertSchema = async () => {
-  const sort = 'desc';
-  const devices = await Device.find({ removed: false, isAlert: true })
-    .sort({ created: sort })
-    .populate();
-
-  devices.forEach(async (item) => {
-    ping.promise
-      .probe(item.ip4, {
-        timeout: 10,
-      })
-      .then(async function (data) {
-        // let status = item.status;
-        await Alert({
-          ip4: item.ip4,
-          type: item.type,
-          ping: data,
-          status: data.alive ? 'success' : 'error',
-          device: item._id,
-        }).save();
-      });
   });
 };
 

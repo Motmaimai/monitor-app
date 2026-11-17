@@ -1,15 +1,9 @@
 import { Card, Descriptions } from 'antd';
-import React, { useEffect, useState } from 'react';
 import useLanguage from '@/locale/useLanguage';
 import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
 
 export default function ServerInformation({ selectedItem }) {
   const translate = useLanguage();
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(false);
-  }, [selectedItem]);
 
   const os = selectedItem?.os;
   const cpu = selectedItem?.cpu;
@@ -39,9 +33,7 @@ export default function ServerInformation({ selectedItem }) {
     cpu?.brand && {
       key: 'cpu',
       label: 'CPU',
-      children: `${cpu.manufacturer || ''} ${cpu.brand} · ${cpu.physicalCores}C/${cpu.cores}T · ${
-        cpu.processors
-      } socket`,
+      children: [`${cpu.manufacturer || ''} ${cpu.brand}`.trim(), cpu.physicalCores != null && cpu.cores != null ? `${cpu.physicalCores}C/${cpu.cores}T` : null, cpu.processors != null ? `${cpu.processors} socket` : null].filter(Boolean).join(' · '),
     },
     ramTotal > 0 && { key: 'ram', label: 'RAM', children: formatSizeUnits(ramTotal) },
     (selectedItem?.manufacturer || selectedItem?.model) && {
@@ -62,10 +54,9 @@ export default function ServerInformation({ selectedItem }) {
 
   return (
     <Card
-      loading={loading}
+      size="small"
+      className="infra-section"
       title={translate('server_information')}
-      bordered={false}
-      style={{ width: '100%', margin: '10px 0px 10px 0px' }}
     >
       <Descriptions size="small" column={{ xs: 1, md: 2, xl: 3 }} items={items} />
     </Card>

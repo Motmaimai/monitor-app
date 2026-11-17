@@ -18,6 +18,8 @@ import Loading from '@/components/Loading';
 import { CloseCircleOutlined, PlusOutlined } from '@ant-design/icons';
 
 import { useNavigate } from 'react-router-dom';
+import InfrastructureEditor from '@/components/infra/InfrastructureEditor';
+import { infrastructureEntities } from '@/components/infra/editorData';
 
 function SaveForm({ form }) {
   const translate = useLanguage();
@@ -39,7 +41,7 @@ export default function CreateItem({ config, CreateForm }) {
 
   useEffect(() => {
     dispatch(settingsAction.list({ entity: 'setting' }));
-  }, []);
+  }, [dispatch]);
   let { entity } = config;
 
   const { isLoading, isSuccess, result } = useSelector(selectCreatedItem);
@@ -79,7 +81,7 @@ export default function CreateItem({ config, CreateForm }) {
       navigate(`/${entity.toLowerCase()}/monitor/${result.ip4}`);
     }
     return () => {};
-  }, [isSuccess]);
+  }, [isSuccess, dispatch, entity, form, navigate, result?.ip4]);
 
   const onSubmit = (fieldsValue) => {
     if (fieldsValue) {
@@ -96,6 +98,10 @@ export default function CreateItem({ config, CreateForm }) {
     }
     dispatch(monitor.create({ entity, jsonData: fieldsValue }));
   };
+
+  if (infrastructureEntities.includes(entity)) return <InfrastructureEditor config={config} form={form} busy={isLoading} onFinish={onSubmit} onValuesChange={handelValuesChange}>
+    <CreateForm subTotal={subTotal} offerTotal={offerSubTotal} />
+  </InfrastructureEditor>;
 
   return (
     <>

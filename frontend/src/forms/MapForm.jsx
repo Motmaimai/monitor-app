@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button, Card, Col, Divider, Form, Input, Row, Select, Switch, Upload } from 'antd';
 
 import useLanguage from '@/locale/useLanguage';
@@ -70,6 +70,8 @@ export default function MapForm({ current = null }) {
         <Col className="gutter-row" span={12}>
           <Form.Item
             name="isMobile"
+            valuePropName="checked"
+            initialValue={true}
             label={translate('is_mobile')}
             rules={[
               {
@@ -77,7 +79,7 @@ export default function MapForm({ current = null }) {
               },
             ]}
           >
-            <Switch checkedChildren="IsMobile" unCheckedChildren="NotIsMobile" defaultChecked />
+            <Switch checkedChildren={translate('yes')} unCheckedChildren={translate('no')} />
           </Form.Item>
         </Col>
       </Row>
@@ -87,7 +89,7 @@ export default function MapForm({ current = null }) {
         valuePropName="fileList"
         getValueFromEvent={(e) => e.fileList}
       >
-        <Upload>
+        <Upload beforeUpload={() => false} accept="image/*" maxCount={1} listType="picture">
           <Button icon={<UploadOutlined />}>{translate('click_to_upload')}</Button>
         </Upload>
       </Form.Item>
@@ -126,7 +128,7 @@ export default function MapForm({ current = null }) {
   );
 }
 
-const PointTree = ({ field, remove, current = null }) => {
+const PointTree = ({ field, remove }) => {
   const translate = useLanguage();
   return (
     <Row gutter={[12, 12]} style={{ position: 'relative' }}>

@@ -15,6 +15,8 @@ import Loading from '@/components/Loading';
 
 import { CloseCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
+import InfrastructureEditor from '@/components/infra/InfrastructureEditor';
+import { infrastructureEntities } from '@/components/infra/editorData';
 // import { StatusTag } from '@/components/Tag';
 
 function SaveForm({ form, config }) {
@@ -82,7 +84,7 @@ export default function UpdateItem({ config, UpdateForm }) {
       dispatch(monitor.resetAction({ actionType: 'update' }));
       navigate(`/${entity.toLowerCase()}`);
     }
-  }, [isSuccess]);
+  }, [isSuccess, dispatch, entity, form, navigate]);
 
   useEffect(() => {
     if (current) {
@@ -101,7 +103,11 @@ export default function UpdateItem({ config, UpdateForm }) {
       form.setFieldsValue(current);
       setSubTotal(subTotal);
     }
-  }, [current]);
+  }, [current, form]);
+
+  if (infrastructureEntities.includes(entity)) return <InfrastructureEditor config={config} editing current={current} form={form} busy={isLoading} onFinish={onSubmit} onValuesChange={handelValuesChange}>
+    <UpdateForm subTotal={subTotal} current={current} />
+  </InfrastructureEditor>;
 
   return (
     <>

@@ -1,22 +1,14 @@
-import useLanguage from '@/locale/useLanguage';
-import DetailTableHistoryModule from '@/modules/TableHistoryModule/DetailTableHistoryModule';
+﻿import { useParams, Link } from 'react-router-dom';
+import { Typography } from 'antd';
+import { DashboardLayout } from '@/layout';
+import { DatabaseDetail } from '@/modules/DatabaseModule/components/DatabaseDetail';
+import '@/modules/DatabaseModule/database.css';
 
 export default function TableHistoryDetail() {
-  const translate = useLanguage();
-
-  const entity = 'table-history';
-  const Labels = {
-    PANEL_TITLE: translate('table_history'),
-    DATATABLE_TITLE: translate('table_history_list'),
-    ADD_NEW_ENTITY: translate('add_new_table_history'),
-    ENTITY_NAME: translate('table_history'),
-    CREATE_ENTITY: translate('save'),
-    UPDATE_ENTITY: translate('update'),
-  };
-
-  const configPage = {
-    entity,
-    ...Labels,
-  };
-  return <DetailTableHistoryModule config={configPage} />;
+  const { tableName } = useParams();
+  return <DashboardLayout><div className="database-detail-page">
+    <Link to="/database">← Danh sách bảng</Link>
+    <Typography.Title level={4}>Chi tiết dữ liệu Database</Typography.Title>
+    <DatabaseDetail key={tableName} name={tableName} />
+  </div></DashboardLayout>;
 }

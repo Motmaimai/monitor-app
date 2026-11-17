@@ -1,49 +1,41 @@
-import NotFound from '@/components/NotFound';
-
-import { ErpLayout } from '@/layout';
-import UpdateItem from '@/modules/ErpPanelModule/UpdateItem';
+﻿import { useEffect, useState } from 'react';
+import { Alert, Button, Form, Space } from 'antd';
+import { ArrowLeftOutlined, MailOutlined } from '@ant-design/icons';
+import { useNavigate, useParams } from 'react-router-dom';
+import AdministrationFrame from '@/components/administration/AdministrationFrame';
+import { LoadingState, ErrorState } from '@/components/infra';
+import useInfraResource from '@/components/infra/useInfraResource';
+import { request } from '@/request';
+import useLanguage from '@/locale/useLanguage';
 import EmailForm from './componenets/EmailForm';
 
-import PageLoader from '@/components/PageLoader';
-
-import { erp } from '@/redux/erp/actions';
-import { selectReadItem } from '@/redux/erp/selectors';
-import { useLayoutEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-
-import { useParams } from 'react-router-dom';
-
+function Editor({ record }) {
+  const t = useLanguage();
+  const navigate = useNavigate();
+  const [form] = Form.useForm();
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { form.setFieldsValue(record); }, [form, record]);
+  return <Form form={form} layout="vertical" onFinish={async (values) => {
+    setSaving(true); setFailed(false);
+    try {
+      const response = await request.update({ entity: 'email', id: record._id, jsonData: values });
+      if (response?.success) navigate(`/email/read/${record._id}`);
+      else setFailed(true);
+    } finally { setSaving(false); }
+  }}>
+    {failed && <Alert showIcon type="error" message={t('admin_save_failed')} style={{ marginBottom: 16 }} />}
+    <EmailForm current={record} />
+    <Form.Item className="admin-form-actions"><Space><Button type="primary" htmlType="submit" loading={saving}>{t('save')}</Button><Button disabled={saving} onClick={() => navigate('/email')}>{t('cancel')}</Button></Space></Form.Item>
+  </Form>;
+}
 export default function UpdateEmailModule({ config }) {
-  const dispatch = useDispatch();
-
+  const t = useLanguage();
+  const navigate = useNavigate();
   const { id } = useParams();
-
-  useLayoutEffect(() => {
-    dispatch(erp.read({ entity: config.entity, id }));
-  }, [id]);
-
-  const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectReadItem);
-
-  useLayoutEffect(() => {
-    if (currentResult) {
-      dispatch(erp.currentAction({ actionType: 'update', data: currentResult }));
-    }
-  }, [currentResult]);
-
-  if (isLoading) {
-    return (
-      <ErpLayout>
-        <PageLoader />
-      </ErpLayout>
-    );
-  } else
-    return (
-      <ErpLayout>
-        {isSuccess ? (
-          <UpdateItem config={config} UpdateForm={EmailForm} />
-        ) : (
-          <NotFound entity={config.entity} />
-        )}
-      </ErpLayout>
-    );
+  const resource = useInfraResource(`email/read/${encodeURIComponent(id)}`);
+  return <AdministrationFrame title={config.PANEL_TITLE} subtitle={resource.data?.emailName} icon={<MailOutlined />}
+    extra={<Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/email')}>{t('admin_back_to_list')}</Button>}>
+    <div className="admin-workspace">{resource.loading ? <LoadingState /> : resource.error ? <ErrorState onRetry={resource.refresh} /> : <Editor key={id} record={resource.data} />}</div>
+  </AdministrationFrame>;
 }

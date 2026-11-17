@@ -40,6 +40,8 @@ const nvrChannelLog = new mongoose.Schema({
 nvrChannelLog.index({ nvrId: 1, createdAt: -1 });
 // Sự kiện gần đây trên Dashboard (sort created desc + limit).
 nvrChannelLog.index({ created: -1 }, { name: 'idx_nvr_channel_log_created' });
+nvrChannelLog.index({ nvrId: 1, created: -1 }, { name: 'idx_nvr_log_device_time' });
+nvrChannelLog.index({ nvrId: 1, channelId: 1, channelIp: 1, created: -1 }, { name: 'idx_nvr_log_channel_time' });
 nvrChannelLog.plugin(require('mongoose-autopopulate'));
 nvrChannelLog.index(
   { expiry: 1 },

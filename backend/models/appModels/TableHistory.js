@@ -14,6 +14,8 @@ const tableHistorySchema = new mongoose.Schema({
     type: String,
     trim: true,
   },
+  // Only new agent imports have this key. Legacy history remains untouched.
+  ingestKey: { type: String },
   name: {
     type: String,
     trim: true,
@@ -47,8 +49,10 @@ tableHistorySchema.index(
     name: 'idx_table_history_created',
   }
 );
-// capacity-check / capacity-check-multi / TableInfoModal lọc theo tên bảng + khoảng thời gian.
+// Table detail and growth queries filter by table name and time range.
 // Mỗi file tracking_tables thêm ~600 bản ghi/ngày, không có index này sẽ phải quét toàn collection.
 tableHistorySchema.index({ name: 1, created: 1 }, { name: 'idx_table_history_name_created' });
+tableHistorySchema.index({ fileCheck: 1, name: 1, dateCheck: 1 }, { name: 'idx_table_history_source' });
+tableHistorySchema.index({ ingestKey: 1 }, { unique: true, sparse: true, name: 'idx_table_history_ingest' });
 tableHistorySchema.plugin(require('mongoose-autopopulate'));
 module.exports = mongoose.model('TableHistory', tableHistorySchema);

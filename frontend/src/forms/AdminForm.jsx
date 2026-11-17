@@ -13,7 +13,7 @@ const beforeUpload = (file) => {
   if (!isLt2M) {
     message.error('Image must smaller than 2MB!');
   }
-  return isJpgOrPng && isLt2M;
+  return isJpgOrPng && isLt2M ? false : Upload.LIST_IGNORE;
 };
 
 export default function AdminForm({ isUpdateForm = false }) {
@@ -104,7 +104,7 @@ export default function AdminForm({ isUpdateForm = false }) {
         valuePropName="fileList"
         getValueFromEvent={(e) => e.fileList}
       >
-        <Upload beforeUpload={beforeUpload}>
+        <Upload beforeUpload={beforeUpload} accept="image/jpeg,image/png" maxCount={1} listType="picture">
           <Button icon={<UploadOutlined />}>{translate('click_to_upload')}</Button>
         </Upload>
       </Form.Item>

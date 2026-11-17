@@ -1,70 +1,21 @@
-import { useEffect, useState } from 'react';
-
+﻿import { Drawer, Space, Typography } from 'antd';
 import DefaultLayout from '../DefaultLayout';
-
-import SidePanel from '@/components/SidePanel';
-import { Layout } from 'antd';
 import { useCrudContext } from '@/context/crud';
-import { useAppContext } from '@/context/appContext';
+import useLanguage from '@/locale/useLanguage';
+import AdministrationFrame from '@/components/administration/AdministrationFrame';
 
-const { Content } = Layout;
-
-const ContentBox = ({ children }) => {
-  const { state: stateCrud, crudContextAction } = useCrudContext();
-  const { state: stateApp } = useAppContext();
-  const { isPanelClose } = stateCrud;
-  // const { isNavMenuClose } = stateApp;
-  const { panel } = crudContextAction;
-
-  const [isSidePanelClose, setSidePanel] = useState(isPanelClose);
-
-  useEffect(() => {
-    let timer = [];
-    if (isPanelClose) {
-      timer = setTimeout(() => {
-        setSidePanel(isPanelClose);
-      }, 200);
-    } else {
-      setSidePanel(isPanelClose);
-    }
-
-    return () => clearTimeout(timer);
-  }, [isPanelClose]);
-
-  return (
-    <Content
-      className="whiteBox shadow layoutPadding"
-      style={{
-        margin: '30px auto',
-        width: '100%',
-        maxWidth: '100%',
-        flex: 'none',
-      }}
-    >
-      {children}
-    </Content>
-  );
-};
-
-export default function CrudLayout({
-  children,
-  config,
-  sidePanelTopContent,
-  sidePanelBottomContent,
-  fixHeaderPanel,
-}) {
-  return (
-    <>
-      <DefaultLayout>
-        <SidePanel
-          config={config}
-          topContent={sidePanelTopContent}
-          bottomContent={sidePanelBottomContent}
-          fixHeaderPanel={fixHeaderPanel}
-        ></SidePanel>
-
-        <ContentBox> {children}</ContentBox>
-      </DefaultLayout>
-    </>
-  );
+function Workspace({ children, config, sidePanelTopContent, sidePanelBottomContent }) {
+  const { state, crudContextAction } = useCrudContext();
+  const t = useLanguage();
+  const title = !state.isBoxCollapsed ? config.ADD_NEW_ENTITY : state.isAdvancedBoxOpen ? t('Update Password') : state.isEditBoxOpen ? t('edit') : t('show');
+  return <AdministrationFrame>
+    {children}
+    <Drawer className="admin-drawer" width={720} destroyOnClose open={!state.isPanelClose} onClose={() => crudContextAction.panel.close()}
+      title={<Space><Typography.Text strong>{title}</Typography.Text><Typography.Text type="secondary">· {config.PANEL_TITLE}</Typography.Text></Space>}>
+      <AdministrationFrame>{state.isBoxCollapsed ? sidePanelTopContent : sidePanelBottomContent}</AdministrationFrame>
+    </Drawer>
+  </AdministrationFrame>;
+}
+export default function CrudLayout(props) {
+  return <DefaultLayout><Workspace {...props} /></DefaultLayout>;
 }

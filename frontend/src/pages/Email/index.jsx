@@ -1,17 +1,16 @@
-import React from 'react';
 import useLanguage from '@/locale/useLanguage';
 import EmailDataTableModule from '@/modules/EmailModule/EmailDataTableModule';
 
-export default function AdvancedSettings() {
+export default function Email() {
   const translate = useLanguage();
   const entity = 'email';
   const searchConfig = {
-    displayLabels: ['name'],
-    searchFields: 'name',
+    displayLabels: ['emailName'],
+    searchFields: 'emailName,emailSubject',
     outputValue: '_id',
   };
 
-  const entityDisplayLabels = ['name'];
+  const entityDisplayLabels = ['emailName'];
 
   const readColumns = [
     {
@@ -52,6 +51,7 @@ export default function AdvancedSettings() {
   const configPage = {
     entity,
     create: false,
+    delete: false,
     ...Labels,
   };
   const config = {

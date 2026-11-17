@@ -92,3 +92,24 @@
 .day-labels { display: flex; gap: 6px; font-size: 11px; color: var(--muted); }
 .day-labels span { flex: 1; text-align: center; }
 .day-labels span.today { font-weight: 700; }
+
+/* NVR detail dialog: keep the dashboard in place behind a bounded scroll area. */
+.nvr-detail-modal .ant-modal-body { max-height: calc(100dvh - 180px); overflow-y: auto; }
+.nvr-detail-title { display: flex; align-items: center; gap: 12px; padding-right: 24px; }
+.nvr-detail-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgba(22, 119, 255, .1); color: #1677ff; font-size: 23px; flex-shrink: 0; }
+.nvr-detail-subtitle { font-size: 12px; font-weight: 400; }
+.nvr-detail-toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 16px 0; flex-wrap: wrap; }
+.nvr-detail-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.nvr-detail-stat { display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border: 1px solid rgba(127, 127, 127, .18); border-radius: 10px; background: rgba(127, 127, 127, .04); }
+.nvr-detail-stat strong { font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.nvr-detail-stat.online strong { color: #389e0d; }
+.nvr-detail-stat.offline strong { color: #cf1322; }
+.nvr-detail-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.nvr-detail-loading { display: grid; place-items: center; min-height: 200px; }
+.nvr-detail-modal .ant-descriptions-item-content { overflow-wrap: anywhere; }
+.nvr-tile:focus-visible { outline: 2px solid #1677ff; outline-offset: 3px; }
+@media (max-width: 575px) {
+  .nvr-detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .nvr-detail-stat { padding: 12px; }
+  .nvr-detail-filters .ant-picker { width: 100%; }
+}

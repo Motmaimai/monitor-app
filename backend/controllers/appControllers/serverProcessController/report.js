@@ -11,12 +11,14 @@ const FORMATS = { hour: '%Y-%m-%d %H:00', day: '%Y-%m-%d' };
 // cpuMax lấy theo currentLoad khi không có peakLoad.
 const report = async (req, res) => {
   const { ip4 } = req.query;
-  if (!ip4) {
+  if (typeof ip4 !== 'string' || require('net').isIP(ip4) !== 4) {
     return res.status(400).json({ success: false, result: null, message: 'ip4 is required' });
   }
 
   const to = req.query.to ? new Date(parseInt(req.query.to)) : new Date();
-  let from = req.query.from ? new Date(parseInt(req.query.from)) : new Date(to.getTime() - DAY_MS);
+  const hours = req.query.hours == null ? 24 : Number(req.query.hours);
+  if (![24, 168, 720].includes(hours)) return res.status(400).json({ success: false, result: null, message: 'Invalid hours' });
+  let from = req.query.from ? new Date(parseInt(req.query.from)) : new Date(to.getTime() - hours * 3600000);
   if (isNaN(from) || isNaN(to) || from >= to) {
     return res.status(400).json({ success: false, result: null, message: 'invalid from/to' });
   }
@@ -90,7 +92,7 @@ const report = async (req, res) => {
       txSecAvg: round(r.txSecAvg),
       uptimeMin: r.uptimeMin == null ? null : r.uptimeMin,
       highLoadCount: r.highLoadCount,
-      disks: (Array.isArray(r.disk) ? r.disk : []).map((d) => ({
+      disks: (Array.isArray(r.disk) ? r.disk : []).filter(d => d && typeof d === 'object').map((d) => ({
         mount: d._mounted,
         filesystem: d._filesystem,
         used: d._used,

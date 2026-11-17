@@ -295,56 +295,6 @@ export const monitor = {
         });
       }
     },
-  capacityCheck:
-    ({ entity, jsonData }) =>
-    async (dispatch) => {
-      dispatch({
-        type: actionTypes.REQUEST_LOADING,
-        keyState: 'listCapacity',
-        payload: null,
-      });
-
-      let data = await request.capacityCheck({ entity, jsonData });
-
-      if (data.success === true) {
-        dispatch({
-          type: actionTypes.LIST_CAPACITY_ACTION,
-          keyState: 'listCapacity',
-          payload: data.result,
-        });
-      } else {
-        dispatch({
-          type: actionTypes.REQUEST_FAILED,
-          keyState: 'listCapacity',
-          payload: null,
-        });
-      }
-    },
-  capacityCheckMulti:
-    ({ entity, jsonData }) =>
-    async (dispatch) => {
-      dispatch({
-        type: actionTypes.REQUEST_LOADING,
-        keyState: 'listCapacity',
-        payload: null,
-      });
-
-      let data = await request.capacityCheckMulti({ entity, jsonData });
-
-      if (data.success === true) {
-        dispatch({
-          type: actionTypes.LIST_CAPACITY_ACTION,
-          keyState: 'listCapacity',
-          payload: data.result,
-        });
-      } else {
-        dispatch({
-          type: actionTypes.REQUEST_FAILED,
-          keyState: 'listCapacity',
-          payload: null,
-        });
-      }
-    },
   programList:
     ({ data }) =>
     async (dispatch) => {

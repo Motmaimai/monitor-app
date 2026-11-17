@@ -1,393 +1,105 @@
-import { Button, Card, Col, DatePicker, Form, Row, Select, Table, Tag } from 'antd';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import useLanguage from '@/locale/useLanguage';
-import { generate as uniqueId } from 'shortid';
-import {
-  formatDate,
-  formatDatetime,
-  formatPercent,
-  formatSizeUnits,
-  formatTime,
-} from '@/utils/helpers';
-import ChartColumn from '@/modules/ChartModule/Column';
-import { ArrowDownOutlined, ArrowUpOutlined, FileExcelOutlined } from '@ant-design/icons';
+import { useMemo, useState } from 'react';
+import dayjs from 'dayjs';
+import { Alert, Button, Card, DatePicker, Descriptions, Empty, Select, Space, Table, Tag, Typography, message, theme } from 'antd';
+import { FileExcelOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
-import { useDispatch, useSelector } from 'react-redux';
-import { monitor } from '@/redux/monitor/actions';
-import { ProTable } from '@ant-design/pro-components';
-import { selectHistoryItems } from '@/redux/monitor/selectors';
-import ChartLine from '@/modules/ChartModule/Line';
-import { isArray } from '@ant-design/plots/es/core/utils';
+import useLanguage from '@/locale/useLanguage';
+import { useMonitorContext } from '@/context/monitor';
+import useInfraResource from '@/components/infra/useInfraResource';
+import TelemetryChart from '@/components/infra/TelemetryChart';
+import { formatDatetime, formatSizeUnits } from '@/utils/helpers';
+import { formatUptime, formatRate } from '@/utils/serverHealth';
+import ServerResourceSummary from './ServerResourceSummary';
+import { chartSeries, mounts, number, percentText, summary, volumes } from './resourceData';
+import './resources.css';
 
-export default function ProcessTable({ selectedItem }) {
-  const translate = useLanguage();
-  const dispatch = useDispatch();
-
-  const entity = 'server-process';
-  const { result: listResult, isLoading: listIsLoading } = useSelector(selectHistoryItems);
-  const { pagination, items: dataSource } = listResult;
-  const [options, setOptions] = useState();
-  const [chartData, setChartData] = useState([]);
-  const [chartLineData, setChartLineData] = useState([]);
-
-  const [disks, setDisks] = useState([]);
-  const [columns, setColumns] = useState([]);
-
-  const defaultColumns = [
-    {
-      title: translate('date'),
-      dataIndex: 'created',
-      key: 'created',
-      render: (text) => {
-        return formatDate(text);
-      },
-    },
-    {
-      title: translate('time'),
-      dataIndex: 'created',
-      key: 'created',
-      render: (text) => {
-        return formatTime(text);
-      },
-    },
-    {
-      title: translate('cpu'),
-      dataIndex: ['cpu', 'currentLoad'],
-      key: 'cpu',
-      render: (text) => {
-        return formatPercent(text);
-      },
-    },
-    {
-      title: translate('memory'),
-      dataIndex: 'memory',
-      key: 'memory',
-      render: (text) => {
-        return formatPercent((text.usage / text.total) * 100);
-      },
-    },
-  ];
-
-  const mappingChar = (data) => {
-    let array = [];
-    let arrayDisk = [];
-    data.forEach((element, index) => {
-      array.push(
-        {
-          name: 'cpu',
-          date: formatDatetime(element.created),
-          value: parseInt(element.cpu?.currentLoad),
-        },
-        {
-          name: 'memory',
-          date: formatDatetime(element.created),
-          value: parseInt((element.memory?.usage / element.memory?.total) * 100),
-        }
-      );
-
-      if (isArray(element.disk)) {
-        let disks = element.disk;
-
-        disks.forEach((disk, i) => {
-          // Khởi tạo khi gặp lần đầu: các bản ghi có thể có số ổ đĩa khác nhau.
-          if (!arrayDisk[i]) {
-            arrayDisk[i] = [];
-          }
-          arrayDisk[i].push({
-            date: formatDatetime(element.created),
-            value: parseInt(disk._capacity.replace('%')),
-          });
-        });
-      }
-
-    });
-    setChartLineData(arrayDisk);
-    setChartData(array);
-  };
-
-  const handelExportExcel = () => {
-    const excel = new Excel();
-    excel
-      .addSheet('server-process')
-      .addColumns(columns)
-      .addDataSource(dataSource, {
-        str2Percent: true,
-      })
-      .saveAs('ServerProcess.xlsx');
-  };
-
-  const handelDataTableLoad = (pagination) => {
-    const option = {
-      ...options,
-      page: pagination.current || 1,
-      items: pagination.pageSize || 10,
-      ip4: selectedItem.ip4,
-    };
-    setOptions(option);
-  };
-
-  useEffect(() => {
-    const option = {
-      page: pagination.current || 1,
-      items: pagination.pageSize || 10,
-      ip4: selectedItem.ip4,
-    };
-    setOptions(option);
-  }, [selectedItem]);
-
-  useEffect(() => {
-    let disks = [];
-
-    dataSource.forEach((x) => {
-      let a = 0;
-      let b = 0;
-      x.disk?.forEach((o) => {
-        if (o._filesystem === 'Local Fixed Disk') {
-          a = a + 1;
-        }
-      });
-      if (a > b) {
-        b = a;
-        disks = x.disk;
-      }
-    });
-
-    let array = [];
-    disks.forEach((o, index) => {
-      if (o._filesystem == 'Local Fixed Disk') {
-        array.push({
-          title: translate(o._mounted.toLowerCase().replace(':', '')),
-          children: [
-            {
-              title: translate('capacity'),
-              dataIndex: ['disk', `${index}`, '_blocks'],
-              key: ['disk', `${index}`, '_blocks'],
-              width: 100,
-              render: (text) => {
-                return formatSizeUnits(text);
-              },
-            },
-            {
-              title: translate('usage'),
-              dataIndex: ['disk', `${index}`, '_used'],
-              key: ['disk', `${index}`, '_used'],
-              width: 100,
-              render: (text) => {
-                return formatSizeUnits(text);
-              },
-            },
-            {
-              title: translate('free'),
-              dataIndex: ['disk', `${index}`, '_available'],
-              key: ['disk', `${index}`, '_available'],
-              width: 100,
-              render: (text) => {
-                return formatSizeUnits(text);
-              },
-            },
-            {
-              title: translate('rate_usage'),
-              dataIndex: ['disk', `${index}`, '_capacity'],
-              key: ['disk', `${index}`, '_capacity'],
-              width: 100,
-            },
-            {
-              title: translate('status'),
-              dataIndex: 'status',
-              key: 'status',
-              width: 100,
-              render: (_, record, i) => {
-                let status = 'up';
-                let after = record;
-                let between = 0;
-                if (i < dataSource.length - 1) {
-                  let before = dataSource[i + 1];
-                  if (after.disk[index]._used < before.disk[index]._used) {
-                    status = 'down';
-                  }
-                  between = after.disk[index]._used - before.disk[index]._used;
-                }
-
-                return status === 'up' ? (
-                  <Tag color="green">
-                    <ArrowUpOutlined /> {formatSizeUnits(Math.abs(between))}
-                  </Tag>
-                ) : (
-                  <Tag color="red">
-                    <ArrowDownOutlined /> {formatSizeUnits(Math.abs(between))}
-                  </Tag>
-                );
-              },
-            },
-          ],
-        });
-      }
-    });
-    setDisks(array);
-    mappingChar(dataSource);
-  }, [dataSource]);
-
-  const onSearch = (value) => {
-    const option = {
-      page: pagination.current || 1,
-      items: pagination.pageSize || 10,
-      ...value,
-      ip4: selectedItem.ip4,
-    };
-    setOptions(option);
-  };
-
-  useEffect(() => {
-    if (disks.length > 0) {
-      setColumns([...defaultColumns, ...disks]);
-    }
-  }, [disks]);
-
-  useEffect(() => {
-    if (options != undefined) {
-      dispatch(monitor.history({ entity, options }));
-    }
-  }, [options]);
-
-  return (
-    <Card
-      title={translate('process_server')}
-      bordered={false}
-      style={{ width: '100%', margin: '10px 0px 10px 0px' }}
-    >
-      <ChartColumn
-        data={chartData}
-        xField="date"
-        yField="value"
-        name={translate('char_column_process_server')}
-      />
-      {chartLineData.map((line, index) => (
-        <ChartLine
-          key={index}
-          name={translate(`char_disk_${index + 1}`)}
-          data={line}
-          xField="date"
-          yField="value"
-        />
-      ))}
-      <SearchForm onSearch={onSearch} />
-      <ProTable
-        bordered={true}
-        columns={columns}
-        dataSource={dataSource}
-        request={handelDataTableLoad}
-        rowKey="key"
-        pagination={{
-          ...pagination,
-          pageSizeOptions: ['10', '50', '100', '1000'],
-          showSizeChanger: true,
-        }}
-        filter={false}
-        search={false}
-        loading={listIsLoading}
-        toolBarRender={() => [
-          <Button onClick={handelExportExcel} key="excel" icon={<FileExcelOutlined />}>
-            {translate('export_excel')}
-          </Button>,
-        ]}
-      />
-    </Card>
-  );
+const bytes = value => number(value) == null ? '—' : formatSizeUnits(Number(value));
+function Meter({ value, hint }) {
+  return <div className="sr-cell-meter"><span>{percentText(value)}</span>{value != null && <div className="sr-cell-meter-track"><span style={{ width: `${value}%` }} /></div>}{hint && <small>{hint}</small>}</div>;
+}
+function VolumeTable({ snapshot }) {
+  const t = useLanguage();
+  return <Table className="sr-volume-table" size="small" rowKey="key" pagination={false} scroll={{ x: 600 }} dataSource={volumes(snapshot)} columns={[
+    { title: t('sr_mount'), dataIndex: 'key', width: 100 },
+    { title: t('capacity'), dataIndex: 'total', render: bytes },
+    { title: t('usage'), dataIndex: 'used', render: bytes },
+    { title: t('free'), dataIndex: 'free', render: bytes },
+    { title: t('rate_usage'), dataIndex: 'percent', render: value => <Meter value={value} /> },
+  ]} />;
 }
 
-const SearchForm = ({ onSearch }) => {
-  const translate = useLanguage();
-  const { RangePicker } = DatePicker;
-  const onSubmit = (value) => {
-    onSearch(value);
+export default function ProcessTable({ selectedItem, latest, onRefreshLatest }) {
+  const t = useLanguage();
+  const { token } = theme.useToken();
+  const { state } = useMonitorContext();
+  const [hours, setHours] = useState(24);
+  const [range, setRange] = useState(null);
+  const [page, setPage] = useState(1);
+  const [items, setItems] = useState(20);
+  const [mount, setMount] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const windowQuery = new URLSearchParams({ ip4: selectedItem.ip4, ...(range ? { from: +range[0], to: +range[1] } : { hours }) }).toString();
+  const history = useInfraResource(`server-process/resource-history?${windowQuery}&page=${page}&items=${items}`, { auto: state.isAuto });
+  const report = useInfraResource(`server-process/report?${windowQuery}&bucket=hour`, { auto: state.isAuto });
+  const rows = history.data || [];
+  const availableMounts = useMemo(() => mounts(report.data, latest), [report.data, latest]);
+  const selectedMount = availableMounts.includes(mount) ? mount : availableMounts[0];
+  const daily = range && +range[1] - +range[0] > 31 * 86400000;
+  const refresh = () => { history.refresh(); report.refresh(); onRefreshLatest?.(); };
+  const setWindow = value => {
+    if (!value) { setRange(null); setHours(24); setPage(1); return; }
+    if (+value[1] <= +value[0] || +value[1] - +value[0] > 366 * 86400000) { message.error(t('sr_range_error')); return; }
+    setRange(value); setPage(1);
   };
-
-  return (
-    <Card title={translate('search_form')} bordered={false} style={{ width: '100%' }}>
-      <Form layout="inline" onFinish={onSubmit}>
-        <Form.Item label={translate('date')} name="created">
-          <RangePicker />
-        </Form.Item>
-        <Form.Item label={translate('time')} name="time" defaultValue="8">
-          <Select
-            defaultValue="8"
-            style={{
-              width: 120,
-            }}
-            onChange={() => {}}
-            options={time}
-          />
-        </Form.Item>
-        <Button type="primary" htmlType="submit">
-          {translate('search')}
-        </Button>
-      </Form>
+  const exportPage = () => {
+    if (!rows.length) return;
+    setExporting(true);
+    try {
+      new Excel().addSheet('server-process').addColumns([
+        { title: 'IP', dataIndex: 'ip4' }, { title: t('created'), dataIndex: 'created' },
+        { title: 'CPU (%)', dataIndex: 'cpu' }, { title: 'RAM (%)', dataIndex: 'memory' },
+        { title: t('sr_volumes'), dataIndex: 'disks' },
+      ]).addDataSource(rows.map(row => ({ ip4: row.ip4, created: formatDatetime(row.created), cpu: summary(row).cpu, memory: summary(row).memory,
+        disks: volumes(row).map(disk => `${disk.key}: ${percentText(disk.percent)} (${bytes(disk.used)} / ${bytes(disk.total)})`).join('; ') }))).saveAs('ServerProcess.xlsx');
+    } catch { message.error(t('sr_export_error')); }
+    finally { setExporting(false); }
+  };
+  const columns = [
+    { title: t('created'), dataIndex: 'created', width: 195, render: formatDatetime },
+    { title: 'CPU', key: 'cpu', width: 140, render: (_, row) => <Meter value={summary(row).cpu} hint={row.cpu?.peakLoad != null ? `${t('cpu_peak')}: ${percentText(number(row.cpu.peakLoad))}` : null} /> },
+    { title: 'RAM', key: 'memory', width: 200, render: (_, row) => <Meter value={summary(row).memory} hint={`${bytes(row.memory?.usage)} / ${bytes(row.memory?.total)}`} /> },
+    { title: t('sr_volumes'), key: 'disks', width: 300, render: (_, row) => <Space size={[4, 4]} wrap>{volumes(row).length ? volumes(row).map(disk => <Tag key={disk.key}>{disk.key} · {percentText(disk.percent)}</Tag>) : '—'}</Space> },
+    { title: 'Uptime', dataIndex: 'uptime', width: 120, render: value => number(value) == null ? '—' : formatUptime(value) },
+  ];
+  const expanded = row => <div className="sr-history-expand">
+    <Descriptions size="small" column={{ xs: 1, md: 3 }} items={[
+      { key: 'rx', label: t('network_in'), children: number(row.network?.rxSec) == null ? '—' : formatRate(Number(row.network.rxSec)) },
+      { key: 'tx', label: t('network_out'), children: number(row.network?.txSec) == null ? '—' : formatRate(Number(row.network.txSec)) },
+      { key: 'agent', label: 'Agent', children: row.agentVersion || '—' },
+    ]} />
+    <VolumeTable snapshot={row} />
+    {!!row.services?.length && <Space wrap style={{ marginTop: 12 }}>{row.services.map(service => <Tag key={service.name} color={service.missing || typeof service.running !== 'boolean' ? 'default' : service.running ? 'green' : 'red'}>{service.name} · {t(service.missing || typeof service.running !== 'boolean' ? 'status_unknown' : service.running ? 'status_online' : 'status_offline')}</Tag>)}</Space>}
+  </div>;
+  const empty = <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('sr_no_window_data')} />;
+  return <div className="server-resources" style={{ '--sr-bg': token.colorBgContainer, '--sr-primary': token.colorPrimary }}>
+    <ServerResourceSummary latest={latest} />
+    <div className="sr-toolbar"><Space wrap>
+      <Select aria-label={t('sr_window')} value={range ? 'custom' : hours} style={{ width: 170 }} onChange={value => { setHours(value); setRange(null); setPage(1); }} options={[{ value: 24, label: t('sr_24h') }, { value: 168, label: t('sr_7d') }, { value: 720, label: t('sr_30d') }, ...(range ? [{ value: 'custom', label: t('sr_custom'), disabled: true }] : [])]} />
+      <DatePicker.RangePicker showTime value={range} onChange={setWindow} />
+      {latest?.created && <Button onClick={() => { const end = +new Date(latest.created); setWindow([dayjs(end - 86400000), dayjs(end)]); }}>{t('sr_last_known')}</Button>}
+    </Space><Button icon={<ReloadOutlined />} onClick={refresh} loading={history.loading || report.loading}>{t('refresh')}</Button></div>
+    <div className="sr-help">{t('sr_hourly_source')} · {t(daily ? 'sr_daily_average' : 'sr_hourly_average')} · {t('sr_chart_independent')}</div>
+    {(history.error || report.error) && <Alert type="error" showIcon message={t('sr_load_error')} action={<Button onClick={refresh}>{t('refresh')}</Button>} style={{ marginBottom: 16 }} />}
+    <div className="sr-chart-grid">{[['cpu', 'CPU'], ['memory', 'RAM']].map(([metric, label]) => <Card key={metric} size="small" loading={report.loading && !report.data}><TelemetryChart title={`${label} · ${t('sr_average')}`} points={chartSeries(report.data, metric)} unit="%" fixedDomain={[0, 100]} maxGapMs={daily ? 3 * 86400000 : undefined} /></Card>)}</div>
+    <div className="sr-chart-grid">
+      <Card size="small" loading={report.loading && !report.data} extra={null}>
+        <Space style={{ marginBottom: 12 }}><Typography.Text type="secondary">{t('sr_mount')}</Typography.Text><Select aria-label={t('sr_mount')} value={selectedMount} style={{ minWidth: 130 }} disabled={!availableMounts.length} options={availableMounts.map(value => ({ value, label: value }))} onChange={setMount} /></Space>
+        <TelemetryChart title={`${t('rate_usage')} · ${selectedMount || '—'}`} points={chartSeries(report.data, 'disk', selectedMount)} unit="%" fixedDomain={[0, 100]} maxGapMs={daily ? 3 * 86400000 : undefined} />
+      </Card>
+      <Card size="small" title={t('sr_latest_volumes')}><VolumeTable snapshot={latest} /><Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>{t('sr_disk_note')}</Typography.Paragraph></Card>
+    </div>
+    <Card className="sr-history" size="small" title={t('sr_history')} extra={<Button icon={<FileExcelOutlined />} disabled={!rows.length || history.loading} loading={exporting} onClick={exportPage}>{t('sr_export_page')}</Button>}>
+      <Table size="small" rowKey="_id" columns={columns} dataSource={rows} loading={history.loading} scroll={{ x: 1000, y: 420 }} expandable={{ expandedRowRender: expanded, rowExpandable: () => true }} locale={{ emptyText: empty }} pagination={{ current: page, pageSize: items, total: history.pagination?.count || 0, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100], onChange: (next, size) => { setPage(size !== items ? 1 : next); setItems(size); } }} />
     </Card>
-  );
-};
-const time = [
-  {
-    value: '8',
-    label: '08h00',
-  },
-  {
-    value: '9',
-    label: '09h00',
-  },
-  {
-    value: '10',
-    label: '10h00',
-  },
-  {
-    value: '11',
-    label: '11h00',
-  },
-  {
-    value: '12',
-    label: '12h00',
-  },
-  {
-    value: '13',
-    label: '13h00',
-  },
-  {
-    value: '14',
-    label: '14h00',
-  },
-  {
-    value: '15',
-    label: '15h00',
-  },
-  {
-    value: '16',
-    label: '16h00',
-  },
-  {
-    value: '17',
-    label: '17h00',
-  },
-  {
-    value: '18',
-    label: '18h00',
-  },
-  {
-    value: '19',
-    label: '19h00',
-  },
-  {
-    value: '20',
-    label: '20h00',
-  },
-  {
-    value: '21',
-    label: '21h00',
-  },
-  {
-    value: '22',
-    label: '22h00',
-  },
-  {
-    value: '23',
-    label: '23h00',
-  },
-];
+  </div>;
+}

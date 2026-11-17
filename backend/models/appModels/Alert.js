@@ -30,15 +30,10 @@ const alertSchema = new mongoose.Schema({
   expiry: {
     type: Date,
     default: Date.now,
-    expires: 60 * 60 * 24 * 10, // 10 days
   },
 });
 
 // alert/findIp: lịch sử ping theo IP, mới nhất trước
 alertSchema.index({ ip4: 1, created: -1 }, { name: 'idx_alert_ip4_created' });
-alertSchema.index(
-  { expiry: 1 },
-  { expireAfterSeconds: 60 * 60 * 24 * 10 } // TTL in seconds, adjust as necessary
-);
 
 module.exports = mongoose.model('Alert', alertSchema);

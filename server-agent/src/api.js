@@ -6,7 +6,10 @@ function url(p) {
 }
 
 function opts() {
-    return { timeout: config.get().requestTimeoutMs };
+    return {
+        timeout: config.get().requestTimeoutMs,
+        ...(process.env.DATABASE_AGENT_KEY ? { headers: { 'x-database-agent-key': process.env.DATABASE_AGENT_KEY } } : {}),
+    };
 }
 
 exports.get = (p) => axios.get(url(p), opts());

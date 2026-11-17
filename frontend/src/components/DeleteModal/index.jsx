@@ -1,69 +1,34 @@
-import { useEffect, useState } from 'react';
+﻿import { useState } from 'react';
 import { Modal } from 'antd';
-
 import { useDispatch, useSelector } from 'react-redux';
 import { crud } from '@/redux/crud/actions';
 import { useCrudContext } from '@/context/crud';
-import { useAppContext } from '@/context/appContext';
 import { selectDeletedItem } from '@/redux/crud/selectors';
+import { request } from '@/request';
 import { valueByString } from '@/utils/helpers';
-
 import useLanguage from '@/locale/useLanguage';
 
 export default function DeleteModal({ config }) {
-  const translate = useLanguage();
-  let {
-    entity,
-    entityDisplayLabels,
-    deleteMessage = translate('are_you_sure_you_want_to_delete'),
-    modalTitle = translate('delete_confirmation'),
-  } = config;
+  const t = useLanguage();
   const dispatch = useDispatch();
-  const { current, isLoading, isSuccess } = useSelector(selectDeletedItem);
-  const { state, crudContextAction } = useCrudContext();
-  const { appContextAction } = useAppContext();
-  const { panel, readBox } = crudContextAction;
-  const { navMenu } = appContextAction;
-  const { isModalOpen } = state;
-  const { modal } = crudContextAction;
-  const [displayItem, setDisplayItem] = useState('');
-
-  useEffect(() => {
-    if (isSuccess) {
-      modal.close();
-      dispatch(crud.list({ entity }));
-    }
-    if (current) {
-      let labels = entityDisplayLabels.map((x) => valueByString(current, x)).join(' ');
-
-      setDisplayItem(labels);
-    }
-  }, [isSuccess, current]);
-
-  const handleOk = () => {
-    const id = current._id;
-    dispatch(crud.delete({ entity, id }));
-    readBox.close();
-    modal.close();
-    panel.close();
-    navMenu.collapse();
-    dispatch(crud.list({ entity }));
-  };
-  const handleCancel = () => {
-    if (!isLoading) modal.close();
-  };
-  return (
-    <Modal
-      title={modalTitle}
-      open={isModalOpen}
-      onOk={handleOk}
-      onCancel={handleCancel}
-      confirmLoading={isLoading}
-    >
-      <p>
-        {deleteMessage}
-        {displayItem}
-      </p>
-    </Modal>
-  );
+  const { current } = useSelector(selectDeletedItem);
+  const { state, crudContextAction: actions } = useCrudContext();
+  const [saving, setSaving] = useState(false);
+  const label = current ? config.entityDisplayLabels.map((key) => valueByString(current, key)).filter(Boolean).join(' ') : '';
+  return <Modal title={config.modalTitle || t('delete_confirmation')} open={state.isModalOpen} confirmLoading={saving}
+    okButtonProps={{ danger: true, disabled: !current?._id }} okText={t('delete')} cancelText={t('cancel')}
+    onCancel={() => { if (!saving) actions.modal.close(); }} onOk={async () => {
+      if (!current?._id || saving) return;
+      setSaving(true);
+      try {
+        const response = await request.delete({ entity: config.entity, id: current._id });
+        if (response?.success) {
+          actions.modal.close(); actions.readBox.close(); actions.panel.close();
+          dispatch(crud.resetAction({ actionType: 'delete' }));
+          dispatch(crud.list({ entity: config.entity }));
+        }
+      } finally { setSaving(false); }
+    }}>
+    <p>{config.deleteMessage || t('are_you_sure_you_want_to_delete')} <strong>{label}</strong></p>
+  </Modal>;
 }

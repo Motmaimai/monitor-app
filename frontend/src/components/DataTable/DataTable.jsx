@@ -1,207 +1,76 @@
-import { useCallback, useEffect } from 'react';
-import { EyeOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined } from '@ant-design/icons';
-import { Descriptions, Dropdown, Table, Button } from 'antd';
-import { PageHeader } from '@ant-design/pro-layout';
-
+﻿import { useEffect, useState } from 'react';
+import { Button, Checkbox, Dropdown, Popover, Space, Table, Typography, Alert } from 'antd';
+import { EyeOutlined, EditOutlined, DeleteOutlined, EllipsisOutlined, LockOutlined, PlusOutlined, ReloadOutlined, SettingOutlined } from '@ant-design/icons';
 import { useSelector, useDispatch } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 import { crud } from '@/redux/crud/actions';
 import { selectListItems } from '@/redux/crud/selectors';
-import useLanguage from '@/locale/useLanguage';
-
-import { generate as uniqueId } from 'shortid';
-import useResponsiveTable from '@/hooks/useResponsiveTable';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
 import { useCrudContext } from '@/context/crud';
+import { matchNav } from '@/apps/navigation';
+import useLanguage from '@/locale/useLanguage';
+import PageHeader from '@/components/infra/PageHeader';
+import SearchItem from '@/components/SearchItem';
+import { columnKey, loadHidden, listOptions, roleActions } from '@/components/administration/tableHelpers';
 
-function AddNewItem({ config }) {
-  const { crudContextAction } = useCrudContext();
-  const { collapsedBox, panel } = crudContextAction;
-  const { ADD_NEW_ENTITY } = config;
-
-  const handelClick = () => {
-    panel.open();
-    collapsedBox.close();
-  };
-
-  return (
-    <Button onClick={handelClick} type="primary">
-      {ADD_NEW_ENTITY}
-    </Button>
-  );
-}
-export default function DataTable({ config, extra = [] }) {
-  let { entity, dataTableColumns, DATATABLE_TITLE } = config;
-  const { crudContextAction } = useCrudContext();
-  const { panel, collapsedBox, modal, readBox, editBox, advancedBox } = crudContextAction;
-  const translate = useLanguage();
-
-  const items = [
-    {
-      label: translate('Show'),
-      key: 'read',
-      icon: <EyeOutlined />,
-    },
-    {
-      label: translate('Edit'),
-      key: 'edit',
-      icon: <EditOutlined />,
-    },
-    ...extra,
-    {
-      type: 'divider',
-    },
-
-    {
-      label: translate('Delete'),
-      key: 'delete',
-      icon: <DeleteOutlined />,
-    },
-  ];
-
-  const handleRead = (record) => {
-    dispatch(crud.currentItem({ data: record }));
-    panel.open();
-    collapsedBox.open();
-    readBox.open();
-  };
-  function handleEdit(record) {
-    dispatch(crud.currentItem({ data: record }));
-    dispatch(crud.currentAction({ actionType: 'update', data: record }));
-    editBox.open();
-    panel.open();
-    collapsedBox.open();
-  }
-  function handleDelete(record) {
-    dispatch(crud.currentAction({ actionType: 'delete', data: record }));
-    modal.open();
-  }
-
-  function handleUpdatePassword(record) {
-    dispatch(crud.currentItem({ data: record }));
-    dispatch(crud.currentAction({ actionType: 'update', data: record }));
-    advancedBox.open();
-    panel.open();
-    collapsedBox.open();
-  }
-
-  dataTableColumns = [
-    ...dataTableColumns,
-    {
-      title: '',
-      key: 'action',
-      render: (_, record) => (
-        <Dropdown
-          menu={{
-            items,
-            onClick: ({ key }) => {
-              switch (key) {
-                case 'read':
-                  handleRead(record);
-                  break;
-                case 'edit':
-                  handleEdit(record);
-                  break;
-
-                case 'delete':
-                  handleDelete(record);
-                  break;
-                case 'updatePassword':
-                  handleUpdatePassword(record);
-                  break;
-
-                default:
-                  break;
-              }
-              // else if (key === '2')handleCloseTask
-            },
-          }}
-          trigger={['click']}
-        >
-          <EllipsisOutlined
-            style={{ cursor: 'pointer', fontSize: '24px' }}
-            onClick={(e) => e.preventDefault()}
-          />
-        </Dropdown>
-      ),
-    },
-  ];
-
-  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
-
-  const { pagination, items: dataSource } = listResult;
-
+export default function DataTable({ config, extra = [], password = false }) {
+  const { entity, dataTableColumns, DATATABLE_TITLE } = config;
+  const t = useLanguage();
   const dispatch = useDispatch();
-
-  const handelDataTableLoad = useCallback((pagination) => {
-    const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
-    dispatch(crud.list({ entity, options }));
-  }, []);
-
-  const dispatcher = () => {
-    dispatch(crud.list({ entity }));
+  const { crudContextAction: actions } = useCrudContext();
+  const { result, isLoading, isSuccess } = useSelector(selectListItems);
+  const admin = useSelector(selectCurrentAdmin);
+  const allowed = roleActions(admin?.role);
+  const { pathname } = useLocation();
+  const Icon = matchNav(pathname)?.icon;
+  const [requested, setRequested] = useState(false);
+  const [hidden, setHidden] = useState(() => loadHidden(entity));
+  const pagination = result?.pagination || {};
+  const rows = result?.items || [];
+  useEffect(() => { setRequested(true); dispatch(crud.list({ entity, options: { page: 1, items: 10 } })); }, [entity, dispatch]);
+  const refresh = () => dispatch(crud.list({ entity, options: listOptions(pagination) }));
+  const select = (key, record) => {
+    if (key === 'delete') { dispatch(crud.currentAction({ actionType: 'delete', data: record })); actions.modal.open(); return; }
+    dispatch(crud.currentItem({ data: record }));
+    actions.collapsedBox.open(); actions.panel.open();
+    if (key === 'read') actions.readBox.open();
+    else {
+      dispatch(crud.currentAction({ actionType: 'update', data: record }));
+      if (key === 'updatePassword') actions.advancedBox.open(); else actions.editBox.open();
+    }
   };
-
-  useEffect(() => {
-    const controller = new AbortController();
-    dispatcher();
-    return () => {
-      controller.abort();
-    };
-  }, []);
-
-  const { expandedRowData, tableColumns, tableHeader } = useResponsiveTable(
-    dataTableColumns,
-    items
-  );
-
-  return (
-    <>
-      <div ref={tableHeader}>
-        <PageHeader
-          onBack={() => window.history.back()}
-          title={DATATABLE_TITLE}
-          ghost={false}
-          extra={[
-            <Button onClick={handelDataTableLoad} key={`${uniqueId()}`}>
-              {translate('refresh')}
-            </Button>,
-            <AddNewItem key={`${uniqueId()}`} config={config} />,
-          ]}
-          style={{
-            padding: '20px 0px',
-          }}
-        ></PageHeader>
-      </div>
-      <Table
-        columns={tableColumns}
-        rowKey={(item) => item._id}
-        dataSource={dataSource}
-        pagination={pagination}
-        loading={listIsLoading}
-        onChange={handelDataTableLoad}
-        expandable={
-          expandedRowData.length
-            ? {
-                expandedRowRender: (record) => (
-                  <Descriptions title="" bordered column={1}>
-                    {expandedRowData.map((item, index) => {
-                      return (
-                        <Descriptions.Item key={index} label={item.title}>
-                          {item.render?.(record[item.dataIndex])?.children
-                            ? item.render?.(record[item.dataIndex])?.children
-                            : item.render?.(record[item.dataIndex])
-                            ? item.render?.(record[item.dataIndex])
-                            : Array.isArray(item.dataIndex)
-                            ? record[item.dataIndex[0]]?.[item.dataIndex[1]]
-                            : record[item.dataIndex]}
-                        </Descriptions.Item>
-                      );
-                    })}
-                  </Descriptions>
-                ),
-              }
-            : null
-        }
-      />
-    </>
-  );
+  const menuItems = (record) => [
+    { key: 'read', label: t('show'), icon: <EyeOutlined /> },
+    ...(allowed.edit && config.edit !== false ? [{ key: 'edit', label: t('edit'), icon: <EditOutlined /> }] : []),
+    ...((password || extra.some((item) => item.key === 'updatePassword')) && allowed.password ? [{ key: 'updatePassword', label: t('Update Password'), icon: <LockOutlined /> }] : []),
+    ...(allowed.delete && config.delete !== false ? [{ type: 'divider' }, { key: 'delete', label: t('delete'), danger: true, disabled: record.isCoreSetting, icon: <DeleteOutlined /> }] : []),
+  ];
+  const columns = dataTableColumns.map((column, index) => ({ ...column, key: columnKey(column, index) }));
+  const visible = columns.filter((column, index) => index === 0 || !hidden.includes(column.key));
+  const changeColumns = (keys) => {
+    const next = columns.filter((column, index) => index > 0 && !keys.includes(column.key)).map((column) => column.key);
+    setHidden(next);
+    try { localStorage.setItem(`admin-columns-${entity}`, JSON.stringify(next)); } catch { /* Storage can be unavailable. */ }
+  };
+  return <>
+    <PageHeader title={DATATABLE_TITLE} subtitle={t('admin_workspace_caption')} icon={Icon ? <Icon /> : null}
+      extra={allowed.create && config.create !== false ? <Button type="primary" icon={<PlusOutlined />} onClick={() => { actions.collapsedBox.close(); actions.panel.open(); }}>{config.ADD_NEW_ENTITY}</Button> : null} />
+    <div className="admin-workspace">
+      <div className="admin-table-toolbar"><div className="admin-lookup"><SearchItem config={config} /></div>
+        <Space wrap><Typography.Text type="secondary" className="admin-list-meta">{t('total')}: {isSuccess ? pagination.total || 0 : '—'}</Typography.Text>
+          <Popover trigger="click" title={t('admin_visible_columns')} content={<Checkbox.Group value={visible.map((column) => column.key)} onChange={changeColumns}><div className="admin-column-options">{columns.map((column, index) => <Checkbox key={column.key} value={column.key} disabled={index === 0}>{column.title}</Checkbox>)}</div></Checkbox.Group>}>
+            <Button icon={<SettingOutlined />}>{t('admin_columns')}</Button>
+          </Popover>
+          <Button icon={<ReloadOutlined />} onClick={refresh} loading={isLoading}>{t('refresh')}</Button>
+        </Space></div>
+      {requested && !isLoading && !isSuccess && <Alert showIcon type="warning" message={t('load_failed')} action={<Button size="small" onClick={refresh}>{t('retry')}</Button>} style={{ marginBottom: 12 }} />}
+      <Table size="small" rowKey="_id" loading={isLoading} columns={[...visible, {
+        key: 'action', title: '', width: 48, fixed: 'right', align: 'center', render: (_, record) => <Dropdown trigger={['click']} menu={{ items: menuItems(record), onClick: ({ key }) => select(key, record) }}>
+          <Button type="text" size="small" icon={<EllipsisOutlined />} aria-label={`${t('action')}: ${record[config.entityDisplayLabels[0]] || ''}`} />
+        </Dropdown>,
+      }]} dataSource={rows} scroll={{ x: columns.length > 3 ? 900 : 480 }}
+        pagination={{ ...pagination, current: pagination.current || 1, pageSize: pagination.pageSize || 10, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100], showTotal: (total) => `${t('total')}: ${total}` }}
+        locale={{ emptyText: t('no_data') }} onChange={(next) => dispatch(crud.list({ entity, options: listOptions(next) }))} />
+    </div>
+  </>;
 }

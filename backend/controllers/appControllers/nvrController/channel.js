@@ -29,6 +29,7 @@ const channel = async (req, res) => {
       const response_info_channel = await digestAuth.request({
         headers: { Accept: 'application/json' },
         method: 'GET',
+        timeout: 15000,
         url: url_info_channel,
       });
       var json_info_channel = convert.xml2js(response_info_channel.data, {
@@ -39,6 +40,7 @@ const channel = async (req, res) => {
       const response_status_channel = await digestAuth.request({
         headers: { Accept: 'application/json' },
         method: 'GET',
+        timeout: 15000,
         url: url_status_channel,
       });
       var json_status_channel = convert.xml2js(response_status_channel.data, {
@@ -46,21 +48,22 @@ const channel = async (req, res) => {
         spaces: 4,
       }).InputProxyChannelStatusList.InputProxyChannelStatus;
 
+      const asArray = (value) => value == null ? [] : Array.isArray(value) ? value : [value];
       let info_channels = [];
 
-      json_info_channel.forEach((element) => {
+      asArray(json_info_channel).forEach((element) => {
         let object = {
           id: element.id?._text,
           name: element.name?._text,
           sourceInputPortDescriptor: {
-            proxyProtocol: element.sourceInputPortDescriptor.proxyProtocol?._text,
-            addressingFormatType: element.sourceInputPortDescriptor.addressingFormatType?._text,
-            ipAddress: element.sourceInputPortDescriptor.ipAddress?._text,
-            managePortNo: element.sourceInputPortDescriptor.managePortNo?._text,
-            srcInputPort: element.sourceInputPortDescriptor.srcInputPort?._text,
-            userName: element.sourceInputPortDescriptor.userName?._text,
-            streamType: element.sourceInputPortDescriptor.streamType?._text,
-            deviceID: element.sourceInputPortDescriptor.deviceID?._text,
+            proxyProtocol: element.sourceInputPortDescriptor?.proxyProtocol?._text,
+            addressingFormatType: element.sourceInputPortDescriptor?.addressingFormatType?._text,
+            ipAddress: element.sourceInputPortDescriptor?.ipAddress?._text,
+            managePortNo: element.sourceInputPortDescriptor?.managePortNo?._text,
+            srcInputPort: element.sourceInputPortDescriptor?.srcInputPort?._text,
+            userName: element.sourceInputPortDescriptor?.userName?._text,
+            streamType: element.sourceInputPortDescriptor?.streamType?._text,
+            deviceID: element.sourceInputPortDescriptor?.deviceID?._text,
           },
           certificateValidationEnabled: element.certificateValidationEnabled?._text,
           defaultAdminPortEnabled: element.defaultAdminPortEnabled?._text,
@@ -72,27 +75,27 @@ const channel = async (req, res) => {
 
       let status_channels = [];
 
-      json_status_channel.forEach((element) => {
+      asArray(json_status_channel).forEach((element) => {
         let object = {
           id: element.id?._text,
           sourceInputPortDescriptor: {
-            proxyProtocol: element.sourceInputPortDescriptor.proxyProtocol?._text,
-            addressingFormatType: element.sourceInputPortDescriptor.addressingFormatType?._text,
-            ipAddress: element.sourceInputPortDescriptor.ipAddress?._text,
-            managePortNo: element.sourceInputPortDescriptor.managePortNo?._text,
-            srcInputPort: element.sourceInputPortDescriptor.srcInputPort?._text,
-            userName: element.sourceInputPortDescriptor.userName?._text,
-            streamType: element.sourceInputPortDescriptor.streamType?._text,
-            deviceID: element.sourceInputPortDescriptor.deviceID?._text,
+            proxyProtocol: element.sourceInputPortDescriptor?.proxyProtocol?._text,
+            addressingFormatType: element.sourceInputPortDescriptor?.addressingFormatType?._text,
+            ipAddress: element.sourceInputPortDescriptor?.ipAddress?._text,
+            managePortNo: element.sourceInputPortDescriptor?.managePortNo?._text,
+            srcInputPort: element.sourceInputPortDescriptor?.srcInputPort?._text,
+            userName: element.sourceInputPortDescriptor?.userName?._text,
+            streamType: element.sourceInputPortDescriptor?.streamType?._text,
+            deviceID: element.sourceInputPortDescriptor?.deviceID?._text,
           },
           online: switchTrueFalse(element.online?._text),
           streamingProxyChannelIdList: {
             streamingProxyChannelId:
-              element.streamingProxyChannelIdList.streamingProxyChannelId?._text,
+              element.streamingProxyChannelIdList?.streamingProxyChannelId?._text,
           },
           relatedIOProxy: {
-            inputProxyPortIdList: element.relatedIOProxy.inputProxyPortIdList?._text,
-            outputProxyPortIdList: element.relatedIOProxy.outputProxyPortIdList?._text,
+            inputProxyPortIdList: element.relatedIOProxy?.inputProxyPortIdList?._text,
+            outputProxyPortIdList: element.relatedIOProxy?.outputProxyPortIdList?._text,
           },
           chanDetectResult: element.chanDetectResult?._text,
         };

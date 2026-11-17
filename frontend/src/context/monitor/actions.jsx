@@ -26,14 +26,6 @@ const contextActions = (dispatch) => {
         dispatch({ type: actionTypes.CLOSE_MODAL_PING, element: element });
       },
     },
-    modalCapacity: {
-      open: (element = null) => {
-        dispatch({ type: actionTypes.OPEN_MODAL_CAPACITY, element: element });
-      },
-      close: (element = null) => {
-        dispatch({ type: actionTypes.CLOSE_MODAL_CAPACITY, element: element });
-      },
-    },
     modalTableInfo: {
       open: (element = null) => {
         dispatch({ type: actionTypes.OPEN_MODAL_TABLE_INFO, element: element });
@@ -48,14 +40,6 @@ const contextActions = (dispatch) => {
       },
       close: (element = null) => {
         dispatch({ type: actionTypes.CLOSE_MODAL_SERVER_PROCESS, element: element });
-      },
-    },
-    modalCapacityMulti: {
-      open: (element = null) => {
-        dispatch({ type: actionTypes.OPEN_MODAL_CAPACITY_MULTI, element: element });
-      },
-      close: (element = null) => {
-        dispatch({ type: actionTypes.CLOSE_MODAL_CAPACITY_MULTI, element: element });
       },
     },
     readPanel: {

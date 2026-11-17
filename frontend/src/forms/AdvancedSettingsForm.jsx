@@ -2,7 +2,6 @@ import { Switch, Form, Input, Button, Space, Select, Row, Col } from 'antd';
 import { CloseOutlined, CheckOutlined, MinusCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { selectCurrentItem } from '@/redux/crud/selectors';
-import { useState } from 'react';
 
 import useLanguage from '@/locale/useLanguage';
 
@@ -136,12 +135,8 @@ export function SelectType() {
 export default function AdvancedSettingsForm({ isUpdateForm = false }) {
   const translate = useLanguage();
   const { result } = useSelector(selectCurrentItem);
-  const [type, setType] = useState(null);
-  const options = ['number', 'text', 'date'];
-
-  const handleChange = (value) => {
-    setType(value);
-  };
+  const form = Form.useFormInstance();
+  const type = Form.useWatch('settingType', form);
   return (
     <>
       <Form.Item
@@ -203,7 +198,6 @@ export default function AdvancedSettingsForm({ isUpdateForm = false }) {
       >
         <Select
           placeholder={translate('Select')}
-          onChange={handleChange}
           options={[
             {
               value: 'text',
@@ -261,7 +255,7 @@ export default function AdvancedSettingsForm({ isUpdateForm = false }) {
         initialValue={true}
       >
         <Switch
-          disabled={result ? result.isCoreSetting : false}
+          disabled={isUpdateForm && Boolean(result?.isCoreSetting)}
           checkedChildren={<CheckOutlined />}
           unCheckedChildren={<CloseOutlined />}
         />

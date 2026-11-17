@@ -7,18 +7,20 @@ const snmp = require('net-snmp');
 const tableView = async (req, res) => {
   try {
     const model = await Model.findOne({ _id: req.params.id, removed: false });
+    if (!model) return res.status(404).json({ success: false, result: null, message: 'Switch not found' });
 
     const target = model.ip4; // Replace with the IP address of your switch
     const oid = req.params.oid; // Replace with the IP address of your switch
     const community = model.read_community; // Replace with your SNMP community string
 
-    const session = snmp.createSession(target, community); // Create an SNMP session
+    const session = snmp.createSession(target, community, { timeout: 5000, retries: 1 });
 
     session.table(oid, function (error, table) {
+      session.close();
       let tableData = [];
       if (error) {
-        return res.status(200).json({
-          success: true,
+        return res.status(503).json({
+          success: false,
           result: null,
           message: 'SNMP GET Error',
           error: error,
@@ -31,7 +33,6 @@ const tableView = async (req, res) => {
         });
       }
       // Close the SNMP session
-      session.close();
       return res.status(200).json({
         success: true,
         result: tableData,

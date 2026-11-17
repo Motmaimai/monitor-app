@@ -13,7 +13,7 @@ import {
   DatabaseOutlined,
   DownloadOutlined,
 } from '@ant-design/icons';
-import { Excel } from 'antd-table-saveas-excel';
+import { exportHistoryPage } from '@/modules/DatabaseModule/tableHistoryExcel';
 
 const { Text } = Typography;
 
@@ -441,14 +441,7 @@ export default function TableInfoModal({ tableName }) {
       return element.key != 'hide' && element.key != 'action';
     });
 
-    const excel = new Excel();
-    excel
-      .addSheet(`${entity}`)
-      .addColumns(columnExcel)
-      .addDataSource(dataSource, {
-        str2Percent: true,
-      })
-      .saveAs(`${entity}.xlsx`);
+    exportHistoryPage(columnExcel, dataSource);
   };
 
   const handleOk = () => {

@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Nvr = mongoose.model('Nvr');
 const NvrChannelLog = mongoose.model('NvrChannelLog');
+const queries = require('@/utils/databaseQuery');
 
 const logSearch = async (req, res) => {
   try {
@@ -26,7 +27,7 @@ const logSearch = async (req, res) => {
     const end = new Date(endTime);
     
     // ... (Giữ nguyên phần kiểm tra isNaN của bạn)
-    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+    if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end) {
       return res.status(400).json({ 
         success: false, 
         message: 'Định dạng thời gian không hợp lệ.' 
@@ -43,21 +44,24 @@ const logSearch = async (req, res) => {
     };
 
     // Nếu người dùng truyền channelId hoặc channelIp thì thêm vào filter
-    if (channelId) query.channelId = channelId;
-    if (channelIp) query.channelIp = channelIp;
+    if (channelId) query.channelId = queries.text(channelId, 'channelId');
+    if (channelIp) query.channelIp = queries.text(channelIp, 'channelIp');
 
     // 3. Truy vấn từ MongoDB
-    const result = await NvrChannelLog.find(query)
-      .sort({ created: -1 })
-      .lean();
+    const paginated = req.query.page != null || req.query.items != null;
+    const opts = paginated ? queries.options(req.query, ['created']) : null;
+    const cursor = NvrChannelLog.find(query).select('nvrIp channelId channelName channelIp status created').sort({ created: -1, _id: -1 });
+    if (opts) cursor.skip(opts.skip).limit(opts.limit);
+    const [result, count] = await Promise.all([cursor.lean(), opts ? NvrChannelLog.countDocuments(query) : Promise.resolve(0)]);
 
     return res.status(200).json({ 
       success: true, 
-      result: result 
+      result: result,
+      ...(opts ? { pagination: queries.pagination(opts, count) } : {}),
     });
 
   } catch (error) {
-    return res.status(500).json({ success: false, message: error.message });
+    return res.status(error.status || 500).json({ success: false, message: error.status ? error.message : 'Unable to load NVR channel history' });
   }
 };
 

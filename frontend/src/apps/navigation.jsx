@@ -1,18 +1,15 @@
 import {
   DashboardOutlined,
+  BellOutlined,
   DeploymentUnitOutlined,
   DesktopOutlined,
   SlidersOutlined,
   WindowsOutlined,
   VideoCameraOutlined,
-  DatabaseOutlined,
   CloudServerOutlined,
   ThunderboltOutlined,
   ApartmentOutlined,
   ClusterOutlined,
-  TableOutlined,
-  HistoryOutlined,
-  InfoCircleOutlined,
   PictureOutlined,
   TeamOutlined,
   UserOutlined,
@@ -32,9 +29,11 @@ import rolesDef from '@/utils/rolesDef';
 //   create -> routeCreateOnly (admin, createOnly)
 //   admin  -> routeADmin      (admin)
 const ACCESS_BY_ROLE = {
-  [rolesDef.ADMIN]: ['read', 'create', 'admin'],
-  [rolesDef.CREATE_ONLY]: ['read', 'create'],
-  [rolesDef.READ_ONLY]: ['read'],
+  staff: ['alerts'],
+  staffAdmin: ['alerts', 'alert-admin'],
+  [rolesDef.ADMIN]: ['read', 'create', 'admin', 'alerts', 'alert-admin'],
+  [rolesDef.CREATE_ONLY]: ['read', 'create', 'alerts'],
+  [rolesDef.READ_ONLY]: ['read', 'alerts'],
 };
 
 export const NAV_GROUPS = [
@@ -43,6 +42,7 @@ export const NAV_GROUPS = [
     label: 'nav_overview',
     items: [
       { key: '/overview', label: 'nav_dashboard', icon: DashboardOutlined, access: 'read' },
+      { key: '/alerts', label: 'ac_title', icon: BellOutlined, access: 'alerts' },
       { key: '/infra-map', label: 'nav_infra_map', icon: DeploymentUnitOutlined, access: 'read' },
       { key: '/it-room', label: 'nav_it_room', icon: DesktopOutlined, access: 'read' },
       { key: '/it-system', label: 'nav_it_system', icon: SlidersOutlined, access: 'read' },
@@ -55,16 +55,7 @@ export const NAV_GROUPS = [
     key: 'group-infra',
     label: 'nav_infrastructure',
     items: [
-      {
-        key: 'server-group',
-        label: 'nav_servers',
-        icon: CloudServerOutlined,
-        access: 'create',
-        children: [
-          { key: '/server', label: 'nav_server_list', icon: UnorderedListOutlined, access: 'create' },
-          { key: '/server/process', label: 'nav_server_process', icon: BarChartOutlined, access: 'create' },
-        ],
-      },
+      { key: '/server', label: 'nav_servers', icon: CloudServerOutlined, access: 'create' },
       {
         key: 'ups-group',
         label: 'nav_ups',
@@ -81,22 +72,14 @@ export const NAV_GROUPS = [
     ],
   },
   {
-    key: 'group-database',
-    label: 'nav_database',
-    items: [
-      { key: '/table-history', label: 'table-history', icon: TableOutlined, access: 'create' },
-      { key: '/database-history', label: 'database-history', icon: HistoryOutlined, access: 'create' },
-      { key: '/database-info', label: 'database-info', icon: InfoCircleOutlined, access: 'create' },
-    ],
-  },
-  {
     key: 'group-admin',
     label: 'nav_administration',
     items: [
       { key: '/map', label: 'nav_floor_plans', icon: PictureOutlined, access: 'create' },
       { key: '/part', label: 'nav_departments', icon: TeamOutlined, access: 'create' },
       { key: '/admin', label: 'nav_users', icon: UserOutlined, access: 'admin' },
-      { key: '/alter', label: 'nav_alerts', icon: AlertOutlined, access: 'admin' },
+      { key: '/alter', label: 'ac_monitoring_targets', icon: AlertOutlined, access: 'admin' },
+      { key: '/alert-rules', label: 'ac_rules', icon: ControlOutlined, access: 'alert-admin' },
       { key: '/settings', label: 'nav_settings', icon: SettingOutlined, access: 'admin', exact: true },
       { key: '/settings/advanced', label: 'nav_advanced_settings', icon: ControlOutlined, access: 'admin' },
       { key: '/email', label: 'nav_email_templates', icon: MailOutlined, access: 'admin' },

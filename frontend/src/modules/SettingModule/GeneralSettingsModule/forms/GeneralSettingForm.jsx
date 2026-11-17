@@ -8,7 +8,7 @@ export default function GeneralSettingForm() {
   const translate = useLanguage();
   return (
     <>
-    <Card title="General Settings" extra={<SettingOutlined />}>
+    <Card size="small" title={translate('General Settings')} extra={<SettingOutlined />}>
         <Form.Item
           label={translate('Company Name')}
           name="company_name"
@@ -33,9 +33,9 @@ export default function GeneralSettingForm() {
             showSearch
             placeholder={translate('select language')}
             optionFilterProp="children"
-            filterOption={(input, option) => (option?.label ?? '').includes(input)}
+            filterOption={(input, option) => (option?.label ?? '').toLowerCase().includes(input.toLowerCase())}
             filterSort={(optionA, optionB) =>
-              (optionA?.label ?? '').toLowerCase().startsWith((optionB?.label ?? '').toLowerCase())
+              (optionA?.label ?? '').localeCompare(optionB?.label ?? '')
             }
           >
             {languages.map((language) => (

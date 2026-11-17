@@ -1,126 +1,31 @@
-import { useState, useEffect, useRef } from 'react';
-
-import useDebounce from '@/hooks/useDebounce';
-
+﻿import { useState } from 'react';
 import { Select, Empty } from 'antd';
-
 import { SearchOutlined } from '@ant-design/icons';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { crud } from '@/redux/crud/actions';
-
 import { useCrudContext } from '@/context/crud';
-import { selectSearchedItems } from '@/redux/crud/selectors';
-
-function SearchItemComponent({ config, onRerender }) {
-  let { entity, searchConfig } = config;
-
-  const { displayLabels, searchFields, outputValue = '_id' } = searchConfig;
-
-  const dispatch = useDispatch();
-  const { crudContextAction } = useCrudContext();
-  const { panel, collapsedBox, readBox } = crudContextAction;
-  const { result, isLoading, isSuccess } = useSelector(selectSearchedItems);
-
-  const [selectOptions, setOptions] = useState([]);
-  const [currentValue, setCurrentValue] = useState(undefined);
-
-  const isSearching = useRef(false);
-
-  const [searching, setSearching] = useState(false);
-
-  const [valToSearch, setValToSearch] = useState('');
-  const [debouncedValue, setDebouncedValue] = useState('');
-
-  const [, cancel] = useDebounce(
-    () => {
-      setDebouncedValue(valToSearch);
-    },
-    500,
-    [valToSearch]
-  );
-
-  const labels = (optionField) => {
-    return displayLabels.map((x) => optionField[x]).join(' ');
-  };
-
-  useEffect(() => {
-    if (debouncedValue != '') {
-      const options = {
-        q: debouncedValue,
-        fields: searchFields,
-      };
-      dispatch(crud.search({ entity, options }));
-    }
-    return () => {
-      cancel();
-    };
-  }, [debouncedValue]);
-
-  const onSearch = (searchText) => {
-    if (searchText && searchText != '') {
-      isSearching.current = true;
-      setSearching(true);
-      setOptions([]);
-      setCurrentValue(undefined);
-      setValToSearch(searchText);
-    }
-  };
-
-  const onSelect = (data) => {
-    const currentItem = result.find((item) => {
-      return item[outputValue] === data;
-    });
-
-    dispatch(crud.currentItem({ data: currentItem }));
-
-    panel.open();
-    collapsedBox.open();
-    readBox.open();
-    onRerender();
-  };
-  useEffect(() => {
-    if (isSearching.current) {
-      if (isSuccess) {
-        setOptions(result);
-      } else {
-        setSearching(false);
-        setCurrentValue(undefined);
-        setOptions([]);
-      }
-    }
-  }, [isSuccess, result]);
-
-  return (
-    <Select
-      loading={isLoading}
-      showSearch
-      allowClear
-      placeholder={<SearchOutlined style={{ float: 'right', padding: '8px 0' }} />}
-      defaultActiveFirstOption={false}
-      filterOption={false}
-      notFoundContent={searching ? '... Searching' : <Empty />}
-      value={currentValue}
-      onSearch={onSearch}
-      style={{ width: '100%' }}
-      onSelect={onSelect}
-    >
-      {selectOptions.map((optionField) => (
-        <Select.Option key={optionField[outputValue]} value={optionField[outputValue]}>
-          {labels(optionField)}
-        </Select.Option>
-      ))}
-    </Select>
-  );
-}
+import useLanguage from '@/locale/useLanguage';
+import useInfraResource from '@/components/infra/useInfraResource';
+import { useDebouncedValue } from '@/modules/DatabaseModule/useDatabaseResource';
 
 export default function SearchItem({ config }) {
-  const [state, setState] = useState([0]);
-
-  const onRerender = () => {
-    setState([state + 1]);
-  };
-
-  return state.map((comp) => (
-    <SearchItemComponent key={comp} config={config} onRerender={onRerender} />
-  ));
+  const t = useLanguage();
+  const dispatch = useDispatch();
+  const { crudContextAction: actions } = useCrudContext();
+  const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
+  const { displayLabels, searchFields, outputValue = '_id' } = config.searchConfig;
+  const params = new URLSearchParams({ q, fields: searchFields });
+  const resource = useInfraResource(`${config.entity}/search?${params}`, { enabled: Boolean(q) });
+  const rows = q && Array.isArray(resource.data) ? resource.data : [];
+  return <Select showSearch allowClear value={undefined} searchValue={search} filterOption={false}
+    placeholder={t('admin_search_record')} aria-label={t('search')} suffixIcon={<SearchOutlined />}
+    loading={Boolean(q) && resource.loading} style={{ width: '100%' }} onSearch={setSearch} onClear={() => setSearch('')}
+    notFoundContent={q && resource.loading ? t('loading') : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('no_data')} />}
+    options={rows.map((row) => ({ value: row[outputValue], label: displayLabels.map((field) => row[field]).filter(Boolean).join(' ') }))}
+    onSelect={(value) => {
+      const record = rows.find((row) => row[outputValue] === value);
+      if (!record) return;
+      dispatch(crud.currentItem({ data: record })); actions.collapsedBox.open(); actions.readBox.open(); actions.panel.open(); setSearch('');
+    }} />;
 }

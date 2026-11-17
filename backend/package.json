@@ -7,8 +7,9 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js --ignore public/",
-    "production": "NODE_ENV=production",
+    "dev": "node scripts/start.js development",
+    "production": "node scripts/start.js production",
+    "start:prod": "node scripts/start.js production",
     "setup": "node setup/setup.js",
     "reset": "node setup/reset.js"
   },

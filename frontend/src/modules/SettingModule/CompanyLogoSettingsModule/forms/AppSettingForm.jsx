@@ -13,7 +13,7 @@ export default function AppSettingForm() {
     if (!isLt2M) {
       message.error('Image must smaller than 5MB!');
     }
-    return false;
+    return isJpgOrPng && isLt2M ? false : Upload.LIST_IGNORE;
   };
   return (
     <>

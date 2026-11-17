@@ -33,6 +33,7 @@ const databaseInfoSchema = new mongoose.Schema({
 });
 
 databaseInfoSchema.index({ tableName: 1, removed: 1 }, { name: 'idx_database_info_table' });
+databaseInfoSchema.index({ removed: 1, updated: -1 }, { name: 'idx_database_info_updated' });
 
 databaseInfoSchema.plugin(require('mongoose-autopopulate'));
 module.exports = mongoose.model('DatabaseInfo', databaseInfoSchema);

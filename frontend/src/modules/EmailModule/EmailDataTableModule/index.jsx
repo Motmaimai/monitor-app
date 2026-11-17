@@ -1,10 +1,7 @@
-import { ErpLayout } from '@/layout';
-import ErpPanel from '@/modules/ErpPanelModule';
+﻿import CrudModule from '@/modules/CrudModule/CrudModule';
+import EmailForm from '../UpdateEmailModule/componenets/EmailForm';
+import EmailPreview from '@/components/administration/EmailPreview';
 
 export default function EmailDataTableModule({ config }) {
-  return (
-    <ErpLayout>
-      <ErpPanel config={config}></ErpPanel>
-    </ErpLayout>
-  );
+  return <CrudModule config={{ ...config, create: false, delete: false, renderRead: (record) => <EmailPreview record={record} /> }} updateForm={<EmailForm />} />;
 }

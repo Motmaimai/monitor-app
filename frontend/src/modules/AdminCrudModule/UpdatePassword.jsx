@@ -1,96 +1,26 @@
-import { useEffect } from 'react';
-
-import { useDispatch, useSelector } from 'react-redux';
-import { crud } from '@/redux/crud/actions';
-import { useCrudContext } from '@/context/crud';
+﻿import { useState } from 'react';
+import { Button, Form, Input, Space } from 'antd';
+import { useSelector } from 'react-redux';
 import { selectUpdatedItem } from '@/redux/crud/selectors';
-
-import { Button, Form, Input } from 'antd';
-
-import Loading from '@/components/Loading';
-import useOnFetch from '@/hooks/useOnFetch';
+import { useCrudContext } from '@/context/crud';
 import { request } from '@/request';
-
 import useLanguage from '@/locale/useLanguage';
 
-export default function UpdatePassword({ config }) {
-  const translate = useLanguage();
-  const dispatch = useDispatch();
+export default function UpdatePassword() {
+  const t = useLanguage();
   const { current } = useSelector(selectUpdatedItem);
-
-  const { state, crudContextAction } = useCrudContext();
-
+  const { crudContextAction: actions } = useCrudContext();
   const [form] = Form.useForm();
-
-  const { onFetch, result, isLoading, isSuccess } = useOnFetch();
-
-  const handelSubmit = (fieldsValue) => {
-    const entity = 'admin/password-update/' + current._id;
-    const updateFn = () => {
-      return request.patch({ entity, jsonData: fieldsValue });
-    };
-    onFetch(updateFn);
-  };
-
-  /////
-
-  const { readBox } = crudContextAction;
-
-  const showCurrentRecord = () => {
-    readBox.open();
-  };
-  
-  useEffect(() => {
-    if (isSuccess) {
-      form.resetFields();
-      dispatch(crud.resetAction({ actionType: 'update' }));
-    }
-  }, [isSuccess]);
-
-  const { isAdvancedBoxOpen } = state;
-
-  const show = isAdvancedBoxOpen
-    ? { display: 'block', opacity: 1 }
-    : { display: 'none', opacity: 0 };
-
-  return (
-    <div style={show}>
-      <Loading isLoading={isLoading}>
-        <h3>{translate('Update Password')}</h3>
-        <div className="space10"></div>
-        <Form form={form} layout="vertical" onFinish={handelSubmit}>
-          <Form.Item
-            label={translate('New Password')}
-            name="password"
-            rules={[
-              {
-                required: true,
-                len: 8,
-              },
-            ]}
-          >
-            <Input.Password autoComplete="new-password" />
-          </Form.Item>
-          <Form.Item
-            style={{
-              display: 'inline-block',
-              paddingRight: '5px',
-            }}
-          >
-            <Button type="primary" htmlType="submit">
-              {translate('Save')}
-            </Button>
-          </Form.Item>
-          <Form.Item
-            style={{
-              display: 'inline-block',
-              paddingLeft: '5px',
-            }}
-          >
-            <Button onClick={showCurrentRecord}>{translate('Cancel')}</Button>
-          </Form.Item>
-        </Form>
-      </Loading>
-    </div>
-  );
+  const [saving, setSaving] = useState(false);
+  return <Form form={form} layout="vertical" onFinish={async (values) => {
+    if (!current?._id) return;
+    setSaving(true);
+    try {
+      const response = await request.patch({ entity: `admin/password-update/${current._id}`, jsonData: values });
+      if (response?.success) { form.resetFields(); actions.readBox.open(); }
+    } finally { setSaving(false); }
+  }}>
+    <Form.Item label={t('New Password')} name="password" rules={[{ required: true, len: 8 }]}><Input.Password autoComplete="new-password" /></Form.Item>
+    <Form.Item className="admin-form-actions"><Space><Button type="primary" htmlType="submit" loading={saving}>{t('save')}</Button><Button disabled={saving} onClick={() => actions.readBox.open()}>{t('cancel')}</Button></Space></Form.Item>
+  </Form>;
 }

@@ -1,15 +1,12 @@
-import React from 'react';
 
 import useLanguage from '@/locale/useLanguage';
 import CrudModule from '@/modules/CrudModule/CrudModule';
 import AlertForm from '@/forms/AlertForm';
-import { Switch, Tag } from 'antd';
-import { monitor } from '@/redux/monitor/actions';
-import { useDispatch } from 'react-redux';
+import { Tag } from 'antd';
+import RecordToggle from '@/components/administration/RecordToggle';
 
 export default function Alert() {
   const translate = useLanguage();
-  const dispatch = useDispatch();
   const entity = 'device';
   const searchConfig = {
     displayLabels: ['ip4'],
@@ -35,6 +32,7 @@ export default function Alert() {
       title: translate('status'),
       dataIndex: 'status',
       render: (text) => {
+        if (typeof text !== 'boolean') return <Tag>{translate('status_unknown')}</Tag>;
         return text ? (
           <Tag color="green">{translate('is_alive')}</Tag>
         ) : (
@@ -48,12 +46,7 @@ export default function Alert() {
       key: 'hide',
       render: (_, record) => {
         return (
-          <Switch
-            defaultChecked={record.isAlert}
-            onChange={(checked) => {
-              dispatch(monitor.update({ entity, id: record._id, jsonData: { isAlert: checked } }));
-            }}
-          />
+          <RecordToggle entity={entity} record={record} field="isAlert" />
         );
       },
     },

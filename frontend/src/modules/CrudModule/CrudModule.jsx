@@ -1,133 +1,53 @@
-import { useLayoutEffect, useEffect, useState } from 'react';
-import { Row, Col, Button } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-
+﻿import { useLayoutEffect } from 'react';
+import { Button, Space, Typography } from 'antd';
+import { EditOutlined, DeleteOutlined, LockOutlined } from '@ant-design/icons';
+import { useDispatch, useSelector } from 'react-redux';
+import { useCrudContext } from '@/context/crud';
+import { selectCurrentItem } from '@/redux/crud/selectors';
+import { crud } from '@/redux/crud/actions';
+import { CrudLayout } from '@/layout';
 import CreateForm from '@/components/CreateForm';
 import UpdateForm from '@/components/UpdateForm';
 import DeleteModal from '@/components/DeleteModal';
 import ReadItem from '@/components/ReadItem';
-import SearchItem from '@/components/SearchItem';
 import DataTable from '@/components/DataTable/DataTable';
-
-import { useDispatch, useSelector } from 'react-redux';
-
-import { selectCurrentItem } from '@/redux/crud/selectors';
+import UpdatePassword from '@/modules/AdminCrudModule/UpdatePassword';
 import useLanguage from '@/locale/useLanguage';
-import { crud } from '@/redux/crud/actions';
-import { useCrudContext } from '@/context/crud';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+import { roleActions } from '@/components/administration/tableHelpers';
 
-import { CrudLayout } from '@/layout';
-
-function SidePanelTopContent({ config, formElements, withUpload }) {
-  const translate = useLanguage();
-  const { crudContextAction, state } = useCrudContext();
-  const { entityDisplayLabels } = config;
-  const { modal, editBox } = crudContextAction;
-
-  const { isReadBoxOpen, isEditBoxOpen } = state;
-  const { result: currentItem } = useSelector(selectCurrentItem);
+function RecordPanel({ config, formElements, withUpload, password }) {
+  const t = useLanguage();
   const dispatch = useDispatch();
-
-  const [labels, setLabels] = useState('');
-  useEffect(() => {
-    if (currentItem) {
-      const currentlabels = entityDisplayLabels.map((x) => currentItem[x]).join(' ');
-
-      setLabels(currentlabels);
-    }
-  }, [currentItem]);
-
-  const removeItem = () => {
-    dispatch(crud.currentAction({ actionType: 'delete', data: currentItem }));
-    modal.open();
+  const { state, crudContextAction: actions } = useCrudContext();
+  const { result: record } = useSelector(selectCurrentItem);
+  const admin = useSelector(selectCurrentAdmin);
+  const allowed = roleActions(admin?.role);
+  if (!record) return null;
+  const selectAction = (action) => {
+    dispatch(crud.currentAction({ actionType: action === 'delete' ? 'delete' : 'update', data: record }));
+    if (action === 'delete') actions.modal.open();
+    else if (action === 'password') actions.advancedBox.open();
+    else actions.editBox.open();
   };
-  const editItem = () => {
-    dispatch(crud.currentAction({ actionType: 'update', data: currentItem }));
-    editBox.open();
-  };
-
-  const show = isReadBoxOpen || isEditBoxOpen ? { opacity: 1 } : { opacity: 0 };
-  return (
-    <>
-      <Row style={show}>
-        <Col span={13}>
-          <p style={{ marginBottom: '10px' }}>{labels}</p>
-        </Col>
-        <Col span={11}>
-          <Button
-            onClick={removeItem}
-            type="text"
-            icon={<DeleteOutlined />}
-            size="small"
-            style={{ float: 'right', marginLeft: '5px' }}
-          >
-            {translate('remove')}
-          </Button>
-          <Button
-            onClick={editItem}
-            type="text"
-            icon={<EditOutlined />}
-            size="small"
-            style={{ float: 'right', marginLeft: '0px' }}
-          >
-            {translate('edit')}
-          </Button>
-        </Col>
-
-        <Col span={24}>
-          <div className="line"></div>
-        </Col>
-        <div className="space10"></div>
-      </Row>
-      <ReadItem config={config} />
-      <UpdateForm config={config} formElements={formElements} withUpload={withUpload} />
-    </>
-  );
+  return <>
+    <div className="admin-record-actions"><Typography.Text strong>{config.entityDisplayLabels.map((key) => record[key]).filter(Boolean).join(' ')}</Typography.Text>
+      <Space wrap>{allowed.edit && config.edit !== false && <Button size="small" icon={<EditOutlined />} onClick={() => selectAction('edit')}>{t('edit')}</Button>}
+        {allowed.password && password && <Button size="small" icon={<LockOutlined />} onClick={() => selectAction('password')}>{t('Update Password')}</Button>}
+        {allowed.delete && config.delete !== false && <Button size="small" danger icon={<DeleteOutlined />} disabled={record.isCoreSetting} onClick={() => selectAction('delete')}>{t('delete')}</Button>}
+      </Space></div>
+    {state.isReadBoxOpen && <ReadItem config={config} />}
+    {state.isEditBoxOpen && <UpdateForm config={config} formElements={formElements} withUpload={withUpload} />}
+    {password && state.isAdvancedBoxOpen && <UpdatePassword config={config} />}
+  </>;
 }
-
-function FixHeaderPanel({ config }) {
-  const { crudContextAction } = useCrudContext();
-
-  const { collapsedBox } = crudContextAction;
-
-  const addNewItem = () => {
-    collapsedBox.close();
-  };
-
-  return (
-    <Row gutter={8}>
-      <Col className="gutter-row" span={21}>
-        <SearchItem config={config} />
-      </Col>
-      <Col className="gutter-row" span={3}>
-        <Button onClick={addNewItem} block={true} icon={<PlusOutlined />}></Button>
-      </Col>
-    </Row>
-  );
-}
-
-function CrudModule({ config, createForm, updateForm, withUpload = false }) {
+export default function CrudModule({ config, createForm, updateForm, withUpload = false, password = false }) {
   const dispatch = useDispatch();
-
-  useLayoutEffect(() => {
-    dispatch(crud.resetState());
-  }, []);
-
-  return (
-    <CrudLayout
-      config={config}
-      fixHeaderPanel={<FixHeaderPanel config={config} />}
-      sidePanelBottomContent={
-        <CreateForm config={config} formElements={createForm} withUpload={withUpload} />
-      }
-      sidePanelTopContent={
-        <SidePanelTopContent config={config} formElements={updateForm} withUpload={withUpload} />
-      }
-    >
-      <DataTable config={config} />
-      <DeleteModal config={config} />
-    </CrudLayout>
-  );
+  useLayoutEffect(() => { dispatch(crud.resetState()); }, [dispatch, config.entity]);
+  return <CrudLayout config={config}
+    sidePanelBottomContent={config.create !== false ? <CreateForm config={config} formElements={createForm} withUpload={withUpload} /> : null}
+    sidePanelTopContent={<RecordPanel config={config} formElements={updateForm} withUpload={withUpload} password={password} />}>
+    <DataTable key={config.entity} config={config} password={password} />
+    {config.delete !== false && <DeleteModal config={config} />}
+  </CrudLayout>;
 }
-
-export default CrudModule;

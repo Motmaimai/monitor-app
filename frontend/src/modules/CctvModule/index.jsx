@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Card, Col, Row, Select, Tag } from 'antd';
+import { useEffect, useMemo, useState } from 'react';
+import { Col, Row } from 'antd';
 import { useDispatch, useSelector } from 'react-redux';
 import { DashboardLayout } from '@/layout';
 import { monitor } from '@/redux/monitor/actions';
 import { selectListAllItem } from '@/redux/monitor/selectors';
 import { useMonitorContext } from '@/context/monitor';
-import NvrInfo from '@/components/NvrInfo';
+import { NvrDetailModal } from './components/NvrDetailModal';
 
 import { KpiStrip } from './components/KpiStrip';
 import { NvrHealthGrid } from './components/NvrHealthGrid';
@@ -22,27 +22,13 @@ export default function CctvModule() {
   const { result: servers } = useSelector(selectListAllItem);
 
   const { offlineState, logs, history, summary, lastUpdated, error } = useCctvData(isAuto);
-  const [selectedIp, setSelectedIp] = useState(null);
+  const [selectedNvr, setSelectedNvr] = useState(null);
+  const selectedIp = selectedNvr?.ip4;
 
   // Danh sách NVR (kèm ping) – lấy 1 lần qua redux như cũ
   useEffect(() => {
     dispatch(monitor.cctvList({ entity: 'nvr' }));
   }, [dispatch]);
-
-  // Mặc định chọn NVR đang có vấn đề, nếu không thì NVR đầu tiên
-  useEffect(() => {
-    if (selectedIp || !servers?.length) return;
-    const withIssue = servers.find(
-      (s) => s.ping?.alive === false || summary.nvrs.some((n) => n.ip === s.ip4 && n.offline > 0),
-    );
-    setSelectedIp((withIssue || servers[0]).ip4);
-  }, [servers, summary.nvrs, selectedIp]);
-
-  const selectedServer = useMemo(
-    () => (servers || []).find((s) => s.ip4 === selectedIp) || null,
-    [servers, selectedIp],
-  );
-  const selectedNvrStats = summary.nvrs.find((n) => n.ip === selectedIp);
 
   const activeChannelKeys = useMemo(
     () => new Set(offlineState.map((s) => `${s.nvrIp}#${s.channelId}`)),
@@ -52,8 +38,8 @@ export default function CctvModule() {
   const selectNvr = (ipOrServer) => {
     const ip = typeof ipOrServer === 'string' ? ipOrServer : ipOrServer?.ip4;
     if (!ip) return;
-    setSelectedIp(ip);
-    document.getElementById('nvr-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setSelectedNvr((servers || []).find((server) => server.ip4 === ip) ||
+      (typeof ipOrServer === 'object' ? ipOrServer : { ip4: ip, title: summary.nvrNameByIp[ip] || ip }));
   };
 
   return (
@@ -104,45 +90,13 @@ export default function CctvModule() {
           </Col>
         </Row>
 
-        {/* 4. Chi tiết NVR đã chọn */}
-        <div id="nvr-detail">
-          <Card
-            title={
-              selectedServer ? (
-                <span>
-                  Chi tiết: {selectedServer.title}{' '}
-                  <span className="kpi-sub">({selectedServer.ip4})</span>{' '}
-                  {selectedServer.ping?.alive === false ? (
-                    <Tag color="red">Mất kết nối</Tag>
-                  ) : selectedNvrStats?.offline ? (
-                    <Tag color="red">{selectedNvrStats.offline} kênh offline</Tag>
-                  ) : (
-                    <Tag color="green">Hoạt động tốt</Tag>
-                  )}
-                </span>
-              ) : (
-                'Chi tiết NVR'
-              )
-            }
-            extra={
-              <Select
-                showSearch
-                style={{ width: 260 }}
-                placeholder="Chọn NVR"
-                value={selectedIp}
-                onChange={setSelectedIp}
-                optionFilterProp="label"
-                options={(servers || []).map((s) => ({ value: s.ip4, label: `${s.title} — ${s.ip4}` }))}
-              />
-            }
-          >
-            {selectedServer ? (
-              <NvrInfo key={selectedServer.ip4} ip4={selectedServer.ip4} />
-            ) : (
-              <span className="kpi-sub">Chọn một NVR ở lưới phía trên để xem danh sách kênh</span>
-            )}
-          </Card>
-        </div>
+        {selectedNvr && (
+          <NvrDetailModal
+            key={selectedIp}
+            server={selectedNvr}
+            onClose={() => setSelectedNvr(null)}
+          />
+        )}
       </div>
     </DashboardLayout>
   );

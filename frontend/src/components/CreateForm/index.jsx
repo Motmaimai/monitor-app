@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { crud } from '@/redux/crud/actions';
@@ -15,13 +15,15 @@ export default function CreateForm({ config, formElements, withUpload = false })
   const dispatch = useDispatch();
   const { isLoading, isSuccess } = useSelector(selectCreatedItem);
   const { crudContextAction } = useCrudContext();
-  const { panel, collapsedBox, readBox } = crudContextAction;
+  const { panel } = crudContextAction;
+  const actions = useRef(crudContextAction);
+  actions.current = crudContextAction;
   const [form] = Form.useForm();
   const translate = useLanguage();
   const onSubmit = (fieldsValue) => {
     // Manually trim values before submission
 
-    if (fieldsValue.file && withUpload) {
+    if (fieldsValue.file?.length && withUpload) {
       fieldsValue.file = fieldsValue.file[0].originFileObj;
     }
 
@@ -35,23 +37,24 @@ export default function CreateForm({ config, formElements, withUpload = false })
 
   useEffect(() => {
     if (isSuccess) {
-      readBox.open();
-      collapsedBox.open();
-      panel.open();
+      actions.current.readBox.open();
+      actions.current.collapsedBox.open();
+      actions.current.panel.open();
       form.resetFields();
       dispatch(crud.resetAction({ actionType: 'create' }));
       dispatch(crud.list({ entity }));
     }
-  }, [isSuccess]);
+  }, [isSuccess, dispatch, entity, form]);
 
   return (
     <Loading isLoading={isLoading}>
       <Form form={form} layout="vertical" onFinish={onSubmit}>
         {formElements}
-        <Form.Item>
-          <Button type="primary" htmlType="submit">
+        <Form.Item className="admin-form-actions">
+          <Button type="primary" htmlType="submit" loading={isLoading}>
             {translate('Submit')}
           </Button>
+          <Button style={{ marginInlineStart: 8 }} disabled={isLoading} onClick={() => panel.close()}>{translate('cancel')}</Button>
         </Form.Item>
       </Form>
     </Loading>

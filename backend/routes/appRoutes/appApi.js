@@ -18,6 +18,8 @@ const upsHistoryController = require('@/controllers/appControllers/upsHistoryCon
 const upsNotificationController = require('@/controllers/appControllers/upsNotificationController');
 const serverController = require('@/controllers/appControllers/serverController');
 const serverProcessController = require('@/controllers/appControllers/serverProcessController');
+router.get('/server-process/resource-history', hasPermission('read'), catchErrors(serverProcessController.resourceHistory));
+router.get('/server-process/telemetry/:ip4', hasPermission('read'), catchErrors(serverProcessController.telemetry));
 const nvrController = require('@/controllers/appControllers/nvrController');
 const hubController = require('@/controllers/appControllers/hubController');
 const partController = require('@/controllers/appControllers/partController');
@@ -28,6 +30,7 @@ const alertController = require('@/controllers/appControllers/alertController');
 const infraController = require('@/controllers/appControllers/infraController');
 const tableHistoryController = require('@/controllers/appControllers/tableHistoryController');
 const databaseHistoryController = require('@/controllers/appControllers/databaseHistoryController');
+const incidentController = require('@/controllers/appControllers/incidentController');
 const databaseInfoController = require('@/controllers/appControllers/databaseInfoController');
 // //_________________________________ API for employees_____________________
 router
@@ -230,6 +233,7 @@ router
 router
   .route('/ups-history/listAll')
   .get(hasPermission('read'), catchErrors(upsHistoryController.listAll));
+router.route('/ups-history/trend').get(hasPermission('read'), catchErrors(upsHistoryController.trend));
 
 // //_________________________________ API for server _____________________
 router.route('/server/create').post(hasPermission('create'), catchErrors(serverController.create));
@@ -458,12 +462,6 @@ router
   .route('/table-history/listAll')
   .get(hasPermission('read'), catchErrors(tableHistoryController.listAll));
 router
-  .route('/table-history/capacity-check')
-  .post(hasPermission('read'), catchErrors(tableHistoryController.checkCapacity));
-router
-  .route('/table-history/capacity-check-multi')
-  .post(hasPermission('read'), catchErrors(tableHistoryController.checkCapacityMulti));
-router
   .route('/table-history/top-table-change')
   .get(hasPermission('read'), catchErrors(tableHistoryController.topTableChange));
 router
@@ -495,6 +493,8 @@ router
   .route('/database-history/findIp/:ip4')
   .get(hasPermission('read'), catchErrors(databaseHistoryController.findIp));
 // //_________________________________ API for database info _____________________
+router.route('/database-info/overview').get(hasPermission('read'), catchErrors(databaseInfoController.overview));
+router.route('/database-info/sources').get(hasPermission('read'), catchErrors(databaseInfoController.sources));
 router
   .route('/database-info/create')
   .post(hasPermission('create'), catchErrors(databaseInfoController.create));
@@ -520,5 +520,24 @@ router
 router
   .route('/common/pingIp/:ip4')
   .get(hasPermission('read'), catchErrors(commonController.pingIp));
+
+// //_________________________________ API for monitoring _____________________
+
+router.get('/monitoring/incidents', hasPermission('read'), incidentController.list);
+router.get('/monitoring/summary', hasPermission('read'), incidentController.summary);
+router.get('/monitoring/notifications', hasPermission('read'), incidentController.notifications);
+router.get('/monitoring/rules', hasPermission('read'), incidentController.rules);
+router.patch('/monitoring/rules/:id', (req, res, next) => {
+  if (['admin', 'staffAdmin'].includes(req.admin.role)) return next();
+  return res.status(403).json({ success: false, message: 'Administrator permission required' });
+}, incidentController.updateRule);
+router.get('/monitoring/technicians', hasPermission('update'), incidentController.technicians);
+router.get('/monitoring/departments', hasPermission('read'), incidentController.departments);
+router.post('/monitoring/receipts', hasPermission('read'), incidentController.receipts);
+router.post('/monitoring/read-all', hasPermission('read'), incidentController.readAll);
+router.post('/monitoring/acknowledge', hasPermission('update'), incidentController.bulkAcknowledge);
+router.get('/monitoring/incidents/:id', hasPermission('read'), incidentController.detail);
+router.get('/monitoring/incidents/:id/timeline', hasPermission('read'), incidentController.timeline);
+router.post('/monitoring/incidents/:id/actions', hasPermission('update'), incidentController.action);
 
 module.exports = router;

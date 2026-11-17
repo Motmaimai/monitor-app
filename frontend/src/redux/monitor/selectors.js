@@ -6,10 +6,6 @@ export const selectCurrentItem = createSelector([selectMonitor], (monitor) => mo
 
 export const selectListAllItem = createSelector([selectMonitor], (monitor) => monitor.listAll);
 
-export const selectListCapacityItem = createSelector(
-  [selectMonitor],
-  (monitor) => monitor.listCapacity
-);
 
 export const selectListItems = createSelector([selectMonitor], (monitor) => monitor.list);
 export const selectItemById = (itemId) =>

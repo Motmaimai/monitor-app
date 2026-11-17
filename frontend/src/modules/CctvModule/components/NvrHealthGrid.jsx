@@ -75,8 +75,15 @@ export function NvrHealthGrid({ servers, nvrs, selectedIp, onSelect }) {
                 className={`nvr-tile ${n.level} ${selectedIp === n.ip ? 'selected' : ''}`}
                 onClick={() => onSelect?.(n.server || { ip4: n.ip, title: n.name })}
                 role="button"
+                aria-label={`Xem chi tiết ${n.name || n.ip}`}
+                aria-haspopup="dialog"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && onSelect?.(n.server || { ip4: n.ip, title: n.name })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelect?.(n.server || { ip4: n.ip, title: n.name });
+                  }
+                }}
               >
                 <div className="nvr-tile-head">
                   <span className="nvr-tile-name" title={n.name}>{n.name}</span>

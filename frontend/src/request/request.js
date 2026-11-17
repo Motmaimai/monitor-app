@@ -90,7 +90,7 @@ const request = {
     }
   },
 
-  delete: async ({ entity, id, options = {} }) => {
+  delete: async ({ entity, id }) => {
     try {
       const response = await axios.delete(entity + '/delete/' + id);
       successHandler(response, {
@@ -178,31 +178,7 @@ const request = {
       return errorHandler(error);
     }
   },
-  capacityCheck: async ({ entity, jsonData }) => {
-    try {
-      const response = await axios.post(entity + '/capacity-check', jsonData);
-      successHandler(response, {
-        notifyOnSuccess: true,
-        notifyOnFailed: true,
-      });
-      return response.data;
-    } catch (error) {
-      return errorHandler(error);
-    }
-  },
-  capacityCheckMulti: async ({ entity, jsonData }) => {
-    try {
-      const response = await axios.post(entity + '/capacity-check-multi', jsonData);
-      successHandler(response, {
-        notifyOnSuccess: true,
-        notifyOnFailed: true,
-      });
-      return response.data;
-    } catch (error) {
-      return errorHandler(error);
-    }
-  },
-  post: async ({ entity, jsonData, options = {} }) => {
+  post: async ({ entity, jsonData }) => {
     try {
       const response = await axios.post(entity, jsonData);
 
@@ -260,7 +236,7 @@ const request = {
     return source;
   },
 
-  summary: async ({ entity, options = {} }) => {
+  summary: async ({ entity }) => {
     try {
       const response = await axios.get(entity + '/summary');
 

@@ -1,9 +1,7 @@
-import React from 'react';
 
 import useLanguage from '@/locale/useLanguage';
 
-import { Switch } from 'antd';
-import { CloseOutlined, CheckOutlined } from '@ant-design/icons';
+import { Tag } from 'antd';
 import CrudModule from '@/modules/CrudModule/CrudModule';
 import AdvancedSettingsForm from '@/forms/AdvancedSettingsForm';
 
@@ -11,12 +9,12 @@ export default function AdvancedSettings() {
   const translate = useLanguage();
   const entity = 'setting';
   const searchConfig = {
-    displayLabels: ['name'],
-    searchFields: 'name',
+    displayLabels: ['settingKey'],
+    searchFields: 'settingKey',
     outputValue: '_id',
   };
 
-  const entityDisplayLabels = ['name'];
+  const entityDisplayLabels = ['settingKey'];
 
   const readColumns = [
     {
@@ -44,31 +42,18 @@ export default function AdvancedSettings() {
     {
       title: translate('Value'),
       dataIndex: 'settingValue',
-      render: (text, row) => {
-        return `${text}`;
+      ellipsis: true,
+      render: (text) => {
+        return typeof text === 'object' && text !== null ? JSON.stringify(text) : String(text ?? '—');
       },
     },
     {
       title: translate('enabled'),
       dataIndex: 'enabled',
       key: 'enabled',
-      onCell: (record, rowIndex) => {
-        return {
-          props: {
-            style: {
-              width: '60px',
-            },
-          },
-        };
-      },
       render: (_, record) => {
         return (
-          <Switch
-            disabled={record.isCoreSetting}
-            checked={record.enabled}
-            checkedChildren={<CheckOutlined />}
-            unCheckedChildren={<CloseOutlined />}
-          />
+          <Tag color={record.enabled ? 'success' : 'default'}>{translate(record.enabled ? 'yes' : 'no')}</Tag>
         );
       },
     },
@@ -86,6 +71,7 @@ export default function AdvancedSettings() {
 
   const configPage = {
     entity,
+    delete: false,
     ...Labels,
   };
   const config = {

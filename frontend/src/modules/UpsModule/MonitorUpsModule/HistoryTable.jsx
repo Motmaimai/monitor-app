@@ -1,303 +1,57 @@
-import { Button, Card, Col, DatePicker, Form, Row, Table } from 'antd';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import useLanguage from '@/locale/useLanguage';
-import { generate as uniqueId } from 'shortid';
-import './style.css';
-import { request } from '@/request';
-import {
-  formatDatetime,
-  stringConnect,
-  stringToGauge,
-  stringToNumber,
-  switchReason,
-  timeToMinutes,
-} from '@/utils/helpers';
+﻿import { useMemo, useState } from 'react';
+import { Button, Card, DatePicker, Segmented, Select, Space, Table } from 'antd';
+import { DownloadOutlined } from '@ant-design/icons';
 import { Excel } from 'antd-table-saveas-excel';
-import ChartLine from '@/modules/ChartModule/Line';
-import { ProTable } from '@ant-design/pro-components';
-import { selectHistoryItems } from '@/redux/monitor/selectors';
-import { useDispatch, useSelector } from 'react-redux';
-import { monitor } from '@/redux/monitor/actions';
+import useLanguage from '@/locale/useLanguage';
+import { useMonitorContext } from '@/context/monitor';
+import { formatDatetime } from '@/utils/helpers';
+import useInfraResource from '@/components/infra/useInfraResource';
+import { DetailToolbar, ResourceError } from '@/components/infra/DetailPrimitives';
+import { metricText, numeric } from '@/components/infra/detailData';
+import { trendPoints } from '@/components/infra/trendData';
+import TelemetryChart from '@/components/infra/TelemetryChart';
 
-export default function HistoryTable({ selectedItem }) {
-  const translate = useLanguage();
-  const entity = 'ups-history';
-  const {
-    result: listResult,
-    isLoading: listIsLoading,
-    isSuccess,
-  } = useSelector(selectHistoryItems);
-  const { pagination, items: dataSource } = listResult;
-  const [options, setOptions] = useState({});
-  const [chartData, setChartData] = useState([]);
-
-  const dispatch = useDispatch();
-
-  const columns = [
-    {
-      title: translate('ip4'),
-      dataIndex: 'ip4',
-      key: 'ip4',
-    },
-    {
-      title: translate('battery'),
-      children: [
-        {
-          title: translate('capacity'),
-          dataIndex: ['battery', 'capacity'],
-          key: ['battery', 'capacity'],
-          render: (text) => {
-            return `${stringToGauge(text, '%')}`;
-          },
-        },
-        {
-          title: translate('temperature'),
-          dataIndex: ['battery', 'temperature'],
-          key: ['battery', 'temperature'],
-          render: (text) => {
-            return `${stringToGauge(text, '°C')}`;
-          },
-        },
-        {
-          title: translate('runtime'),
-          dataIndex: ['battery', 'runtime'],
-          key: ['battery', 'runtime'],
-          render: (text) => {
-            return `${timeToMinutes(text)}`;
-          },
-        },
-        {
-          title: translate('replace'),
-          dataIndex: ['battery', 'replace'],
-          key: ['battery', 'replace'],
-          render: (text) => {
-            return text == 1 ? 'OK' : 'Need replacement';
-          },
-        },
-      ],
-    },
-    {
-      title: translate('input'),
-      children: [
-        {
-          title: translate('voltage'),
-          dataIndex: ['input', 'voltage'],
-          key: ['input', 'voltage'],
-          render: (text) => {
-            return stringConnect(text, 'VAC');
-          },
-        },
-        {
-          title: translate('frequency'),
-          dataIndex: ['input', 'frequency'],
-          key: ['input', 'frequency'],
-          render: (text) => {
-            return stringConnect(text, 'Hz');
-          },
-        },
-        {
-          title: translate('reason'),
-          dataIndex: ['input', 'reason'],
-          key: ['input', 'reason'],
-          render: (text) => {
-            return switchReason(text.toString());
-          },
-        },
-      ],
-    },
-    {
-      title: translate('output'),
-      children: [
-        {
-          title: translate('voltage'),
-          dataIndex: ['output', 'voltage'],
-          key: ['output', 'voltage'],
-          render: (text) => {
-            return stringConnect(text, 'VAC');
-          },
-        },
-        {
-          title: translate('frequency'),
-          dataIndex: ['output', 'frequency'],
-          key: ['output', 'frequency'],
-          render: (text) => {
-            return stringConnect(text, 'Hz');
-          },
-        },
-        {
-          title: translate('load'),
-          dataIndex: ['output', 'load'],
-          key: ['output', 'load'],
-          render: (text) => {
-            return stringConnect(text, '%');
-          },
-        },
-        {
-          title: translate('current'),
-          dataIndex: ['output', 'current'],
-          key: ['output', 'current'],
-          render: (text) => {
-            return stringConnect(text, 'Amps');
-          },
-        },
-      ],
-    },
-    {
-      title: translate('diagnostics'),
-      children: [
-        {
-          title: translate('comms'),
-          dataIndex: ['diagnostics', 'comms'],
-          key: ['diagnostics', 'comms'],
-          render: (text) => {
-            return text == 1 ? 'Yes' : 'No';
-          },
-        },
-        {
-          title: translate('test_result'),
-          dataIndex: ['diagnostics', 'test_result'],
-          key: ['diagnostics', 'test_result'],
-          render: (text) => {
-            return text == 1 ? 'Pass' : 'Fail';
-          },
-        },
-        {
-          title: translate('test_date'),
-          dataIndex: ['diagnostics', 'test_date'],
-          key: ['diagnostics', 'test_date'],
-          render: (text) => {
-            return text;
-          },
-        },
-      ],
-    },
-
-    {
-      title: translate('created'),
-      dataIndex: 'created',
-      key: 'created',
-      render: (text) => {
-        return formatDatetime(text);
-      },
-    },
-  ];
-
-  const handelExportExcel = () => {
-    const excel = new Excel();
-    excel
-      .addSheet('ups-history')
-      .addColumns(columns)
-      .addDataSource(dataSource, {
-        str2Percent: true,
-      })
-      .saveAs('UpsHistory.xlsx');
-  };
-
-  const handelDataTableLoad = (pagination) => {
-    const option = {
-      ...options,
-      page: pagination.current || 1,
-      items: pagination.pageSize || 10,
-      ip4: selectedItem?.ip4,
-    };
-    setOptions(option);
-  };
-
-  const onSearch = (value) => {
-    const option = {
-      page: pagination.current || 1,
-      items: pagination.pageSize || 10,
-      ...value,
-      ip4: selectedItem?.ip4,
-    };
-    setOptions(option);
-  };
-
-  const mappingChar = (data) => {
-    let array = [];
-    if (isSuccess) {
-      data.forEach((element) => {
-        array.push({
-          date: formatDatetime(element.created),
-          value: stringToNumber(element.battery?.temperature),
-        });
-      });
-      setChartData(array);
-    }
-  };
-
-  useEffect(() => {
-    const option = {
-      page: pagination.current || 1,
-      items: pagination.pageSize || 10,
-      ip4: selectedItem.ip4,
-    };
-    setOptions(option);
-  }, [selectedItem]);
-
-  useEffect(() => {
-    mappingChar(dataSource);
-  }, [dataSource]);
-
-  useEffect(() => {
-    if (options != undefined) {
-      dispatch(monitor.history({ entity, options }));
-    }
-  }, [options]);
-
-  return (
-    <>
-      <div>
-        <ChartLine
-          name={translate('chart_ups_history_battery_temperature')}
-          data={chartData}
-          xField="date"
-          yField="value"
-        />
-      </div>
-      <ProTable
-        toolbar={{
-          search: <SearchForm onSearch={onSearch} />,
-        }}
-        columns={columns}
-        dataSource={dataSource}
-        request={handelDataTableLoad}
-        rowKey="key"
-        pagination={{
-          ...pagination,
-          showSizeChanger: true,
-        }}
-        filter={false}
-        search={false}
-        loading={listIsLoading}
-      />
-    </>
-  );
-}
-
-const SearchForm = ({ onSearch }) => {
-  const translate = useLanguage();
-  const { RangePicker } = DatePicker;
-  const onSubmit = (value) => {
-    onSearch(value);
-  };
-  return (
-    <Form layout="inline" onFinish={onSubmit}>
-      <Form.Item
-        label={translate('date')}
-        name="created"
-        rules={[
-          {
-            required: true,
-            message: 'Please input!',
-          },
-        ]}
-      >
-        <RangePicker />
-      </Form.Item>
-      <Button type="primary" htmlType="submit">
-        {translate('search')}
-      </Button>
-    </Form>
-  );
+const METRICS = {
+  temperature: { field: 'battery.temperature', divisor: 10, unit: '°C', label: 'battery_temperature' },
+  capacity: { field: 'battery.capacity', divisor: 10, unit: '%', label: 'battery_capacity', fixedDomain: [0, 100] },
+  load: { field: 'output.load', divisor: 1, unit: '%', label: 'output_load', fixedDomain: [0, 100] },
+  input: { field: 'input.voltage', divisor: 1, unit: 'VAC', label: 'input_voltage' },
+  output: { field: 'output.voltage', divisor: 1, unit: 'VAC', label: 'output_voltage' },
 };
+export default function HistoryTable({ selectedItem }) {
+  const t = useLanguage();
+  const { state } = useMonitorContext();
+  const [metric, setMetric] = useState('temperature');
+  const [hours, setHours] = useState(24);
+  const [dates, setDates] = useState(null);
+  const [page, setPage] = useState({ current: 1, size: 20 });
+  const chart = useInfraResource(`ups-history/trend?ups=${selectedItem._id}&hours=${hours}`, { auto: state.isAuto, interval: 60000 });
+  const params = new URLSearchParams({ ups: selectedItem._id, page: page.current, items: page.size });
+  if (dates?.[0] && dates?.[1]) { params.set('start', dates[0].startOf('day').toISOString()); params.set('end', dates[1].endOf('day').toISOString()); }
+  const history = useInfraResource(`ups-history/list?${params}`);
+  const config = METRICS[metric];
+  const points = useMemo(() => trendPoints(chart.data, config.field, config.divisor), [chart.data, config]);
+  const columns = [
+    { title: t('created'), dataIndex: 'created', key: 'created', render: (value) => formatDatetime(value), width: 185 },
+    { title: t('battery_capacity'), dataIndex: ['battery', 'capacity'], key: 'capacity', render: (value) => metricText(numeric(value, 10), '%') },
+    { title: t('battery_temperature'), dataIndex: ['battery', 'temperature'], key: 'temperature', render: (value) => metricText(numeric(value, 10), '°C') },
+    { title: t('runtime_remaining'), dataIndex: ['battery', 'runtime'], key: 'runtime', render: (value) => metricText(numeric(value, 6000), 'min') },
+    { title: t('input_voltage'), dataIndex: ['input', 'voltage'], key: 'input', render: (value) => metricText(value, 'VAC') },
+    { title: t('output_voltage'), dataIndex: ['output', 'voltage'], key: 'output', render: (value) => metricText(value, 'VAC') },
+    { title: t('output_load'), dataIndex: ['output', 'load'], key: 'load', render: (value) => metricText(value, '%') },
+  ];
+  return <>
+    <DetailToolbar title={t('detail_power_trends')} resource={chart} />
+    <ResourceError resource={chart} />
+    <Card size="small">
+      <div className="infra-detail-filters"><Select aria-label={t('detail_chart_metric')} value={metric} onChange={setMetric} style={{ width: 240 }} options={Object.entries(METRICS).map(([key, value]) => ({ value: key, label: t(value.label) }))} />
+        <Segmented value={hours} onChange={setHours} options={[{ value: 24, label: '24h' }, { value: 168, label: '7d' }, { value: 720, label: '30d' }]} /></div>
+      <TelemetryChart points={points} title={t(config.label)} unit={config.unit} fixedDomain={config.fixedDomain} />
+    </Card>
+    <div className="infra-view-toolbar" style={{ marginTop: 18 }}><Space wrap><strong>{t('detail_saved_history')}</strong><DatePicker.RangePicker value={dates} onChange={(value) => { setDates(value); setPage((previous) => ({ ...previous, current: 1 })); }} format="DD/MM/YYYY" /></Space>
+      <Button icon={<DownloadOutlined />} disabled={history.loading || !history.data?.length} onClick={() => new Excel().addSheet('ups-history').addColumns(columns).addDataSource(history.data, { str2Percent: true }).saveAs('UpsHistory.xlsx')}>{t('detail_export_page')}</Button></div>
+    <ResourceError resource={history} />
+    <Table size="small" rowKey="_id" columns={columns} dataSource={history.data || []} loading={history.loading} scroll={{ x: 1100 }}
+      pagination={{ current: page.current, pageSize: page.size, total: history.pagination?.count || 0, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100] }} onChange={(pagination) => setPage({ current: pagination.current, size: pagination.pageSize })} />
+  </>;
+}

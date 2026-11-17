@@ -45,8 +45,9 @@ trap.upsReceiver();
 
 // Start our app!
 const app = require('./app');
-const port = process.env.NODE_ENV == 'development' ? 8001 : process.env.PORT;
+const port = Number(process.env.PORT || (process.env.NODE_ENV === 'development' ? 8001 : 8888));
+const host = process.env.HOST || (process.env.NODE_ENV === 'development' ? 'localhost' : '0.0.0.0');
 app.set('port', port);
-const server = app.listen(app.get('port'), () => {
+const server = app.listen(app.get('port'), host, () => {
   console.log(`Express running → On PORT : ${server.address().port}`);
 });

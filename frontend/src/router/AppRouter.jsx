@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 
-import { Navigate, useRoutes } from 'react-router-dom';
+import { Navigate, useParams, useRoutes } from 'react-router-dom';
 import PublicRoute from './PublicRoute';
 import { useSelector } from 'react-redux';
 import { selectCurrentAdmin } from '@/redux/auth/selectors';
@@ -19,6 +19,8 @@ const Admin = lazy(() => import('@/pages/Admin'));
 const Settings = lazy(() => import('@/pages/Settings/Settings'));
 const Email = lazy(() => import('@/pages/Email/index'));
 const Alert = lazy(() => import('@/pages/Alert/index'));
+const AlertCenter = lazy(() => import('@/modules/AlertCenter'));
+const AlertRules = lazy(() => import('@/modules/AlertCenter/AlertRules'));
 const EmailRead = lazy(() => import('@/pages/Email/EmailRead'));
 const EmailUpdate = lazy(() => import('@/pages/Email/EmailUpdate'));
 const AdvancedSettings = lazy(() => import('@/pages/AdvancedSettings'));
@@ -39,7 +41,6 @@ const Server = lazy(() => import('@/pages/Server/index'));
 const ServerCreate = lazy(() => import('@/pages/Server/ServerCreate'));
 const ServerUpdate = lazy(() => import('@/pages/Server/ServerUpdate'));
 const ServerMonitor = lazy(() => import('@/pages/Server/ServerMonitor'));
-const ServerProcess = lazy(() => import('@/pages/Server/ServerProcess'));
 
 const Nvr = lazy(() => import('@/pages/Nvr/index'));
 const NvrCreate = lazy(() => import('@/pages/Nvr/NvrCreate'));
@@ -51,21 +52,25 @@ const HubCreate = lazy(() => import('@/pages/Hub/HubCreate'));
 const HubUpdate = lazy(() => import('@/pages/Hub/HubUpdate'));
 const HubMonitor = lazy(() => import('@/pages/Hub/HubMonitor'));
 
-const TableHistory = lazy(() => import('@/pages/TableHistory/index'));
 const TableHistoryDetail = lazy(() => import('@/pages/TableHistory/TableHistoryDetail'));
-const DatabaseHistory = lazy(() => import('@/pages/DatabaseHistory/index'));
-const DatabaseInfo = lazy(() => import('@/pages/DatabaseInfo/index'));
 
 const Part = lazy(() => import('@/pages/Part'));
 const Map = lazy(() => import('@/pages/Map'));
 const Overview = lazy(() => import('@/pages/Overview'));
 const InfraMap = lazy(() => import('@/pages/InfraMap'));
 
+function LegacyDatabaseDetail() {
+  const { tableName } = useParams();
+  return <Navigate to={`/database/table-name/${encodeURIComponent(tableName)}`} replace />;
+}
+
 export default function AppRouter() {
   const currentAdmin = useSelector(selectCurrentAdmin);
   const { role } = currentAdmin;
 
   const routeDefault = [
+    { path: '/alerts', element: <AlertCenter /> },
+    ...(role === 'staffAdmin' ? [{ path: '/alert-rules', element: <AlertRules /> }] : []),
     {
       path: '/login',
       element: <PublicRoute />,
@@ -110,6 +115,7 @@ export default function AppRouter() {
       path: '/database',
       element: <Database />,
     },
+    { path: '/database-info', element: <Navigate to="/database" replace /> },
     {
       path: '/cctv',
       element: <Cctv />,
@@ -181,7 +187,7 @@ export default function AppRouter() {
     },
     {
       path: '/server/process',
-      element: <ServerProcess />,
+      element: <Navigate to="/server" replace />,
     },
     // NVR
     {
@@ -235,21 +241,21 @@ export default function AppRouter() {
     // Table history
     {
       path: '/table-history',
-      element: <TableHistory />,
+      element: <Navigate to="/database" replace />,
     },
     // Database History
     {
       path: '/database-history',
-      element: <DatabaseHistory />,
+      element: <Navigate to="/database" replace />,
     },
     // Database History
     {
-      path: '/database-info',
-      element: <DatabaseInfo />,
+      path: '/database/table-name/:tableName',
+      element: <TableHistoryDetail />,
     },
     {
       path: '/database-info/table-name/:tableName',
-      element: <TableHistoryDetail />,
+      element: <LegacyDatabaseDetail />,
     },
     // NotFound
     {
@@ -258,6 +264,7 @@ export default function AppRouter() {
     },
   ];
   const routeADmin = [
+    { path: '/alert-rules', element: <AlertRules /> },
     {
       path: '/admin',
       element: <Admin />,

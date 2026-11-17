@@ -1,34 +1,24 @@
-import { useEffect, useLayoutEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { useParams } from 'react-router-dom';
-import { monitor } from '@/redux/monitor/actions';
-import { selectCurrentItem } from '@/redux/monitor/selectors';
+﻿import { useParams } from 'react-router-dom';
+import { theme } from 'antd';
 import NotFound from '@/components/NotFound';
-import { DeviceDetailHeader, LoadingState } from '@/components/infra';
+import { DeviceDetailHeader, ErrorState, LoadingState } from '@/components/infra';
+import DeviceConnection from '@/components/infra/DeviceConnection';
+import useInfraResource from '@/components/infra/useInfraResource';
+import '@/components/infra/detail.css';
 
-/** Khung trang chi tiết thiết bị: tải thiết bị theo IP, header thống nhất, nội dung theo loại. */
 export default function MonitorItem({ config, MonitorView }) {
-  const { entity } = config;
-  const dispatch = useDispatch();
   const { ip4 } = useParams();
-
-  useLayoutEffect(() => {
-    dispatch(monitor.findIp({ entity: config.entity, ip4 }));
-  }, [ip4]);
-
-  const { result: currentResult, isSuccess, isLoading = true } = useSelector(selectCurrentItem);
-
-  useEffect(() => {
-    dispatch(monitor.resetState());
-  }, []);
-
-  if (isLoading) return <LoadingState rows={8} />;
-  if (!isSuccess) return <NotFound entity={entity} />;
-
-  return (
-    <>
-      <DeviceDetailHeader entity={entity} device={currentResult} />
-      <MonitorView config={config} selectedItem={currentResult} />
-    </>
-  );
+  const { entity } = config;
+  const { token } = theme.useToken();
+  const resource = useInfraResource(`${entity}/findIp/${encodeURIComponent(ip4)}`);
+  if (resource.loading && !resource.data) return <LoadingState rows={8} />;
+  if (resource.error) return <ErrorState onRetry={resource.refresh} />;
+  if (!resource.data) return <NotFound entity={entity} />;
+  if (resource.data.ip4 !== ip4) return <LoadingState rows={8} />;
+  return <DeviceConnection key={`${entity}-${ip4}`} ip4={ip4}>
+    <div className="infra-detail-workspace" style={{ '--detail-muted': token.colorTextSecondary, '--detail-line': token.colorBorderSecondary, '--detail-fill': token.colorFillQuaternary }}>
+      <DeviceDetailHeader entity={entity} device={resource.data} />
+      <MonitorView key={`${entity}-${ip4}`} config={config} selectedItem={resource.data} />
+    </div>
+  </DeviceConnection>;
 }

@@ -1,114 +1,30 @@
-import { monitor } from '@/redux/monitor/actions';
-import { selectListItems, selectReadItem } from '@/redux/monitor/selectors';
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { Button, Card, Form, Table, DatePicker, Space } from 'antd';
-import { generate as uniqueId } from 'shortid';
-import { ProTable } from '@ant-design/pro-components';
+﻿import { useState } from 'react';
+import { DatePicker, Input, Table } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import useLanguage from '@/locale/useLanguage';
+import useInfraResource from '@/components/infra/useInfraResource';
+import { DetailToolbar, ResourceError } from '@/components/infra/DetailPrimitives';
+import { useDebouncedValue } from '@/modules/DatabaseModule/useDatabaseResource';
 
 export default function EventLog({ selectedItem }) {
-  const entity = 'ups-event-log';
-  const { result: listResult, isLoading: listIsLoading } = useSelector(selectListItems);
-  const { pagination, items: dataSource } = listResult;
-  const [options, setOptions] = useState();
-
-  const dispatch = useDispatch();
-
-  const columns = [
-    {
-      title: 'Date',
-      dataIndex: 'date',
-      key: 'date',
-    },
-    {
-      title: 'Time',
-      dataIndex: 'time',
-      key: 'time',
-    },
-    {
-      title: 'User',
-      dataIndex: 'user',
-      key: 'user',
-    },
-    {
-      title: 'Event',
-      dataIndex: 'event',
-      key: 'event',
-    },
-  ];
-  const handelDataTableLoad = (pagination) => {
-    const option = { ...options, page: pagination.current || 1, items: pagination.pageSize || 10 };
-    setOptions(option);
-  };
-
-  const onSearch = (value) => {
-    const option = { page: pagination.current || 1, items: pagination.pageSize || 10, ...value };
-    setOptions(option);
-  };
-
-  useEffect(() => {
-    const option = {
-      page: pagination.current || 1,
-      items: pagination.pageSize || 10,
-      ups: selectedItem._id,
-    };
-    setOptions(option);
-  }, [selectedItem]);
-
-  useEffect(() => {
-    dispatch(monitor.list({ entity, options }));
-  }, [options]);
-
-  return (
-    <>
-      <Card title="Search Form"></Card>
-      <Card title="Event Log Ups">
-        <ProTable
-          bordered={true}
-          toolbar={{
-            search: <SearchForm onSearch={onSearch} />,
-          }}
-          columns={columns}
-          dataSource={dataSource}
-          request={handelDataTableLoad}
-          rowKey="key"
-          pagination={{
-            ...pagination,
-            showSizeChanger: true,
-          }}
-          filter={false}
-          search={false}
-          loading={listIsLoading}
-        />
-      </Card>
-    </>
-  );
+  const t = useLanguage();
+  const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search);
+  const [dates, setDates] = useState(null);
+  const [page, setPage] = useState({ current: 1, size: 20 });
+  const [filterKey, setFilterKey] = useState('');
+  const key = `${q}#${dates?.map((date) => date?.valueOf()).join('-')}`;
+  const current = filterKey === key ? page.current : 1;
+  const params = new URLSearchParams({ ups: selectedItem._id, page: current, items: page.size, q });
+  if (dates?.[0] && dates?.[1]) { params.set('start', dates[0].startOf('day').toISOString()); params.set('end', dates[1].endOf('day').toISOString()); }
+  const resource = useInfraResource(`ups-event-log/list?${params}`);
+  return <>
+    <DetailToolbar title={t('tab_events')} resource={resource} />
+    <div className="infra-detail-filters"><Input prefix={<SearchOutlined />} allowClear placeholder={t('detail_search_events')} value={search} onChange={(event) => setSearch(event.target.value)} /><DatePicker.RangePicker value={dates} onChange={setDates} format="DD/MM/YYYY" /></div>
+    <ResourceError resource={resource} />
+    <Table size="small" rowKey="_id" loading={resource.loading} dataSource={resource.data || []} columns={[
+      { title: t('date'), dataIndex: 'date', width: 130 }, { title: t('time'), dataIndex: 'time', width: 120 },
+      { title: t('user'), dataIndex: 'user', width: 150 }, { title: t('detail_event'), dataIndex: 'event' },
+    ]} scroll={{ x: 650 }} pagination={{ current, pageSize: page.size, total: resource.pagination?.count || 0, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100] }} onChange={(pagination) => { setFilterKey(key); setPage({ current: pagination.current, size: pagination.pageSize }); }} />
+  </>;
 }
-const SearchForm = ({ onSearch }) => {
-  const translate = useLanguage();
-  const { RangePicker } = DatePicker;
-  const onSubmit = (value) => {
-    onSearch(value);
-  };
-
-  return (
-    <Form layout="inline" onFinish={onSubmit}>
-      <Form.Item
-        label={translate('date')}
-        name="created"
-        rules={[
-          {
-            required: true,
-            message: 'Please input!',
-          },
-        ]}
-      >
-        <RangePicker />
-      </Form.Item>
-      <Button type="primary" htmlType="submit">
-        {translate('search')}
-      </Button>
-    </Form>
-  );
-};

@@ -57,6 +57,20 @@ app.use('/api-mobile', mobileApiRouter);
 app.use('/download', coreDownloadRouter);
 app.use('/public', corePublicRouter);
 
+// Serve the production dashboard after the API routes.
+if (process.env.NODE_ENV === 'production') {
+  const frontendDist = path.join(__dirname, '../frontend/dist');
+  app.use(express.static(frontendDist));
+  app.get('*', (req, res, next) => {
+    if (/^\/(api(?:-public|-mobile|-docs)?|download|public)(\/|$)/.test(req.path)) {
+      return next();
+    }
+    res.sendFile(path.join(frontendDist, 'index.html'), error => {
+      if (error) next(error);
+    });
+  });
+}
+
 // If that above routes didnt work, we 404 them and forward to error handler
 app.use(errorHandlers.notFound);
 
