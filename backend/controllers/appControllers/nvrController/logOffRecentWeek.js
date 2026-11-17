@@ -11,7 +11,7 @@ const logOffRecentWeek = async (req, res) => {
       created: { $gte: oneWeekAgo }
     })
     .sort({ created: -1 }) 
-    .limit(50); 
+    .limit(10080); // Giới hạn 10080 bản ghi (tương đương 7 ngày * 24 giờ * 60 phút)
 
     res.status(200).json({ success: true, result: logs });
   } catch (error) {

@@ -141,6 +141,17 @@ const nvrChannelSchema = async () => {
     
     for (const nvr of nvrs) {
       const currentChannels = await fetchChannelsForNvr(nvr);
+      if (currentChannels === null) continue;
+
+      // Only reconcile states after successfully fetching a valid channel list.
+      const staleStateFilter = { nvrId: nvr._id };
+      if (currentChannels.length > 0) {
+        staleStateFilter.$nor = currentChannels.map(channel => ({
+          channelId: channel.channelId,
+          channelIp: channel.channelIp,
+        }));
+      }
+      await NvrChannelState.deleteMany(staleStateFilter);
       
       for (const channel of currentChannels) {
         // 1. Kiểm tra trạng thái cũ trong DB
@@ -200,8 +211,17 @@ const fetchChannelsForNvr = async (nvr) => {
       digestAuth.request({ method: 'GET', url: `http://${nvr.ip4}/ISAPI/ContentMgmt/InputProxy/channels/status` })
     ]);
 
-    const infoList = convert.xml2js(resInfo.data, { compact: true }).InputProxyChannelList.InputProxyChannel;
-    const statusList = convert.xml2js(resStatus.data, { compact: true }).InputProxyChannelStatusList.InputProxyChannelStatus;
+    const infoRoot = convert.xml2js(resInfo.data, { compact: true }).InputProxyChannelList;
+    const statusRoot = convert.xml2js(resStatus.data, { compact: true }).InputProxyChannelStatusList;
+    if (!infoRoot || !statusRoot) {
+      throw new Error('Invalid NVR channel response');
+    }
+    const asArray = value => value == null ? [] : Array.isArray(value) ? value : [value];
+    const infoList = asArray(infoRoot.InputProxyChannel);
+    const statusList = asArray(statusRoot.InputProxyChannelStatus);
+    if (infoList.some(info => !info.id?._text)) {
+      throw new Error('NVR channel response is missing a channel ID');
+    }
 
     return infoList.map(info => {
       const statusItem = statusList.find(s => s.id?._text === info.id?._text);
@@ -216,6 +236,6 @@ const fetchChannelsForNvr = async (nvr) => {
     });
   } catch (err) {
     console.error(`Lỗi NVR ${nvr.ip4}:`, err.message);
-    return [];
+    return null;
   }
 };
