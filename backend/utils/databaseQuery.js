@@ -16,7 +16,7 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function options(query, fields, defaultSort = 'created') {
   const page = integer(query.page, 1, 1000000);
   // Legacy monitor clients assume 10 rows when they only send a table name.
-  const limit = integer(query.items ?? query.limit, 10, 100);
+  const limit = integer(query.items ?? query.limit, 20, 100);
   const sortBy = text(query.sortBy) || defaultSort;
   if (!fields.includes(sortBy)) fail('Invalid sort field');
   const order = query.order || 'desc';

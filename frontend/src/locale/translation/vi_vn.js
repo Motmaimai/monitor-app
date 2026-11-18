@@ -529,7 +529,7 @@ const lang = {
   search_form: 'Bộ lọc',
   select_device_on_plan: 'Chọn thiết bị trên bản vẽ hoặc trong danh sách',
   server_health: 'Tình trạng server',
-  server_list_subtitle: 'Trạng thái theo kết quả ping đã lưu; tài nguyên do server agent gửi mỗi giờ',
+  server_list_subtitle: 'Kiểm tra kết nối cho trang đang xem; snapshot tài nguyên do server agent gửi',
   server_process_modal: 'Tài nguyên server',
   services: 'Service',
   speed: 'Tốc độ',
@@ -688,6 +688,7 @@ const lang = {
 };
 
 Object.assign(lang, {
+  sr_disk_collection_error: 'Agent không thu thập được dữ liệu ổ đĩa trong snapshot này.',
   sr_latest_snapshot: "Snapshot tài nguyên mới nhất",
   sr_hourly_source: "Agent thường gửi snapshot mỗi giờ; đây không phải số đo trực tiếp.",
   sr_window: "Khoảng thời gian",

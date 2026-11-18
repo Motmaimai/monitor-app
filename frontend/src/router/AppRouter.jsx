@@ -23,7 +23,6 @@ const AlertCenter = lazy(() => import('@/modules/AlertCenter'));
 const AlertRules = lazy(() => import('@/modules/AlertCenter/AlertRules'));
 const EmailRead = lazy(() => import('@/pages/Email/EmailRead'));
 const EmailUpdate = lazy(() => import('@/pages/Email/EmailUpdate'));
-const AdvancedSettings = lazy(() => import('@/pages/AdvancedSettings'));
 const Profile = lazy(() => import('@/pages/Profile'));
 
 const Switch = lazy(() => import('@/pages/Switch/index'));
@@ -287,7 +286,7 @@ export default function AppRouter() {
     },
     {
       path: '/settings/advanced',
-      element: <AdvancedSettings />,
+      element: <Navigate to="/settings?tab=email" replace />,
     },
     {
       path: '/alter',

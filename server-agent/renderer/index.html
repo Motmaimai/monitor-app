@@ -16,7 +16,7 @@
     <section>
       <h2>Trạng thái job</h2>
       <table id="jobs">
-        <thead><tr><th>Job</th><th>Lần chạy cuối</th><th>Thành công cuối</th><th>Thời gian</th><th>Lỗi</th><th></th></tr></thead>
+        <thead><tr><th>Job</th><th>Lần chạy cuối</th><th>Thành công cuối</th><th>Thời gian</th><th>Lỗi / cảnh báo</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
       <p id="tracking" class="muted"></p>
@@ -42,14 +42,15 @@
         </div>
         <div class="checks">
           <label><input type="checkbox" name="perfCounters"> Đọc perf counter (disk queue/latency)</label>
-          <label><input type="checkbox" name="localLog"> Ghi log CPU/RAM cục bộ (JSON/CSV)</label>
+          <label><input type="checkbox" name="localLog"> Ghi log CPU/RAM cục bộ (JSON)</label>
           <label><input type="checkbox" name="archiveProcessedCsv"> Chuyển CSV đã xử lý vào backups</label>
           <label><input type="checkbox" name="autoStart"> Tự chạy khi đăng nhập</label>
         </div>
         <div class="row">
           <button type="submit" class="primary">Lưu &amp; khởi động lại job</button>
-          <button type="button" id="openLogs">Mở thư mục log</button>
+          <button type="button" id="openLogs">Mở nhật ký agent</button>
         </div>
+        <p id="configResult" role="status"></p>
       </form>
     </section>
 

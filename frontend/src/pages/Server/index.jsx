@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { Typography } from 'antd';
 import { CloudServerOutlined } from '@ant-design/icons';
 import { useDispatch } from 'react-redux';
 import ServerDataTableModule from '@/modules/ServerModule/ServerDataTableModule';
 import useLanguage from '@/locale/useLanguage';
 import { monitor } from '@/redux/monitor/actions';
-import { request } from '@/request';
+import useInfraResource from '@/components/infra/useInfraResource';
+import { useMonitorContext } from '@/context/monitor';
 import { formatDatetime } from '@/utils/helpers';
 import { diskPercent, isLocalDisk, memPercent } from '@/utils/serverHealth';
 import { Meter } from '@/modules/OverviewModule/components/TopServers';
@@ -21,18 +22,9 @@ const { Text } = Typography;
 
 /** Bản ghi tài nguyên mới nhất của mọi server (1 request) để hiện CPU/RAM/Disk trong danh sách. */
 function useLatestProcess() {
-  const [byIp, setByIp] = useState({});
-  useEffect(() => {
-    request.get({ entity: 'server/processAll' }).then((res) => {
-      if (!res?.success || !Array.isArray(res.result)) return;
-      const map = {};
-      res.result.forEach((r) => {
-        map[r.ip4] = r.process;
-      });
-      setByIp(map);
-    });
-  }, []);
-  return byIp;
+  const { state } = useMonitorContext();
+  const resource = useInfraResource('server/processAll', { auto: state.isAuto });
+  return useMemo(() => Object.fromEntries((resource.data || []).map(row => [row.ip4, row.process])), [resource.data]);
 }
 
 export default function Server() {

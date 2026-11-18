@@ -23,7 +23,7 @@ test('refresh and pagination normalize page values without treating click events
   assert.equal(valid.page, 3); assert.equal(valid.items, 50);
   for (const value of [{}, { type: 'click' }, { current: -1, pageSize: 99999 }]) {
     const options = helpers.listOptions(value);
-    assert.equal(options.page, 1); assert.equal(options.items, 10);
+    assert.equal(options.page, 1); assert.equal(options.items, 20);
   }
 });
 test('UI actions follow the existing backend role permissions', () => {

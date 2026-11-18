@@ -676,7 +676,7 @@ export default function ServerProcessModal({ serverIp }) {
     const option = {
       ...options,
       page: pagination.current || 1,
-      items: pagination.pageSize || 10,
+      items: pagination.pageSize || 20,
       ip4: serverIp,
     };
     setOptions(option);
@@ -686,7 +686,7 @@ export default function ServerProcessModal({ serverIp }) {
     if (serverIp) {
       const option = {
         page: pagination.current || 1,
-        items: pagination.pageSize || 10,
+        items: pagination.pageSize || 20,
         ip4: serverIp,
       };
       setOptions(option);
@@ -1130,7 +1130,7 @@ export default function ServerProcessModal({ serverIp }) {
             scroll={{ x: 'max-content' }}
             pagination={{
               ...pagination,
-              pageSizeOptions: ['10', '50', '100', '1000'],
+              pageSizeOptions: ['10', '20', '50', '100', '1000'],
               showSizeChanger: true,
             }}
             filter={false}

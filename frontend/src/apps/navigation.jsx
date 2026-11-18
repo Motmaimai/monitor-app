@@ -81,7 +81,6 @@ export const NAV_GROUPS = [
       { key: '/alter', label: 'ac_monitoring_targets', icon: AlertOutlined, access: 'admin' },
       { key: '/alert-rules', label: 'ac_rules', icon: ControlOutlined, access: 'alert-admin' },
       { key: '/settings', label: 'nav_settings', icon: SettingOutlined, access: 'admin', exact: true },
-      { key: '/settings/advanced', label: 'nav_advanced_settings', icon: ControlOutlined, access: 'admin' },
       { key: '/email', label: 'nav_email_templates', icon: MailOutlined, access: 'admin' },
     ],
   },

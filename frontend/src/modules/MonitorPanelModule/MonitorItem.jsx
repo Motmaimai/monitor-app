@@ -15,7 +15,7 @@ export default function MonitorItem({ config, MonitorView }) {
   if (resource.error) return <ErrorState onRetry={resource.refresh} />;
   if (!resource.data) return <NotFound entity={entity} />;
   if (resource.data.ip4 !== ip4) return <LoadingState rows={8} />;
-  return <DeviceConnection key={`${entity}-${ip4}`} ip4={ip4}>
+  return <DeviceConnection key={`${entity}-${ip4}`} ip4={ip4} entity={entity}>
     <div className="infra-detail-workspace" style={{ '--detail-muted': token.colorTextSecondary, '--detail-line': token.colorBorderSecondary, '--detail-fill': token.colorFillQuaternary }}>
       <DeviceDetailHeader entity={entity} device={resource.data} />
       <MonitorView key={`${entity}-${ip4}`} config={config} selectedItem={resource.data} />

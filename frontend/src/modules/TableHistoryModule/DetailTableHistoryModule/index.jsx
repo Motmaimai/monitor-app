@@ -142,7 +142,7 @@ export default function DetailTableHistoryModule({ config }) {
     const option = {
       ...options,
       page: pagination.current || 1,
-      items: pagination.pageSize || 10,
+      items: pagination.pageSize || 20,
       name: tableName,
     };
     setOptions(option);
@@ -151,7 +151,7 @@ export default function DetailTableHistoryModule({ config }) {
   useLayoutEffect(() => {
     const options = {
       page: pagination.current || 1,
-      items: pagination.pageSize || 10,
+      items: pagination.pageSize || 20,
       name: tableName,
     };
     dispatch(monitor.list({ entity, options }));
@@ -206,7 +206,7 @@ export default function DetailTableHistoryModule({ config }) {
           rowKey="key"
           pagination={{
             ...pagination,
-            pageSizeOptions: ['10', '50', '100', '1000'],
+            pageSizeOptions: ['10', '20', '50', '100', '1000'],
             showSizeChanger: true,
           }}
           filter={false}

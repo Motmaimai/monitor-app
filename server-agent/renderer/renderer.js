@@ -2,7 +2,6 @@ const JOB_LABELS = {
     process: 'Snapshot tài nguyên',
     serverInfo: 'Thông tin server',
     localLog: 'Log CPU/RAM cục bộ',
-    localExport: 'Xuất CSV cục bộ',
     localFileSize: 'Dung lượng ổ đĩa cục bộ',
 };
 const NUMBER_FIELDS = ['cpuSampleSeconds', 'topProcessCpuThreshold', 'topProcessMemThreshold'];
@@ -31,8 +30,8 @@ function renderStatus(st) {
         const tr = el('tr');
         tr.append(el('td', JOB_LABELS[name]), el('td', fmt(j.lastRun)), el('td', fmt(j.lastOk)),
             el('td', j.durationMs ? `${j.durationMs} ms` : '-'));
-        const err = el('td', j.lastError || '');
-        err.className = 'error';
+        const err = el('td', j.lastError || j.lastWarning || '');
+        err.className = j.lastError ? 'error' : 'warning-text';
         tr.append(err);
         const td = el('td');
         const btn = el('button', j.running ? 'Đang chạy...' : 'Chạy ngay');
@@ -49,6 +48,7 @@ function renderStatus(st) {
     document.getElementById('tracking').textContent = !t.dir
         ? 'Đọc tracking_tables: chưa cấu hình'
         : `Đọc tracking_tables tại ${t.dir}` + (r ? ` — gần nhất: ${r.file} (${r.rows} bảng${r.error ? ', lỗi: ' + r.error : ''}) lúc ${fmt(r.at)}` : '');
+
 }
 
 function fillForm(cfg) {
@@ -80,16 +80,20 @@ function appendLog(entry) {
 
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const st = await window.agent.saveConfig(readForm());
-    fillForm(st.config);
-    renderStatus(st);
+    const out = document.getElementById('configResult');
+    try {
+        const st = await window.agent.saveConfig(readForm());
+        fillForm(st.config);
+        renderStatus(st);
+        out.className = 'ok-text';
+        out.textContent = 'Đã lưu cấu hình và khởi động lại lịch job.';
+    } catch (error) { out.className = 'error'; out.textContent = `Không lưu được cấu hình: ${error.message}`; }
 });
 
 document.getElementById('pick').onclick = async () => {
     const dir = await window.agent.pickDir();
     if (dir) form.elements.trackingDir.value = dir;
 };
-
 document.getElementById('test').onclick = async () => {
     const out = document.getElementById('testResult');
     out.textContent = 'Đang kiểm tra...';
@@ -99,7 +103,6 @@ document.getElementById('test').onclick = async () => {
 };
 
 document.getElementById('openLogs').onclick = () => current && window.agent.openPath(current.logDir);
-
 (async () => {
     const st = await window.agent.status();
     fillForm(st.config);

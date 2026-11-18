@@ -34,7 +34,7 @@ export const monitor = {
       });
     },
   list:
-    ({ entity, options = { page: 1, items: 10 } }) =>
+    ({ entity, options = { page: 1, items: 20 } }) =>
     async (dispatch) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -49,7 +49,7 @@ export const monitor = {
           items: data.result,
           pagination: {
             current: parseInt(data.pagination.page, 10),
-            pageSize: options?.items || 10,
+            pageSize: options?.items || 20,
             total: parseInt(data.pagination.count, 10),
           },
         };
@@ -67,7 +67,7 @@ export const monitor = {
       }
     },
   history:
-    ({ entity, options = { page: 1, items: 10 } }) =>
+    ({ entity, options = { page: 1, items: 20 } }) =>
     async (dispatch) => {
       dispatch({
         type: actionTypes.REQUEST_LOADING,
@@ -82,7 +82,7 @@ export const monitor = {
           items: data.result,
           pagination: {
             current: parseInt(data.pagination.page, 10),
-            pageSize: options?.items || 10,
+            pageSize: options?.items || 20,
             total: parseInt(data.pagination.count, 10),
           },
         };

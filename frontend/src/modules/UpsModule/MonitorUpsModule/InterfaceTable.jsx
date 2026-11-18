@@ -167,6 +167,7 @@ export default function InterfaceTable({
         ></PageHeader>
       </div>
       <Table
+        pagination={{ defaultPageSize: 20 }}
         loading={loading}
         key={`${uniqueId()}`}
         scroll={{ x: 1300 }}

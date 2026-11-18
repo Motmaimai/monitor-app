@@ -1,6 +1,6 @@
 const os = require('os');
 const si = require('systeminformation');
-const nodeDiskInfo = require('node-disk-info');
+const disks = require('./disks');
 const identity = require('./identity');
 const cpuSampler = require('./cpuSampler');
 const perf = require('./perf');
@@ -60,7 +60,7 @@ exports.collect = async () => {
 
     const [mem, disk, net, perfData, svc] = await Promise.all([
         si.mem(),
-        nodeDiskInfo.getDiskInfo().catch(() => null),
+        disks.collect(),
         network(id.iface),
         cfg.perfCounters ? perf.collect().catch(() => null) : Promise.resolve(undefined),
         services(cfg.services),
@@ -90,7 +90,8 @@ exports.collect = async () => {
             swapTotal: mem.swaptotal,
             swapUsed: mem.swapused,
         },
-        disk,
+        disk: disk.disk,
+        collectorStatus: { disk: disk.diagnostic },
         // ---- các trường mới (tuỳ chọn, bản ghi cũ không có cũng không sao) ----
         hostname: id.hostname,
         uptime: Math.round(os.uptime()),

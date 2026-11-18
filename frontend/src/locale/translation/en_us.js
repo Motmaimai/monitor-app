@@ -533,7 +533,7 @@ const lang = {
   search_device_placeholder: 'Name, IP, department...',
   search_form: 'Filters',
   select_device_on_plan: 'Select a device on the plan or in the list',
-  server_list_subtitle: 'Status from saved ping results; resources reported hourly by the server agent',
+  server_list_subtitle: 'Reachability checked for the displayed page; resource snapshots come from the server agent',
   server_process_modal: 'Server resources',
   speed: 'Speed',
   status_legend: 'Status legend',
@@ -689,6 +689,7 @@ const lang = {
 };
 
 Object.assign(lang, {
+  sr_disk_collection_error: 'The agent could not collect disk data for this snapshot.',
   sr_latest_snapshot: "Latest resource snapshot",
   sr_hourly_source: "Agent snapshots are normally received hourly; these are not live measurements.",
   sr_window: "Time window",

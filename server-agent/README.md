@@ -1,11 +1,45 @@
 # Server Monitor Agent (v2)
 
+## Bản 2.0.3 — bỏ xuất CSV cục bộ
+
+- Loại bỏ job xuất CSV CPU/RAM, lịch xuất hằng ngày/xuất bù, chọn thư mục và nút mở
+  thư mục CSV. Các tùy chọn xuất CSV cũ bị bỏ qua khi đọc cấu hình và được gỡ khi lưu lại.
+- Vẫn ghi log CPU/RAM dạng JSON, thu thập disk/snapshot và đọc `tracking_tables_*.csv`
+  để gửi dữ liệu database. Không xóa các file CSV đã xuất trước đây.
+- Bản chạy trực tiếp mới: `dist-agent-2.0.3/win-unpacked/Server Monitor Agent.exe`.
+  Thoát agent cũ ở khay hệ thống trước khi mở bản mới; giữ nguyên toàn bộ thư mục
+  win-unpacked khi sao chép. Các hướng dẫn 2.0.2 bên dưới là lịch sử sửa disk.
+- Kiểm tra: `node --test tests/localLog.test.js tests/disks.test.js tests/trackingTables.test.js`
+  đạt 16/16; không cần sửa backend cho lần bỏ tính năng này.
+
+## Bản 2.0.2 — khắc phục disk null trên Windows
+
+- `node-disk-info` gọi WMIC, có thể thất bại trên Windows mới. Collector Windows mới
+  ưu tiên PowerShell gọi `.NET System.IO.DriveInfo` (không cần quyền WMI), dự phòng
+  CIM, systeminformation và collector cũ. Tiến trình PowerShell chạy ẩn, có timeout.
+- Giữ định dạng `disk[]` và đơn vị byte: `_mounted`, `_blocks`, `_used`, `_available`,
+  `_capacity`, `_filesystem`. Ổ local có marker `Local Fixed Disk` tương thích UI cũ.
+- `collectorStatus.disk` ghi nhận nguồn/thời gian/lỗi. Nếu tất cả nguồn thất bại, giữ
+  `disk:null` kèm lỗi rõ ràng; job Snapshot hiển thị cảnh báo dù CPU/RAM gửi thành công.
+  Backend ServerProcess nhận trường chẩn đoán mới; chi tiết server hiển thị lỗi collector.
+- Đã thử đọc trực tiếp trên máy kiểm tra: WMIC không khả dụng và CIM bị từ chối; nguồn
+  DriveInfo đọc thành công C:, D:, E: với dung lượng/sử dụng/trống hợp lệ.
+- Bản chạy trực tiếp: `dist-csv-2.0.2/win-unpacked/Server Monitor Agent.exe`. Cập nhật
+  backend trước, thoát agent cũ ở khay hệ thống rồi chạy 2.0.2 và bấm **Chạy ngay** tại
+  **Snapshot tài nguyên**. Làm mới trang web sau khi snapshot gửi thành công.
+- Không sửa các snapshot cũ `disk:null`: không thể khôi phục số đo quá khứ bằng dữ
+  liệu hiện tại. Bản hiện tại 2.0.3 giữ sửa lỗi disk, đã bỏ phần xuất CSV cục bộ.
+
+Đã xác nhận archive bản chạy trực tiếp chứa version 2.0.2, collector DriveInfo và
+payload collectorStatus. Bộ hồi quy toàn project đạt 108/108 test; không sửa dữ liệu
+MongoDB thực tế trong quá trình kiểm thử.
+
 Gộp 2 ứng dụng cũ thành 1:
 
 | Bản cũ | Chức năng | Trong server-agent |
 |---|---|---|
 | `server-monitor` | Gửi thông tin phần cứng (`/server/system`) lúc khởi động, gửi CPU/RAM/Disk (`/server-process/create`) mỗi giờ | `src/collectors/serverInfo.js`, `src/collectors/process.js` |
-| `get-cpuInfo` | Theo dõi `logs/tracking_tables_*.csv` → `/table-history/create` + `/database-info/upsert`; log CPU/RAM cục bộ 30 phút/lần, xuất CSV 17:01, `fsSize` 07:45 | `src/jobs/trackingTables.js`, `src/jobs/localLog.js` |
+| `get-cpuInfo` | Theo dõi `logs/tracking_tables_*.csv` → `/table-history/create` + `/database-info/upsert`; log CPU/RAM JSON cục bộ 30 phút/lần, `fsSize` 07:45 | `src/jobs/trackingTables.js`, `src/jobs/localLog.js` |
 
 Agent chạy được theo 2 cách, dùng chung một lõi (`src/agent.js`):
 
@@ -46,7 +80,7 @@ chấp nhận cả dạng `http://host:8888` (server-monitor) lẫn `http://host
 | `services` | `[]` | Service cần theo dõi, ví dụ `["MSSQLSERVER","SQLSERVERAGENT"]` |
 | `topProcessCpuThreshold` / `topProcessMemThreshold` | `80` / `90` | Chỉ lấy top process khi vượt ngưỡng |
 | `perfCounters` | `true` | Windows: đọc disk queue/latency, processor queue, pages/sec bằng `typeperf` |
-| `localLog` | `true` | Ghi `logs/YYYY-MM-DD.json`, `.csv`, `file-size-*.json` như get-cpuInfo |
+| `localLog` | `true` | Ghi `logs/YYYY-MM-DD.json`, `file-size-*.json` |
 | `outboxMax` | `168` | Số snapshot giữ lại khi mất kết nối (7 ngày) |
 
 ## Dữ liệu gửi lên

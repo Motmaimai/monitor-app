@@ -24,10 +24,9 @@ const DEFAULTS = {
     // Số dòng mỗi lần gửi khi backend có API batch.
     csvBatchSize: 200,
 
-    // Ghi log cpu/ram cục bộ dạng JSON/CSV giống get-cpuInfo.
+    // Ghi log CPU/RAM cục bộ dạng JSON.
     localLog: true,
     localLogCron: '0,30 * * * *',
-    localExportCron: '1 17 * * *',
     localFileSizeCron: '45 7 * * *',
 
     // Danh sách Windows service / Linux daemon cần theo dõi, ví dụ: ["MSSQLSERVER","SQLSERVERAGENT"].
@@ -57,6 +56,8 @@ function normalize(cfg) {
         out.services = out.services.split(',');
     }
     out.services = (out.services || []).map((s) => String(s).trim()).filter(Boolean);
+    // Ignore retired CSV export options from older config files.
+    for (const key of ['localExportCron', 'localExportTime', 'localExportDir']) delete out[key];
     return out;
 }
 
@@ -92,9 +93,10 @@ function load(file, baseDir) {
 }
 
 function save(cfg) {
-    current = normalize(cfg);
+    const next = normalize(cfg);
     fs.mkdirSync(path.dirname(configPath), { recursive: true });
-    fs.writeFileSync(configPath, JSON.stringify(current, null, 2));
+    fs.writeFileSync(configPath, JSON.stringify(next, null, 2));
+    current = next;
     return current;
 }
 

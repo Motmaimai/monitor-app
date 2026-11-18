@@ -9,7 +9,7 @@ const INITIAL_STATE = {
       items: [],
       pagination: {
         current: 1,
-        pageSize: 10,
+        pageSize: 20,
         showSizeChanger: false,
         total: 1,
       },

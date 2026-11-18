@@ -62,7 +62,7 @@ export default function IPAddressTable({
           }}
         ></PageHeader>
       </div>
-      <Table loading={loading} key={`${uniqueId()}`} dataSource={datasource} columns={columns} />
+      <Table pagination={{ defaultPageSize: 20 }} loading={loading} key={`${uniqueId()}`} dataSource={datasource} columns={columns} />
     </>
   );
 }

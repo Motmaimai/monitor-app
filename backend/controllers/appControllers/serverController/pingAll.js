@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 const Model = mongoose.model('Server');
-const ping = require('ping');
-const { withPingMeta } = require('@/utils/pingMeta');
+const { check } = require('../../../services/serverReachability');
 
 const pingAllServer = async (req, res) => {
   let params = req.query;
@@ -31,36 +30,17 @@ const pingAllServer = async (req, res) => {
     const sort = 'asc';
     // Find document by id
     const servers = await Model.find(search).where('removed', false).sort({ location: sort });
-    let result = [];
-
-    servers.forEach(async (item) => {
-      ping.promise
-        .probe(item.ip4, {
-          timeout: 10,
-        })
-        .then(async function (data) {
-          const update = await Model.findOneAndUpdate(
-            { _id: item._id, removed: false },
-            {
-              ping: withPingMeta(data, item.ping),
-            },
-            {
-              new: true, // return the new result instead of the old one
-              runValidators: true,
-            }
-          ).exec();
-        });
-    });
+    const observations = await Promise.all(servers.map(item => check(item)));
     return res.status(200).json({
       success: true,
-      result: servers.map((data) => {
+      result: servers.map((data, index) => {
         return {
-          status: data.ping?.alive,
-          time: data.ping?.alive ? data.ping.time : 0,
+          status: observations[index].alive,
+          time: observations[index].alive ? observations[index].time : null,
           title: data.title,
           ip4: data.ip4,
-          checkedAt: data.ping?.checkedAt,
-          lastAliveAt: data.ping?.lastAliveAt,
+          checkedAt: observations[index].checkedAt,
+          lastAliveAt: observations[index].lastAliveAt,
           _id: data._id,
           location: data.location,
         };

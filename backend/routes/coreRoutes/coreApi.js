@@ -18,6 +18,14 @@ const {
 } = require('@/middlewares/uploadMiddleware');
 
 const { hasPermission } = require('@/middlewares/permission');
+const alertEmailController = require('@/controllers/coreControllers/alertEmailController');
+const emailAdmin = (req, res, next) => ['admin', 'staffAdmin'].includes(req.admin.role) ? next() : res.status(403).json({ success: false, message: 'Administrator permission required' });
+router.get('/alert-email/settings', emailAdmin, catchErrors(alertEmailController.read));
+router.patch('/alert-email/settings', emailAdmin, catchErrors(alertEmailController.save));
+router.get('/alert-email/preview', emailAdmin, catchErrors(alertEmailController.preview));
+router.get('/alert-email/deliveries', emailAdmin, catchErrors(alertEmailController.deliveries));
+router.post('/alert-email/test', emailAdmin, catchErrors(alertEmailController.sendTest));
+router.use('/setting', require('@/middlewares/emailSettings'));
 // //_______________________________ Admin management_______________________________
 
 router

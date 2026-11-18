@@ -30,6 +30,7 @@ exports.taskAlert = cron.schedule(
   async () => {
     console.log('Start Job');
     await require('./services/monitoringScheduler').run();
+    await require('./services/alertEmail').drain();
     console.log('End Start Job');
   },
   {
@@ -137,7 +138,7 @@ const nvrChannelSchema = async () => {
         // 2. Nếu chưa có state hoặc status thay đổi -> Lưu log
         if (!oldState || oldState.status !== channel.status) {
           // Lưu vào Log lịch sử
-          await new NvrChannelLog({
+          const channelLog = await new NvrChannelLog({
             nvrId: channel.nvrId,
             nvrIp: channel.nvrIp,
             channelId: channel.channelId,
@@ -145,9 +146,9 @@ const nvrChannelSchema = async () => {
             channelIp: channel.channelIp,
             status: channel.status
           }).save();
-          if(!channel.status){
+          if (!channel.status || oldState?.status === false) {
             // Gửi email thông báo nếu trạng thái thay đổi
-            await sendNvrStatusEmail(channel);
+            await sendNvrStatusEmail({ ...channel, eventId: channelLog._id });
           }
           // Cập nhật State hiện tại
           await NvrChannelState.findOneAndUpdate(

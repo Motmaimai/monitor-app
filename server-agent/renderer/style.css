@@ -96,4 +96,6 @@ pre {
 .badge.warn { background: rgba(180, 83, 9, .14); color: var(--warn); }
 .muted { color: var(--muted); margin: 10px 0 0; }
 .error { color: var(--error); }
+.warning-text { color: var(--warn); overflow-wrap: anywhere; max-width: 320px; }
 .ok-text { color: var(--ok); }
+#configResult:empty { display: none; }

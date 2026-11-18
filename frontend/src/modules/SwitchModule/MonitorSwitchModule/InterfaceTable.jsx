@@ -73,7 +73,7 @@ export default function InterfaceTable({
       style={{ width: '100%', margin: '10px 0px 10px 0px' }}
       key={`${uniqueId()}`}
     >
-      <Table loading={loading} key={`${uniqueId()}`} dataSource={datasource} columns={columns} />
+      <Table pagination={{ defaultPageSize: 20 }} loading={loading} key={`${uniqueId()}`} dataSource={datasource} columns={columns} />
     </Card>
   );
 }

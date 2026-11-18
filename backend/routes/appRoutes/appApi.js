@@ -17,6 +17,7 @@ const upsEventLogController = require('@/controllers/appControllers/upsEventLogC
 const upsHistoryController = require('@/controllers/appControllers/upsHistoryController');
 const upsNotificationController = require('@/controllers/appControllers/upsNotificationController');
 const serverController = require('@/controllers/appControllers/serverController');
+router.get('/server/reachability/:ip4', hasPermission('read'), catchErrors(serverController.reachability));
 const serverProcessController = require('@/controllers/appControllers/serverProcessController');
 router.get('/server-process/resource-history', hasPermission('read'), catchErrors(serverProcessController.resourceHistory));
 router.get('/server-process/telemetry/:ip4', hasPermission('read'), catchErrors(serverProcessController.telemetry));

@@ -20,7 +20,7 @@ function SnmpValue({ mib, entity, deviceId }) {
   else if (value != null) value = snmpText(value);
   return <>
     <DetailToolbar title={mib.description || mib.oid} resource={resource} /><ResourceError resource={resource} />
-    {mib.type === 'table' ? <Table size="small" loading={resource.loading} dataSource={rows} columns={columns} rowKey={(row, index) => String(row[1] ?? index)} scroll={{ x: 'max-content' }} pagination={{ defaultPageSize: 10, showSizeChanger: true }} /> :
+    {mib.type === 'table' ? <Table size="small" loading={resource.loading} dataSource={rows} columns={columns} rowKey={(row, index) => String(row[1] ?? index)} scroll={{ x: 'max-content' }} pagination={{ defaultPageSize: 20, showSizeChanger: true }} /> :
       <Card size="small" loading={resource.loading}><Typography.Paragraph className="infra-snmp-scalar" copyable={value != null}>{value ?? '—'}</Typography.Paragraph></Card>}
     <Typography.Text type="secondary" style={{ fontSize: 12 }}>OID {mib.oid} · {t('detail_read_only')}</Typography.Text>
   </>;

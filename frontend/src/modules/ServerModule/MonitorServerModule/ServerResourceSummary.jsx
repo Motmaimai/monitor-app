@@ -11,6 +11,7 @@ export default function ServerResourceSummary({ latest, onMonitor }) {
   const stale = latest?.created && Date.now() - +new Date(latest.created) > 2 * 3600000;
   const bytes = value => number(value) == null ? '—' : formatSizeUnits(Number(value));
   return <div className="server-resources" style={{ '--sr-bg': token.colorBgContainer }}>
+    {latest?.collectorStatus?.disk?.status === 'error' && <Alert type="warning" showIcon message={t('sr_disk_collection_error')} description={latest.collectorStatus.disk.error} style={{ marginBottom: 12 }} />}
     {stale && <Alert type="warning" showIcon message={`${t('agent_data_stale')} · ${formatDatetime(latest.created)}`} style={{ marginBottom: 12 }} />}
     <div className="sr-summary-heading"><Typography.Text strong>{t('sr_latest_snapshot')}</Typography.Text>{onMonitor && <Button icon={<LineChartOutlined />} onClick={onMonitor}>{t('tab_monitoring')}</Button>}</div>
     <div className="sr-kpis">{[

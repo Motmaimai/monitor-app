@@ -92,10 +92,9 @@ the receipt predicate first. Raw diagnostic output is omitted from list response
 Related active incidents on the same device are shown as context, not asserted causes.
 
 In-app notifications are one entry per incident, reflecting its current lifecycle;
-timeline changes do not each generate another unread entry. No external delivery is
-enabled in this refactor. Existing configured NVR email delivery remains unchanged.
-No Telegram integration was found; generic incident SMTP delivery needs a separate
-explicit configuration/validation and delivery outbox, so it is not advertised as ready.
+timeline changes do not each generate another unread entry. Optional SMTP delivery
+now uses a durable outbox and explicit configuration; see EMAIL_ALERTS.md. Delivery
+defaults to disabled. No Telegram integration was found.
 
 ## API and UI
 
@@ -186,6 +185,7 @@ warnings for chunks exceeding 500kB. No dependencies were added.
 
 No fabricated CPU/heartbeat, DB connection, export failure, UPS-on-battery (last
 transfer reason is not current state), interface-down or security rules were added.
-Existing NVR state/email flow is preserved, not merged into this first incident registry.
+NVR channel state remains separate from the incident registry; its email events now
+use the same configurable SMTP outbox and NVR template (see EMAIL_ALERTS.md).
 Disabled/retargeted rules leave existing ACTIVE incidents unchanged: absence of an
 evaluation is not recovery. There is no generic administrative closure of active faults.

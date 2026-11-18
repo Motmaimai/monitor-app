@@ -36,7 +36,7 @@ export default function NotificationTable({ config }) {
   const dispatch = useDispatch();
 
   const handelDataTableLoad = useCallback((pagination) => {
-    const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
+    const options = { page: pagination.current || 1, items: pagination.pageSize || 20 };
     dispatch(monitor.list({ entity, options }));
   }, []);
 

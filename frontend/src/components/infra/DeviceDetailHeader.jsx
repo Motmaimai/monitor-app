@@ -28,7 +28,7 @@ export default function DeviceDetailHeader({ entity, device }) {
   const connection = useDeviceConnection();
   const admin = useSelector(selectCurrentAdmin);
   const editable = ['admin', 'staffAdmin', 'staff'].includes(admin?.role);
-  const lastSeen = connection?.data?.alive ? connection.updatedAt : device?.ping?.lastAliveAt;
+  const lastSeen = entity === 'server' ? connection?.data?.checkedAt || device?.ping?.checkedAt : connection?.data?.lastAliveAt || (connection?.data?.alive ? connection.updatedAt : device?.ping?.lastAliveAt);
 
   const status = connection ? (connection.error ? 'unknown' : statusFromPing(connection.data)) : ping ? ping.status : statusFromPing(device?.ping);
 
@@ -72,7 +72,7 @@ export default function DeviceDetailHeader({ entity, device }) {
         <DeviceStatusBadge
             status={status}
             time={connection ? connection.data?.time : !ping && device?.ping?.alive ? device.ping.time : null}
-            checkedAt={connection ? connection.updatedAt : device?.ping?.checkedAt}
+            checkedAt={connection ? connection.data?.checkedAt || connection.updatedAt : device?.ping?.checkedAt}
           />
         </Space>
         <div className="infra-detail-meta" style={{ color: token.colorTextSecondary }}>

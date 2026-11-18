@@ -1,7 +1,7 @@
 {
   "name": "server-agent",
   "productName": "Server Monitor Agent",
-  "version": "2.0.0",
+  "version": "2.0.3",
   "description": "Agent thu thập thông tin server (CPU/RAM/Disk/Network/Services) và dung lượng bảng database (tracking_tables CSV), gộp từ get-cpuInfo + server-monitor",
   "main": "main.js",
   "scripts": {

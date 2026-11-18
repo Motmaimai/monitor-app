@@ -124,3 +124,29 @@ Chưa chạy tích hợp trên MongoDB hoặc UPS/Switch/NVR/Hub production.
   đồng thời giữ giới hạn sửa rule cho admin/staffAdmin, không mở quyền đó cho staff.
 - Kết quả cuối: 89/89 kiểm thử đạt, lint các file giao diện thay đổi không lỗi/cảnh báo,
   build production thành công. Vẫn có các bundle lớn của những phần khác trong ứng dụng.
+
+## Đồng bộ trạng thái Server và nguồn thu thập ổ đĩa
+
+- Trước đây list đọc Server.ping đã lưu, còn DeviceConnection dùng common/pingIp
+  trực tiếp và không lưu. List mới kiểm tra các server thuộc trang hiện tại, chờ lưu
+  kết quả rồi trả dữ liệu. Chi tiết dùng GET `/server/reachability/:ip4?fresh=1`, cùng
+  service với list, server/ping và server/pingAll.
+- Service giới hạn 10 ping đồng thời, timeout 2 giây, dùng lại kết quả trong 30 giây
+  và gom request trùng IP trong một tiến trình. Kết quả được lưu vào Server.ping với
+  checkedAt/lastAliveAt, không thay updated/lastSeen của inventory agent. Lỗi collector
+  là Unknown, không giả định Offline. CAS theo checkedAt tránh ghi đè kết quả mới.
+- Các record trùng IP được trả cùng một observation trong một response; cập nhật
+  reachability theo IP không xóa/merge record hay UUID. Thêm index không unique
+  Server `{ip4:1,removed:1}` hỗ trợ lookup/update. Không backfill dữ liệu lịch sử.
+- Snapshot tài nguyên trên list làm mới theo Auto, có hủy request và dừng polling khi
+  tab trình duyệt ẩn. Trạng thái list được kiểm tra khi tải/làm mới trang dữ liệu;
+  timestamps thể hiện tuổi của kết quả, không đồng nhất ping với agent heartbeat.
+- Agent 2.0.2 đọc disk bằng DriveInfo trước WMIC/CIM, giữ định dạng cũ và bổ sung
+  collectorStatus.disk. Backend schema/projection nhận metadata; UI cảnh báo khi
+  nguồn disk thất bại. Snapshot cũ null vẫn giữ nguyên, chờ snapshot mới sau cập nhật.
+- Kiểm thử thực tế chỉ đọc ổ đĩa trên máy kiểm tra; không gửi snapshot lên backend
+  thật hay chỉnh database production. Test API/model dùng doubles và schema validation.
+- Kết quả: 108/108 kiểm thử hồi quy đạt; lint các file UI thay đổi sạch, kiểm tra cú pháp
+  backend/agent đạt, frontend build production thành công. Đã đóng gói và kiểm tra
+  archive Agent 2.0.2 có collector DriveInfo và collectorStatus mới. Cần restart backend,
+  thay agent và chạy Snapshot tài nguyên để nhận dữ liệu mới; chưa tự triển khai lên máy thật.

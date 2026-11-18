@@ -17,6 +17,7 @@ async function applyPending(state) {
     if (effect.detected) await Event.updateOne({ eventKey: `detected:${effect.incidentId}` }, {
       $setOnInsert: { incidentId: effect.incidentId, kind: 'DETECTED', created: fields.firstDetectedAt },
     }, { upsert: true });
+    if (effect.detected) await require('./alertEmail').enqueueIncident(effect.incidentId, 'ACTIVE');
   } else {
     const incident = await Incident.findOneAndUpdate({ _id: effect.incidentId, status: 'ACTIVE' }, {
       $set: { status: 'RECOVERED', recoveredAt: effect.at, diagnostics: effect.diagnostics }, $unset: { activeKey: '' },
@@ -27,6 +28,7 @@ async function applyPending(state) {
       await Event.updateOne({ eventKey: `recovered:${effect.incidentId}` }, {
         $setOnInsert: { incidentId: effect.incidentId, kind: 'RECOVERED', created: recovered.recoveredAt },
       }, { upsert: true });
+      await require('./alertEmail').enqueueIncident(effect.incidentId, 'RECOVERED');
     }
   }
   await mongoose.model('MonitoringState').updateOne({ key: state.key, version: state.version }, { $unset: { pending: '' } });

@@ -1,5 +1,7 @@
 node_modules
 package-lock.json
 dist
+dist-csv-*/
+dist-agent-*/
 config.json
 data

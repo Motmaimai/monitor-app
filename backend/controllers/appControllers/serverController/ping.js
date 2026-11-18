@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const Model = mongoose.model('Server');
-const ping = require('ping');
+const { check } = require('../../../services/serverReachability');
 
 const pingServer = async (req, res) => {
   try {
@@ -16,14 +16,15 @@ const pingServer = async (req, res) => {
       });
     } else {
       // Return success resposne
-      ping.sys.probe(result.ip4, function (isAlive) {
+      const data = await check(result, true);
+      if (typeof data.alive !== 'boolean') return res.status(503).json({ success: false, result: null, message: 'Ping collector unavailable' });
+        const isAlive = data.alive;
         var msg = isAlive ? 'host ' + result.ip4 + ' is alive' : 'host ' + result.ip4 + ' is dead';
         return res.status(200).json({
           success: true,
           result: isAlive,
           message: msg,
         });
-      });
     }
   } catch (error) {
     // Server Error

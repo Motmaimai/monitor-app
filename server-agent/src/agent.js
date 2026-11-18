@@ -13,6 +13,7 @@ const localLog = require('./jobs/localLog');
 
 const events = new EventEmitter();
 let tasks = [];
+let startupTimers = [];
 // Thông tin server gửi lỗi sẽ được gửi lại ngay sau lần gửi snapshot thành công kế tiếp.
 let serverInfoPending = false;
 const jobs = {};
@@ -29,6 +30,8 @@ function job(name, fn) {
             const ok = await fn();
             j.lastOk = ok === false ? j.lastOk : new Date().toISOString();
             j.lastError = ok === false ? 'Gửi thất bại (đã lưu outbox)' : null;
+            j.lastWarning = ok && typeof ok === 'object' ? ok.warning || null : null;
+            if (ok && typeof ok === 'object') j.lastResult = ok;
         } catch (e) {
             j.lastError = e.message;
             log.error(`Job ${name} lỗi:`, e.message);
@@ -55,10 +58,10 @@ const run = {
         const ok = await outbox.send('api-public/server-process/create', body);
         if (ok) log.info(`Gửi snapshot: CPU ${body.cpu.currentLoad}% RAM ${((body.memory.usage / body.memory.total) * 100).toFixed(1)}%`);
         if (ok && serverInfoPending) setImmediate(run.serverInfo);
+        if (ok && body.collectorStatus?.disk?.status === 'error') return { warning: `Snapshot đã gửi nhưng thu thập ổ đĩa lỗi: ${body.collectorStatus.disk.error}` };
         return ok;
     }),
     localLog: job('localLog', async () => localLog.checkList()),
-    localExport: job('localExport', async () => localLog.exportCsv()),
     localFileSize: job('localFileSize', async () => localLog.fileSize()),
 };
 
@@ -92,7 +95,6 @@ function start() {
     schedule('5 3 * * *', () => log.cleanup(), 'cleanup');
     if (cfg.localLog) {
         schedule(cfg.localLogCron, run.localLog, 'localLog');
-        schedule(cfg.localExportCron, run.localExport, 'localExport');
         schedule(cfg.localFileSizeCron, run.localFileSize, 'localFileSize');
     }
     trackingTables.start();
@@ -100,10 +102,13 @@ function start() {
     // Lúc khởi động: cập nhật thông tin server (giống server-monitor cũ) - lùi 10s cho hệ thống ổn định.
     const t = setTimeout(run.serverInfo, 10000);
     if (t.unref) t.unref();
+    startupTimers.push(t);
     events.emit('status', status());
 }
 
 function stop() {
+    startupTimers.forEach(clearTimeout);
+    startupTimers = [];
     tasks.forEach((t) => t.stop());
     tasks = [];
     cpuSampler.stop();

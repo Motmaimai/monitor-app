@@ -14,6 +14,8 @@ methods.pingAllServer = pingAllServer;
 methods.findIp = findIp;
 methods.processAll = processAll;
 methods.system = system;
+methods.list = require('./list');
+methods.reachability = require('./reachability');
 
 methods.mobilePingAllServer = mobilePingAllServer;
 

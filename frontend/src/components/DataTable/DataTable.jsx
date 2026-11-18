@@ -27,7 +27,7 @@ export default function DataTable({ config, extra = [], password = false }) {
   const [hidden, setHidden] = useState(() => loadHidden(entity));
   const pagination = result?.pagination || {};
   const rows = result?.items || [];
-  useEffect(() => { setRequested(true); dispatch(crud.list({ entity, options: { page: 1, items: 10 } })); }, [entity, dispatch]);
+  useEffect(() => { setRequested(true); dispatch(crud.list({ entity, options: { page: 1, items: 20 } })); }, [entity, dispatch]);
   const refresh = () => dispatch(crud.list({ entity, options: listOptions(pagination) }));
   const select = (key, record) => {
     if (key === 'delete') { dispatch(crud.currentAction({ actionType: 'delete', data: record })); actions.modal.open(); return; }
@@ -69,7 +69,7 @@ export default function DataTable({ config, extra = [], password = false }) {
           <Button type="text" size="small" icon={<EllipsisOutlined />} aria-label={`${t('action')}: ${record[config.entityDisplayLabels[0]] || ''}`} />
         </Dropdown>,
       }]} dataSource={rows} scroll={{ x: columns.length > 3 ? 900 : 480 }}
-        pagination={{ ...pagination, current: pagination.current || 1, pageSize: pagination.pageSize || 10, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100], showTotal: (total) => `${t('total')}: ${total}` }}
+        pagination={{ ...pagination, current: pagination.current || 1, pageSize: pagination.pageSize || 20, showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100], showTotal: (total) => `${t('total')}: ${total}` }}
         locale={{ emptyText: t('no_data') }} onChange={(next) => dispatch(crud.list({ entity, options: listOptions(next) }))} />
     </div>
   </>;

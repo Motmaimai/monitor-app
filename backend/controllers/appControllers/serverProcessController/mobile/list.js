@@ -47,7 +47,7 @@ const mobilePaginatedList = async (req, res) => {
   }
 
   const page = req.query.page || 1;
-  const limit = parseInt(req.query.items) || 10;
+  const limit = parseInt(req.query.items) || 20;
   const skip = page * limit - limit;
 
   try {

@@ -27,6 +27,7 @@ const serverProcessSchema = new mongoose.Schema({
   services: { type: Array }, // [{ name, running, startmode, cpu, mem }]
   topProcesses: { type: Object }, // chỉ có khi tải cao: { total, byCpu: [], byMem: [] }
   agentVersion: { type: String, trim: true },
+  collectorStatus: { type: Object }, // diagnostics; optional for older agents
 
   updated: {
     type: Date,

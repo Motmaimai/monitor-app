@@ -5,7 +5,7 @@ export function loadHidden(entity) {
 }
 export function listOptions(pagination = {}) {
   const page = Number(pagination.current), items = Number(pagination.pageSize);
-  return { page: Number.isInteger(page) && page > 0 ? page : 1, items: [10, 20, 50, 100].includes(items) ? items : 10 };
+  return { page: Number.isInteger(page) && page > 0 ? page : 1, items: [10, 20, 50, 100].includes(items) ? items : 20 };
 }
 export function roleActions(role) {
   return {

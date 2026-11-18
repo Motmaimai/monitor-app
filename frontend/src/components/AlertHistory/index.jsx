@@ -322,7 +322,7 @@ const AlertHistory = ({ ip4 }) => {
                 className="infra-table"
                 rowKey="t"
                 dataSource={logRows}
-                pagination={{ pageSize: 10, size: 'small', showSizeChanger: false }}
+                pagination={{ pageSize: 20, size: 'small', showSizeChanger: false }}
                 columns={[
                   {
                     title: translate('status'),

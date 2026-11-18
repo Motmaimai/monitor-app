@@ -95,7 +95,7 @@ function memoryModel() {
 }
 function engineFixture() {
   const models = { MonitoringState: memoryModel(), MonitoringIncident: memoryModel(), IncidentEvent: memoryModel() };
-  const engine = load('services/monitoringEngine.js', { mongoose: { model: name => models[name], Types: mongoose.Types }, '../utils/monitoringRules': { transition } });
+  const engine = load('services/monitoringEngine.js', { mongoose: { model: name => models[name], Types: mongoose.Types }, '../utils/monitoringRules': { transition }, './alertEmail': { enqueueIncident: async () => {} } });
   const target = { deviceId: '0123456789abcdef01234567', ip4: '192.0.2.1', deviceType: 'server' };
   return { engine, models, target };
 }

@@ -167,14 +167,14 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   const handelDataTableLoad = (pagination) => {
     const options = {
       page: pagination.current || 1,
-      items: pagination.pageSize || 10,
+      items: pagination.pageSize || 20,
       ...searchValue,
     };
     dispatch(monitor.list({ entity, options }));
   };
 
   const onSearch = (fieldsValue) => {
-    const options = { page: 1, items: pagination.pageSize || 10, ...fieldsValue };
+    const options = { page: 1, items: pagination.pageSize || 20, ...fieldsValue };
     setSearchValue(fieldsValue);
     dispatch(monitor.list({ entity, options }));
   };
@@ -182,7 +182,7 @@ export default function DataTable({ config, extra = [], headerAction = [], Searc
   const onClear = () => {
     form.resetFields();
     setSearchValue({});
-    dispatch(monitor.list({ entity, options: { page: 1, items: pagination.pageSize || 10 } }));
+    dispatch(monitor.list({ entity, options: { page: 1, items: pagination.pageSize || 20 } }));
   };
 
   useEffect(() => {

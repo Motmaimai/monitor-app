@@ -21,7 +21,7 @@ const response = () => ({ statusCode: 200, status(code) { this.statusCode = code
 const snapshot = { name: 'MWIPLOTHIS', fileCheck: 'tracking_tables_20240927.csv', dateCheck: 'Fri Sep 27 2024', numberRow: 551294581, totalSpace: 1334994368, usedSpace: 1334749560 };
 
 test('pagination is bounded and sort fields are allowlisted', () => {
-  assert.equal(query.options({}, ['created']).limit, 10);
+  assert.equal(query.options({}, ['created']).limit, 20);
   for (const params of [{ items: 101 }, { page: -1 }, { page: {} }, { sortBy: '$where' }, { order: 'x' }, { items: Infinity }]) {
     assert.throws(() => query.options(params, ['created']));
   }

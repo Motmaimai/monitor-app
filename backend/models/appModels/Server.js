@@ -99,4 +99,5 @@ const serverSchema = new mongoose.Schema({
 });
 
 serverSchema.plugin(require('mongoose-autopopulate'));
+serverSchema.index({ ip4: 1, removed: 1 });
 module.exports = mongoose.model('Server', serverSchema);

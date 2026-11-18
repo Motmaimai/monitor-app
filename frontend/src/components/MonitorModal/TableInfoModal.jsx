@@ -455,7 +455,7 @@ export default function TableInfoModal({ tableName }) {
   const handelDataTableLoad = (pagination) => {
     const options = {
       page: pagination.current || 1,
-      items: pagination.pageSize || 10,
+      items: pagination.pageSize || 20,
       name: tableName,
     };
     dispatch(monitor.list({ entity, options }));
@@ -671,7 +671,7 @@ export default function TableInfoModal({ tableName }) {
             onChange={handelDataTableLoad}
             pagination={{
               ...pagination,
-              pageSizeOptions: ['10', '100', '1000'],
+              pageSizeOptions: ['10', '20', '100', '1000'],
               showSizeChanger: true,
             }}
           />

@@ -183,7 +183,7 @@ export default function DeviceStatusTable({ devices, statusFilter, onStatusFilte
         loading={loading}
         columns={columns}
         dataSource={rows}
-        pagination={{ pageSize: 10, size: 'small', hideOnSinglePage: true, showSizeChanger: false }}
+        pagination={{ pageSize: 20, size: 'small', hideOnSinglePage: true, showSizeChanger: false }}
         locale={{
           emptyText:
             statusFilter === 'problem' ? translate('no_problem_devices') : translate('no_data'),
